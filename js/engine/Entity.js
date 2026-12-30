@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, SCREEN } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED } from './constants.js';
 
 let _uid = 0;
 
@@ -15,17 +15,137 @@ export class Entity {
     this.currentHP  = def.initHP ?? def.hp ?? 2;
     this.maxHP      = def.maxHP  ?? def.initHP ?? def.hp ?? 2;
     this.sight      = def.sight  ?? 1;
+    this.rowSight   = def.rowSight ?? 0;   // rows visible above and below its own
     this.speed      = def.speed  ?? 1;
     this.priorities = def.priorities ? [...def.priorities] : [];
     this.entState   = ENTITY_STATES.IDLE;
     this.direction  = Math.round(Math.random());
     this.memory     = {};
+    this.diet       = [...(def.diet ?? [QP.IS_EDIBLE])];
+    this.carrying   = null;
+    this.meal       = null;    // dying victim it is waiting to eat
     this.sprite     = null;
+    this.faction    = def.faction ?? null;
+    this.damage     = def.damage  ?? 1;
+
+    // Moods
+    this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
+    this.hungerTicks = def.hungerTicks ?? TIMING.HUNGER;
+    this.hunger      = 0;      // 0 fed – 1 starving
+    this.panics      = def.panics ?? false;
+    this.panic       = 0;      // ticks of panic left
+    this.calm        = 0;      // ticks of immunity to panic left
+
+    // Overeating: { every: bites per growth, max: size limit }
+    this.gluttony = def.gluttony ?? null;
+    this.bites    = 0;
+    this.size     = 1;
+
+    // Row changing
+    this.rowSpeed    = def.rowSpeed ?? 0;   // rows per tick; 0 = stays on its row
+    this.wantRow     = 0;      // -1, 0 or 1, set each tick by the AI
+    this.rowDir      = 0;
+    this.rowProgress = 0;
+    this.holdX       = false;  // stand still horizontally next tick
+
+    this.attackCooldown = def.attackCooldown ?? TIMING.ATTACK_COOLDOWN;
+    this.cooldown       = 0;
+    this.dyingTicks     = def.dyingTicks  ?? TIMING.DYING;
+    this.corpseTicks    = def.corpseTicks ?? TIMING.CORPSE;
+    this.decayTicks     = this.corpseTicks;
+    this.corpseHP       = def.corpseHP ?? this.maxHP;
   }
 
-  topPriority() {
-    if (!this.priorities.length) return null;
-    return [...this.priorities].sort((a, b) => b.score - a.score)[0];
+  // Width as drawn on its current row
+  get drawnWidth() { return this.width * rowScale(this.layerIndex); }
+
+  // Mid-step between two rows
+  get isBetweenRows() { return this.rowProgress > 0; }
+
+  get pace() {
+    return this.panic > 0 ? this.speed * PANIC.SPEED : this.speed;
+  }
+
+  // Pace in screen pixels. True speed is the same on every row; a distant row
+  // shows a wider stretch of land, so each step covers fewer pixels there.
+  get drawnPace() { return this.pace * WALK_SPEED * rowScale(this.layerIndex); }
+
+  // Horizontal px per tick, signed. Zero unless walking.
+  get velocity() {
+    if (this.entState !== ENTITY_STATES.WALK) return 0;
+    return this.direction === DIRECTIONS.WEST ? this.drawnPace : -this.drawnPace;
+  }
+
+  get isAlive() {
+    return this.entState !== ENTITY_STATES.DYING && this.entState !== ENTITY_STATES.DEAD;
+  }
+
+  // Corpse fully eaten or decayed: the scene removes it.
+  get isGone() {
+    return this.entState === ENTITY_STATES.DEAD && (this.decayTicks <= 0 || this.corpseHP <= 0);
+  }
+
+  sortedPriorities() {
+    const score = p => p.score + this.mood(p.name);
+    return [...this.priorities].sort((a, b) => score(b) - score(a));
+  }
+
+  // Score bonus from current state: wounds breed fear, hunger breeds appetite.
+  mood(priorityName) {
+    if (priorityName === PRIORITIES.SURVIVAL) return (1 - this.currentHP / this.maxHP) * this.moodSwing;
+    if (priorityName === PRIORITIES.FOOD)     return this.hunger * this.moodSwing;
+    return 0;
+  }
+
+  // Per-tick timers for a living entity
+  tickTimers() {
+    if (this.cooldown > 0) this.cooldown--;
+    if (this.panic > 0) this.panic--;
+    if (this.calm > 0) this.calm--;
+    this.hunger = Math.min(1, this.hunger + 1 / this.hungerTicks);
+    if (this.memory.ticks !== undefined && --this.memory.ticks <= 0) this.memory = {};
+  }
+
+  isAlly(target) {
+    return this.faction !== null && this.faction === target.faction;
+  }
+
+  startPanic(ticks = TIMING.PANIC) {
+    if (!this.panics || this.calm > 0 || this.panic >= ticks) return false;
+    this.panic    = ticks;
+    this.meal     = null;
+    this.entState = ENTITY_STATES.WALK;
+    return true;
+  }
+
+  soothe(ticks = 180) {
+    this.panic = 0;
+    this.calm  = ticks;
+  }
+
+  // Ask to move one row toward the given row. Takes effect over the next ticks.
+  stepToward(row) {
+    this.wantRow = Math.sign(row - this.layerIndex);
+  }
+
+  advanceRow() {
+    const want = this.wantRow;
+    this.wantRow = 0;
+    if (want === 0) {
+      this.rowProgress = Math.max(0, this.rowProgress - this.rowSpeed);
+      return;
+    }
+    const next = this.layerIndex + want;
+    if (next < LAYERS.GAMEPLAY_START || next >= LAYERS.COUNT) return;
+    if (want !== this.rowDir) {
+      this.rowDir      = want;
+      this.rowProgress = 0;
+    }
+    this.rowProgress += this.rowSpeed;
+    if (this.rowProgress < 1) return;
+    this.layerIndex  = next;
+    this.rowProgress = 0;
+    if (this.carrying) this.carrying.layerIndex = next;
   }
 
   face(target) {
@@ -36,12 +156,106 @@ export class Entity {
     this.direction = this.x < target.x ? DIRECTIONS.EAST : DIRECTIONS.WEST;
   }
 
-  takeDamage(amount = 1) {
-    this.currentHP -= amount;
-    if (this.currentHP <= 0) {
-      this.currentHP = 0;
-      this.entState = ENTITY_STATES.DYING;
+  // src: the entity responsible, if any. It is remembered for GRUDGE.
+  takeDamage(amount = 1, src = null) {
+    if (this.entState === ENTITY_STATES.DYING) return;
+    if (this.entState === ENTITY_STATES.DEAD) {
+      this.corpseHP -= amount;
+      return;
     }
+    this.currentHP -= amount;
+    if (src) this.meal = null;
+    if (src && !this.isAlly(src)) {
+      this.memory = { type: 'ATTACKED_BY', src: src.id, ticks: TIMING.GRUDGE };
+      if (this.priorities.some(p => p.name === PRIORITIES.GRUDGE)) {
+        this.panic = 0;
+        this.face(src);
+      }
+    }
+    if (this.currentHP <= 0) this.die();
+  }
+
+  die() {
+    this.currentHP = 0;
+    this.entState  = ENTITY_STATES.DYING;
+    this.drop();
+  }
+
+  becomeCorpse() {
+    this.entState = ENTITY_STATES.DEAD;
+    this.QP       = [QP.IS_CORPSE];
+  }
+
+  // Claims this entity's next action. Returns false while still cooling down.
+  tryAct() {
+    if (this.cooldown > 0) return false;
+    this.cooldown = this.attackCooldown;
+    return true;
+  }
+
+  // Cooldown-limited hit. Returns true if damage landed.
+  strike(target, amount = this.damage) {
+    if (!this.tryAct()) return false;
+    target.takeDamage(amount, this);
+    if (target.entState === ENTITY_STATES.DYING && this.eatsCorpses) this.meal = target;
+    return true;
+  }
+
+  get eatsCorpses() {
+    return this.diet.includes(QP.IS_CORPSE) && this.priorities.some(p => p.name === PRIORITIES.FOOD);
+  }
+
+  canEat(target) {
+    return this.diet.some(tag => target.QP.includes(tag));
+  }
+
+  // Cooldown-limited bite that heals the eater. Returns true if it landed.
+  eat(target, amount = 1) {
+    if (!this.canEat(target)) return false;
+    this.entState = ENTITY_STATES.EAT;
+    if (!this.strike(target, amount)) return false;
+    this.heal(amount);
+    this.hunger = Math.max(0, this.hunger - 0.34);
+    this.bites++;
+    if (this.gluttony && this.bites % this.gluttony.every === 0) this.grow();
+    return true;
+  }
+
+  // Bigger, tougher, slower
+  grow() {
+    if (this.size >= this.gluttony.max) return;
+    const factor = Math.min(1.15, this.gluttony.max / this.size);
+    this.size   *= factor;
+    this.width  *= factor;
+    this.height *= factor;
+    this.speed  /= factor;
+    this.maxHP++;
+    this.currentHP++;
+  }
+
+  canPickUp(target) {
+    return !this.carrying
+      && target.e_type === 'SmartObj'
+      && !target.carrier
+      && target.QP.includes(QP.IS_CARRYABLE);
+  }
+
+  pickUp(target) {
+    if (!this.canPickUp(target)) return false;
+    this.carrying  = target;
+    target.carrier = this;
+    target.x       = this.x;
+    return true;
+  }
+
+  drop() {
+    const obj = this.carrying;
+    if (!obj) return null;
+    obj.x          = this.x;
+    obj.layerIndex = this.layerIndex;
+    obj.carrier   = null;
+    this.carrying = null;
+    return obj;
   }
 
   heal(amount = 1) {
@@ -50,7 +264,7 @@ export class Entity {
 
   isAt(screenEdge) {
     if (screenEdge === 'left')  return this.x <= 0;
-    if (screenEdge === 'right') return this.x + this.width >= SCREEN.WIDTH;
+    if (screenEdge === 'right') return this.x + this.drawnWidth >= SCREEN.WIDTH;
     return false;
   }
 }
@@ -66,8 +280,14 @@ export class SmartObj {
     this.width      = def.width  ?? 30;
     this.height     = def.height ?? 30;
     this.hp         = def.hp     ?? 2;
+    this.carrier    = null;
     this.sprite     = null;
   }
+
+  get drawnWidth() { return this.width * rowScale(this.layerIndex); }
+
+  get isAlive() { return false; }
+  get isGone()  { return this.hp <= 0; }
 
   takeDamage(amount = 1) {
     this.hp -= amount;

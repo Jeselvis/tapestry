@@ -91,9 +91,37 @@ const EVENT_DEFS = [
       { label: 'Turn them away',         cost: {},           outcome: 'morale_dip'       },
     ],
   },
+  {
+    id: 'pestilence',
+    label: 'Pestilence from the Fields',
+    description: 'The unburied dead lie rotting among the crops. A foul air creeps toward the village.',
+    weight: 25,
+    trigger: (k) => k.get('filth') >= 4,
+    spawn: [],
+    choices: [
+      { label: 'Burn the remains (15 wood)', cost: { wood: 15 }, outcome: 'fields_cleansed' },
+      { label: 'Invite the Satyrs to dine',  cost: {},           outcome: 'satyrs_dine', spawn: [{ type: 'SATYR', layer: 4, count: 2 }] },
+      { label: 'Hold your nose',             cost: {},           outcome: 'filth_spreads'   },
+    ],
+  },
+  {
+    id: 'killer_snail',
+    label: 'The Snail',
+    description: 'It has come. The guards will not speak of it. It is very slow.',
+    weight: 7,
+    trigger: (k) => k.get('day') > 3,
+    spawn: [{ type: 'SNAIL', layer: 5, count: 1 }],
+    choices: [
+      { label: 'Offer it cabbages (15 food)', cost: { food: 15 }, outcome: 'nothing'    },
+      { label: 'Pretend all is well',         cost: {},           outcome: 'morale_dip' },
+    ],
+  },
 ];
 
 const EVENT_OUTCOMES = {
+  fields_cleansed:    (k) => { k.set('filth', 0); k.delta('morale', 5); },
+  satyrs_dine:        (k) => { k.set('filth', 0); k.delta('morale', -6); },
+  filth_spreads:      (k) => { k.set('filth', 0); k.delta('population', -4); k.delta('morale', -12); },
   guards_dispatched:  (k) => k.delta('morale', 8),
   peasants_warned:    (k) => k.delta('morale', -5),
   livestock_lost:     (k) => { k.delta('food', -15); k.delta('morale', -10); },
@@ -112,6 +140,59 @@ const EVENT_OUTCOMES = {
   population_grows:   (k) => { k.delta('population', 4); k.delta('morale', 5); },
   morale_dip:         (k) => k.delta('morale', -8),
   nothing:            ()  => {},
+};
+
+// ------------------------------------------------------------------ World rules
+
+// What each object is worth when carried off either side of the screen
+const LOOT = {
+  ORE:         { gold: 12 },
+  PEOPLEROCKS: { stone: 10 },
+  PLANT:       { food: 8 },
+  SKULL:       { morale: 1 },
+};
+
+const RISE_CHANCE  = 0.2;
+const SKULL_CHANCE = 0.5;
+
+// Villagers bring loot home; anyone else steals it
+function onDeliver({ ent, obj, scene }) {
+  const sign = ent.faction === 'village' ? 1 : -1;
+  for (const [res, amount] of Object.entries(LOOT[obj.s_type] ?? {})) {
+    scene.kingdom.delta(res, sign * amount);
+  }
+}
+
+// A corpse nobody ate fouls the land, and may not stay down
+function onCorpseDecay({ ent, scene }) {
+  scene.kingdom.delta('filth', 1);
+  scene.kingdom.delta('morale', -2);
+  if (ent.s_type !== 'UNDEAD' && Math.random() < RISE_CHANCE) {
+    scene.spawnAt('UNDEAD', ent.layerIndex, ent.x);
+  } else if (Math.random() < SKULL_CHANCE) {
+    scene.spawnAt('SKULL', ent.layerIndex, ent.x);
+  }
+}
+
+const BEHAVIORS = {
+  // Drawn to music. Once there, other appetites take over.
+  LURED: ({ ent, target, touching, AISystem }) => {
+    if (!target.isAlive || !target.QP.includes('IS_LOUD') || touching) return false;
+    return AISystem.approach(ent, target);
+  },
+
+  // Calms every panicking ally in earshot without using up the turn
+  PERFORM: ({ ent, target }) => {
+    if (target.isAlive && ent.isAlly(target) && target.panic > 0) target.soothe();
+    return false;
+  },
+
+  SNAIL_DREAD: ({ ent, target, ENTITY_STATES }) => {
+    if (!target.isAlive || !target.QP.includes('IS_SNAIL')) return false;
+    ent.turnAway(target);
+    ent.entState = ENTITY_STATES.WALK;
+    return true;
+  },
 };
 
 // ------------------------------------------------------------------ Config
@@ -151,17 +232,27 @@ export const GAME_CONFIG = {
     { key: 'ore',   path: '/public/res/ore.png'   },
   ],
 
+  behaviors: BEHAVIORS,
+  onDeliver,
+  onCorpseDecay,
+
   // AI-driven creature definitions
   entityDefs: {
     GRIFFIN: {
       e_type: 'Entity',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
+      color: 0x8a5a1c,
       initHP: 4, maxHP: 4,
       height: 46, width: 192,
       sight: 2, speed: 0.9,
+      rowSight: 2, rowSpeed: 0.02,
+      diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
+      gluttony: { every: 3, max: 1.5 },
       priorities: [
-        { name: PRIORITIES.SURVIVAL,   score: 3 },
+        { name: PRIORITIES.THROW,      score: 7 },
+        { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.AGGRESSION, score: 5 },
+        { name: PRIORITIES.SURVIVAL,   score: 3 },
         { name: PRIORITIES.FOOD,       score: 2 },
         { name: PRIORITIES.GREED,      score: 1 },
       ],
@@ -169,53 +260,116 @@ export const GAME_CONFIG = {
     WYVERN: {
       e_type: 'Entity',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
+      color: 0x4a5c2a,
       initHP: 3, maxHP: 3,
       height: 54, width: 81,
-      sight: 1, speed: 1.6,
+      sight: 3, speed: 1.6,
+      rowSight: 1, rowSpeed: 0.02,
+      diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
+      gluttony: { every: 3, max: 1.8 },
       priorities: [
-        { name: PRIORITIES.SURVIVAL,   score: 2 },
-        { name: PRIORITIES.AGGRESSION, score: 3 },
+        { name: PRIORITIES.GRUDGE,     score: 5 },
         { name: PRIORITIES.FOOD,       score: 4 },
+        { name: PRIORITIES.AGGRESSION, score: 3 },
+        { name: PRIORITIES.SURVIVAL,   score: 2 },
         { name: PRIORITIES.GREED,      score: 1 },
       ],
     },
     SATYR: {
       e_type: 'Entity',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
+      color: 0x7a1a1a,
       initHP: 3, maxHP: 3,
       height: 58, width: 44,
-      sight: 1, speed: 1.1,
+      sight: 6, speed: 1.1,
+      rowSight: 1, rowSpeed: 0.015,
+      diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
+      gluttony: { every: 3, max: 1.8 },
       priorities: [
-        { name: PRIORITIES.SURVIVAL,   score: 2 },
-        { name: PRIORITIES.AGGRESSION, score: 3 },
+        { name: 'LURED',               score: 9 },
+        { name: PRIORITIES.GRUDGE,     score: 5 },
         { name: PRIORITIES.FOOD,       score: 4 },
+        { name: PRIORITIES.AGGRESSION, score: 3 },
+        { name: PRIORITIES.SURVIVAL,   score: 2 },
         { name: PRIORITIES.GREED,      score: 1 },
+      ],
+    },
+    UNDEAD: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS],
+      color: 0x8f9a86,
+      faction: 'undead',
+      initHP: 3, maxHP: 3,
+      height: 50, width: 30,
+      sight: 8, speed: 0.4,
+      rowSight: 1, rowSpeed: 0.008,
+      diet: [],
+      moodSwing: 0,             // the dead know no fear
+      priorities: [
+        { name: PRIORITIES.AGGRESSION, score: 5 },
+      ],
+    },
+    SNAIL: {
+      e_type: 'Entity',
+      QP: ['IS_SNAIL'],
+      color: 0x1a0f07,
+      initHP: 40, maxHP: 40,
+      height: 34, width: 46,
+      sight: 6, speed: 0.15, damage: 3,
+      moodSwing: 0,
+      priorities: [
+        { name: PRIORITIES.AGGRESSION, score: 5 },
       ],
     },
     PEASANT: {
       e_type: 'Entity',
       QP: [QP.IS_FRIENDLY, QP.IS_CARRYABLE],
+      color: 0xc8a84b,
+      faction: 'village',
       initHP: 2, maxHP: 2,
       height: 50, width: 30,
-      sight: 1, speed: 0.6,
+      sight: 8, speed: 0.6,
+      rowSight: 1, rowSpeed: 0.015,
+      panics: true,
       priorities: [
+        { name: PRIORITIES.GRUDGE,     score: 8 },
+        { name: PRIORITIES.THROW,      score: 7.5 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
-        { name: PRIORITIES.FOOD,       score: 3 },
-        { name: PRIORITIES.GREED,      score: 2 },
-        { name: PRIORITIES.AGGRESSION, score: 1 },
+        { name: PRIORITIES.GREED,      score: 3 },
+        { name: PRIORITIES.FOOD,       score: 2 },
       ],
     },
     GUARD: {
       e_type: 'Entity',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
+      color: 0x3a4a6b,
+      faction: 'village',
       initHP: 5, maxHP: 5,
       height: 55, width: 35,
-      sight: 2, speed: 0.8,
+      sight: 8, speed: 0.8,
+      rowSight: 2, rowSpeed: 0.02,
       priorities: [
+        { name: 'SNAIL_DREAD',         score: 20 },
+        { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SURVIVAL,   score: 3 },
         { name: PRIORITIES.GREED,      score: 1 },
+      ],
+    },
+    BARD: {
+      e_type: 'Entity',
+      QP: [QP.IS_FRIENDLY, 'IS_LOUD'],
+      color: 0x6b3a6b,
+      faction: 'village',
+      initHP: 3, maxHP: 3,
+      height: 50, width: 30,
+      sight: 10, speed: 0.5,
+      rowSight: 1,
+      moodSwing: 6,             // plays on bravely until hurt
+      priorities: [
+        { name: 'PERFORM',           score: 20 },
+        { name: PRIORITIES.SURVIVAL, score: 1 },
       ],
     },
   },
@@ -234,6 +388,23 @@ export const GAME_CONFIG = {
     { type: 'SATYR',   layer: 3, x: 650 },
     { type: 'WYVERN',  layer: 2, x: 900 },
     { type: 'GRIFFIN', layer: 3, x: 300 },
+    { type: 'ORE',     layer: 2, x: 500 },
+    { type: 'PLANT',   layer: 2, x: 1050 },
+    { type: 'ORE',     layer: 3, x: 1000 },
+    { type: 'PEASANT', layer: 5, x: 300 },
+    { type: 'PEASANT', layer: 5, x: 420 },
+    { type: 'GUARD',   layer: 5, x: 700 },
+    { type: 'BARD',    layer: 6, x: 600 },
+  ],
+
+  // Restocked over time: checks once per `every` ticks, never above `max` on screen
+  ambientSpawns: [
+    { type: 'ORE',         layers: [2, 3, 4, 5], every: 900,  max: 4 },
+    { type: 'PLANT',       layers: [3, 4, 5, 6], every: 1200, max: 3 },
+    { type: 'PEOPLEROCKS', layers: [4, 5, 6],    every: 2400, max: 1 },
+    { type: 'PEASANT',     layers: [4, 5, 6],    every: 1500, max: 4 },
+    { type: 'GUARD',       layers: [4, 5],       every: 3600, max: 2 },
+    { type: 'BARD',        layers: [5, 6],       every: 5400, max: 1 },
   ],
 
   // Kingdom resource model
@@ -245,6 +416,7 @@ export const GAME_CONFIG = {
       stone:      30,
       population: 20,
       morale:     70,
+      filth:      0,      // hidden: rises as uneaten corpses rot
       day:        1,
     },
     resources: ['gold', 'food', 'wood', 'stone', 'population', 'morale', 'day'],

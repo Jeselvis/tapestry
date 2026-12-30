@@ -9,18 +9,26 @@ export const LAYERS = {
   GAMEPLAY_START: 2,
 };
 
+// Perspective scale of a row: far rows are smaller
+export const rowScale = row => LAYERS.BASE_SCALE + row * LAYERS.SCALE_STEP;
+
+// Overall walking speed multiplier for every creature on every row
+export const WALK_SPEED = 1.4;
+
 export const DIRECTIONS = { EAST: 0, WEST: 1 };
 
 export const ENTITY_STATES = {
   IDLE:     'IDLE',
   WALK:     'WALKING',
   ATTACK:   'ATTACKING',
+  EAT:      'EATING',
   DYING:    'DYING',
   DEAD:     'DEAD',
 };
 
 export const QP = {
   IS_EDIBLE:    'IS_EDIBLE',
+  IS_CORPSE:    'IS_CORPSE',
   IS_CARRYABLE: 'IS_CARRYABLE',
   IS_VALUABLE:  'IS_VALUABLE',
   IS_DANGEROUS: 'IS_DANGEROUS',
@@ -29,12 +37,29 @@ export const QP = {
   IS_FRIENDLY:  'IS_FRIENDLY',
 };
 
+// Defaults in ticks (1 tick = 1 frame, ~60/second). Override per entity def.
+export const TIMING = {
+  ATTACK_COOLDOWN: 30,
+  DYING:           60,
+  CORPSE:          900,
+  HUNGER:          3600,  // from fed to starving
+  GRUDGE:          1800,
+  PANIC:           150,
+};
+
+export const PANIC = { RADIUS: 200, SPREAD_LOSS: 30, SPEED: 1.6 };
+
+// How far low HP / full hunger can raise SURVIVAL / FOOD scores
+export const MOOD_SWING = 4;
+
 export const PRIORITIES = {
   SURVIVAL:   'SURVIVAL',
   AGGRESSION: 'AGGRESSION',
   FOOD:       'FOOD',
   GREED:      'GREED',
   PROTECT:    'PROTECT',
+  GRUDGE:     'GRUDGE',
+  THROW:      'THROW',
   WANDER:     'WANDER',
 };
 

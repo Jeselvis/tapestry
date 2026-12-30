@@ -1,8 +1,9 @@
-import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES } from '../constants.js';
+import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES, rowScale } from '../constants.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
 import { EventSystem } from '../EventSystem.js';
+import { Projectile, ProjectileSystem } from '../ProjectileSystem.js';
 
 const DAY_MS = 90000;
 
@@ -13,6 +14,8 @@ export class LayerScene extends Phaser.Scene {
     this.kingdom     = null;
     this.eventSystem = null;
     this.dayTimer    = 0;
+    this.projectiles = [];
+    this.ambientTimers = [];
   }
 
   create() {
@@ -42,19 +45,28 @@ export class LayerScene extends Phaser.Scene {
     const dayFraction = delta / DAY_MS;
     this.kingdom.onTick(dayFraction);
     this.eventSystem.tick(dayFraction);
+    this._tickAmbientSpawns();
+
+    const cfg = this.registry.get('config');
 
     for (const layer of this.layers) {
       const prevStates = new Map(layer.entities.map(e => [e.id, { state: e.entState, dir: e.direction, x: e.x }]));
 
-      AISystem.processLayer(layer.entities, layer.scale);
+      AISystem.processLayer(layer.entities, cfg, this);
 
       for (const ent of layer.entities) {
         if (!ent.sprite) continue;
 
-        ent.sprite.x = ent.x;
+        this._placeSprite(ent);
 
         const flipped = ent.direction === DIRECTIONS.EAST;
-        if (ent.sprite.flipX !== flipped) ent.sprite.setFlipX(flipped);
+        // Placeholder rectangles have no flip support
+        if (ent.sprite.setFlipX && ent.sprite.flipX !== flipped) ent.sprite.setFlipX(flipped);
+
+        // Corpses fade as they decay
+        if (ent.entState === ENTITY_STATES.DEAD) {
+          ent.sprite.setAlpha(0.25 + 0.5 * Math.max(0, ent.decayTicks / ent.corpseTicks));
+        }
 
         if (ent.entState !== prevStates.get(ent.id)?.state) {
           this._playAnim(ent);
@@ -62,32 +74,126 @@ export class LayerScene extends Phaser.Scene {
       }
 
       layer.entities = layer.entities.filter(ent => {
-        if (ent.entState === ENTITY_STATES.DEAD) {
-          ent.sprite?.destroy();
-          return false;
-        }
-        return true;
-      });
-
-      layer.entities = layer.entities.filter(ent => {
-        if (ent.e_type === 'SmartObj' && ent.hp <= 0) {
-          ent.sprite?.destroy();
-          return false;
-        }
-        return true;
+        if (!ent.isGone) return true;
+        ent.sprite?.destroy();
+        return false;
       });
     }
+
+    this._moveBetweenRows();
+
+    // --- Projectile tick ---
+    const hits = ProjectileSystem.checkHits(this.projectiles, this.layers);
+    for (const { projectile, entity } of hits) {
+      const prevState = entity.entState;
+      entity.takeDamage(projectile.damage, projectile.owner);
+      if (entity.entState !== prevState) this._playAnim(entity);
+    }
+
+    this.projectiles = ProjectileSystem.tick(this.projectiles, this.layers);
+
+    // Destroy sprites for dead projectiles
+    for (const proj of this.projectiles) {
+      if (proj.dead && proj.sprite) {
+        proj.sprite.destroy();
+        proj.sprite = null;
+      }
+    }
+    this.projectiles = this.projectiles.filter(p => !p.dead);
   }
 
   spawnEntity(type, layerIndex, count = 1) {
     const safeLayer = Math.max(LAYERS.GAMEPLAY_START, layerIndex);
     for (let i = 0; i < count; i++) {
       const x = Phaser.Math.Between(80, SCREEN.WIDTH - 80);
-      this._createEntity(type, safeLayer, x);
+      this.spawnAt(type, safeLayer, x);
     }
   }
 
+  // Spawn a projectile from a source entity aimed at a target entity or x position.
+  // Stays on its row unless the target entity is on another one.
+  // dLayer (optional) forces the row drift: positive = toward viewer, negative = away.
+  // e.g. scene.spawnProjectile('ARROW', sourceEntity, target)
+  spawnProjectile(defName, sourceEntity, target, dLayer) {
+    const cfg = this.registry.get('config');
+    const def = cfg.projectileDefs?.[defName];
+    if (!def) return null;
+    return this._launch(defName, def, sourceEntity, target, dLayer);
+  }
+
+  // Hurl whatever the entity carries. The object breaks: it becomes the projectile.
+  throwCarried(ent, target) {
+    const obj = ent.drop();
+    if (!obj) return null;
+    obj.hp = 0;
+    const objDef = this.registry.get('config').smartObjDefs[obj.s_type];
+    const def = {
+      speed:   objDef.throwSpeed  ?? 5,
+      damage:  objDef.throwDamage ?? 1,
+      width:   obj.width,
+      height:  obj.height,
+      texture: obj.s_type.toLowerCase(),
+    };
+    return this._launch(obj.s_type, def, ent, target);
+  }
+
+  // Spawn any entity or SmartObj type at an exact spot.
+  spawnAt(type, layerIndex, x) {
+    const cfg = this.registry.get('config');
+    return cfg.smartObjDefs?.[type]
+      ? this._createSmartObj(type, layerIndex, x)
+      : this._createEntity(type, layerIndex, x);
+  }
+
   // ------------------------------------------------------------------ private
+
+  _launch(defName, def, sourceEntity, target, dLayer) {
+    const proj = ProjectileSystem.spawn(defName, def, sourceEntity, target, dLayer);
+    this._createProjectileSprite(proj, def);
+    this.projectiles.push(proj);
+    return proj;
+  }
+
+  // Keep the world stocked: config.ambientSpawns = [{ type, layers, every, max }]
+  _tickAmbientSpawns() {
+    const rules = this.registry.get('config').ambientSpawns ?? [];
+    rules.forEach((rule, i) => {
+      this.ambientTimers[i] = (this.ambientTimers[i] ?? 0) + 1;
+      if (this.ambientTimers[i] < rule.every) return;
+      this.ambientTimers[i] = 0;
+      const count = this.layers.flatMap(l => l.entities)
+        .filter(e => e.s_type === rule.type && (e.isAlive || e.e_type === 'SmartObj')).length;
+      if (count < rule.max) this.spawnEntity(rule.type, Phaser.Utils.Array.GetRandom(rule.layers));
+    });
+  }
+
+  // Hand entities that changed row over to their new layer
+  _moveBetweenRows() {
+    const movers = [];
+    for (const layer of this.layers) {
+      const moved = layer.entities.filter(e => e.layerIndex !== layer.distance);
+      if (!moved.length) continue;
+      movers.push(...moved);
+      layer.entities = layer.entities.filter(e => e.layerIndex === layer.distance);
+    }
+    for (const ent of movers) this.layers[ent.layerIndex].entities.push(ent);
+  }
+
+  // Position, scale and depth, blending between rows mid-step.
+  // Carried objects follow their carrier.
+  _placeSprite(ent) {
+    const host  = ent.carrier ?? ent;
+    const from  = this.layers[host.layerIndex];
+    const to    = this.layers[host.layerIndex + (host.rowDir ?? 0)] ?? from;
+    const t     = host.rowProgress ?? 0;
+    const scale = from.scale + (to.scale - from.scale) * t;
+    const y     = from.groundY + (to.groundY - from.groundY) * t;
+    const lift  = ent.carrier ? host.height * scale * 0.5 : 0;
+
+    ent.sprite.setPosition(ent.x, y - lift);
+    ent.sprite.setScale(scale * (ent.size ?? 1));
+    ent.sprite.setDepth(20 + host.layerIndex + (ent.carrier ? 0.5 : 0));
+  }
 
   _drawBackground() {
     const sky = this.add.rectangle(0, 0, SCREEN.WIDTH, SCREEN.HEIGHT, PALETTE.parchment).setOrigin(0, 0);
@@ -110,7 +216,7 @@ export class LayerScene extends Phaser.Scene {
 
   _buildLayers() {
     for (let d = 0; d < LAYERS.COUNT; d++) {
-      const scale   = LAYERS.BASE_SCALE + d * LAYERS.SCALE_STEP;
+      const scale   = rowScale(d);
       const posY    = LAYERS.HUD_OFFSET + scale * LAYERS.ROW_HEIGHT * d;
       const groundY = posY + LAYERS.ROW_HEIGHT * scale * 0.9;
       this.layers.push({ distance: d, scale, posY, groundY, entities: [] });
@@ -119,7 +225,7 @@ export class LayerScene extends Phaser.Scene {
 
   _populateLayers(spawns) {
     for (const s of spawns) {
-      this._createEntity(s.type, s.layer, s.x);
+      this.spawnAt(s.type, s.layer, s.x);
     }
   }
 
@@ -147,7 +253,7 @@ export class LayerScene extends Phaser.Scene {
       sprite.setOrigin(0, 1);
       this._playAnim(entity, sprite);
     } else {
-      sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale);
+      sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, def.color);
     }
 
     sprite.setDepth(20 + layerIndex);
@@ -172,13 +278,36 @@ export class LayerScene extends Phaser.Scene {
       sprite.setScale(layer.scale);
       sprite.setOrigin(0, 1);
     } else {
-      sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, 0x556b2f);
+      sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, def.color ?? 0x556b2f);
     }
 
     sprite.setDepth(20 + layerIndex);
     obj.sprite = sprite;
     layer.entities.push(obj);
     return obj;
+  }
+
+  _createProjectileSprite(proj, def) {
+    const layer = this.layers[proj.layerIndex];
+    if (!layer) return;
+
+    const y = layer.groundY - layer.scale * 20;
+
+    let sprite;
+    if (def.texture && this.textures.exists(def.texture)) {
+      sprite = this.add.image(proj.x, y, def.texture);
+      sprite.setScale(layer.scale);
+      sprite.setOrigin(0.5, 0.5);
+      if (proj.dx < 0) sprite.setFlipX(true);
+    } else {
+      // Ink-line placeholder: a thin dark rectangle
+      sprite = this.add.rectangle(proj.x, y, def.width ?? 12, def.height ?? 4, PALETTE.ink);
+      sprite.setScale(layer.scale);
+      sprite.setOrigin(0.5, 0.5);
+    }
+
+    sprite.setDepth(20 + proj.layerIndex + 0.5);
+    proj.sprite = sprite;
   }
 
   _playAnim(entity, spriteOverride) {
@@ -199,14 +328,15 @@ export class LayerScene extends Phaser.Scene {
 
     if (this.anims.exists(animKey)) {
       sprite.play(animKey, true);
+    } else if (state === ENTITY_STATES.EAT && this.anims.exists(`${entity.s_type}_${ENTITY_STATES.ATTACK}`)) {
+      // No EATING frames: reuse the attack animation
+      sprite.play(`${entity.s_type}_${ENTITY_STATES.ATTACK}`, true);
     }
   }
 
   _drawPlaceholder(type, x, y, def, scale, color) {
     const c = color ?? PALETTE.sepia;
-    const w = def.width  * scale;
-    const h = def.height * scale;
-    const r = this.add.rectangle(x, y, w, h, c).setOrigin(0, 1);
+    const r = this.add.rectangle(x, y, def.width, def.height, c).setOrigin(0, 1).setScale(scale);
     r.setStrokeStyle(1, PALETTE.ink, 0.7);
     return r;
   }

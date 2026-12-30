@@ -69,9 +69,15 @@ entityDefs: {
     QP: ['IS_DANGEROUS', 'IS_BLOCKING'],  // queryable properties (see §3a)
     initHP: 5, maxHP: 5,
     height: 70, width: 55,    // pixels at scale 1.0 (layer 6, closest row)
-    sight: 1,                 // sight range = sight × width
-    speed: 0.8,               // pixels moved per tick
-    priorities: [             // AI picks highest score each tick
+    sight: 1,                 // sight range = sight × width, shrinking with row scale
+    rowSight: 0,              // optional: rows it can see above and below its own (default 0)
+    speed: 0.8,               // true speed, same on every row (pixels = speed × 1.4 × row scale)
+    diet: ['IS_EDIBLE', 'IS_CORPSE'],  // optional: tags it can eat (default ['IS_EDIBLE'])
+    attackCooldown: 30,       // optional: ticks between hits or bites (default 30)
+    dyingTicks: 60,           // optional: ticks spent in DYING (default 60)
+    corpseTicks: 900,         // optional: ticks before corpse decays (default 900, ~15s)
+    corpseHP: 5,              // optional: bites in the corpse (default maxHP)
+    priorities: [             // AI tries highest score first each tick
       { name: 'AGGRESSION', score: 6 },
       { name: 'SURVIVAL',   score: 2 },
       { name: 'FOOD',       score: 1 },
@@ -99,8 +105,9 @@ smartObjDefs: {
 | `IS_DANGEROUS` | AI with AGGRESSION/PROTECT will target this |
 | `IS_BLOCKING` | can be collided with |
 | `IS_EDIBLE` | AI with FOOD priority will eat this |
-| `IS_CARRYABLE` | AI with GREED priority will approach this |
-| `IS_VALUABLE` | same as above |
+| `IS_CORPSE` | set by the engine on death; eaten only if listed in the eater's `diet` |
+| `IS_CARRYABLE` | AI with GREED priority will pick this up (SmartObj only) |
+| `IS_VALUABLE` | flavour/custom handlers; add `IS_CARRYABLE` to make it collectable |
 | `IS_FRIENDLY` | player-side unit |
 | `IS_PRETTY` | flavour/future use |
 
@@ -108,12 +115,58 @@ smartObjDefs: {
 
 | Name | Behaviour |
 |---|---|
-| `AGGRESSION` | chase and attack nearest entity |
-| `SURVIVAL` | flee from nearest entity |
-| `FOOD` | chase and eat nearest IS_EDIBLE |
-| `GREED` | walk toward nearest IS_VALUABLE |
-| `PROTECT` | charge and attack nearest IS_DANGEROUS |
+| `AGGRESSION` | chase and attack nearest living entity |
+| `SURVIVAL` | flee from nearest living entity |
+| `FOOD` | walk to and eat nearest thing matching the entity's `diet` |
+| `GREED` | walk to nearest IS_CARRYABLE object and pick it up |
+| `GRUDGE` | hunt whoever last hurt it, for up to 1800 ticks |
+| `THROW` | hurl the carried object at the nearest living non-ally |
+| `PROTECT` | charge and attack nearest living IS_DANGEROUS |
 | `WANDER` | (reserved, no behaviour yet) |
+
+Priorities are tried from highest score down. If one applies to nothing in view, the next is tried.
+
+Scores shift with mood: wounds raise `SURVIVAL` and hunger raises `FOOD`, each by up to `moodSwing` (default 4, `0` turns it off).
+
+### 3c. Carrying
+
+An entity carries one object at a time. Carried objects move with the carrier and cannot be targeted. They drop where the carrier dies, or when a handler calls `ent.drop()`.
+
+Define `onDeliver({ ent, obj, scene })` in `GAME_CONFIG` to make loot count: when a carrier reaches either screen edge, the object is removed and your function runs. Use `scene.kingdom` to change resources. Without `onDeliver`, objects are simply carried about.
+
+A thrown object breaks. Its SmartObj def may set `throwDamage` (default 1) and `throwSpeed` (default 5).
+
+### 3d. Death and corpses
+
+`DYING` → `DEAD` (corpse) → removed. A corpse's QP becomes `['IS_CORPSE']`. Entities with a `FOOD` priority eat it if their `diet` includes `IS_CORPSE`: usually monsters, but any entity can. It fades as it decays and disappears after `corpseTicks`, or sooner if fully eaten. One tick is one frame.
+
+A melee killer that eats corpses (`FOOD` priority and `IS_CORPSE` in its `diet`) stands by its victim until it can eat, unless hurt or frightened.
+
+Define `onCorpseDecay({ ent, scene })` in `GAME_CONFIG` to react when a corpse rots without being fully eaten. `scene.spawnAt(type, layer, x)` can leave something behind.
+
+### 3e. Personality options
+
+All optional, set on an entity def:
+
+| Option | Effect |
+|---|---|
+| `faction: 'village'` | built-in priorities never attack, flee or throw at members of the same faction |
+| `damage: 3` | damage per hit (default 1) |
+| `rowSpeed: 0.02` | can change rows, at this many rows per tick; needs `rowSight` to notice other rows |
+| `panics: true` | sprints away when `SURVIVAL` triggers, and frightens nearby allies on its row that also panic |
+| `gluttony: { every: 3, max: 1.8 }` | grows bigger, tougher and slower every 3 bites, up to 1.8× size |
+| `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
+| `color: 0x7a1a1a` | placeholder colour when there is no art |
+
+### 3f. Ambient spawns
+
+Keep the world stocked. Each rule is checked every `every` ticks and never exceeds `max` on screen:
+
+```js
+ambientSpawns: [
+  { type: 'ORE', layers: [2, 3, 4], every: 900, max: 4 },
+],
+```
 
 ---
 
@@ -126,6 +179,7 @@ startingSpawns: [
   { type: 'TROLL',   layer: 3, x: 200 },
   { type: 'TROLL',   layer: 4, x: 800 },
   { type: 'PEASANT', layer: 2, x: 500 },
+  { type: 'BARREL',  layer: 3, x: 600 },   // SmartObj types work too
 ]
 ```
 
@@ -157,6 +211,7 @@ staging/
     IDLE/       frame_00.png, frame_01.png, ...
     WALKING/    frame_00.png, ...
     ATTACKING/  frame_00.png, ...
+    EATING/     frame_00.png, ...   (optional, falls back to ATTACKING)
     DYING/      frame_00.png, ...   (optional)
 ```
 
@@ -226,6 +281,8 @@ events: {
 }
 ```
 
+A choice may also have its own `spawn` list, spawned when the player picks it.
+
 **Kingdom methods available in triggers and outcomes:**
 
 | Method | Description |
@@ -264,6 +321,189 @@ That's it. The engine reads everything else from the registry.
 
 ---
 
+## 7b. Custom behaviors and queryable properties
+
+### Custom QP tags
+
+QP tags are plain strings — invent any you need directly in `entityDefs`:
+
+```js
+entityDefs: {
+  BARD: {
+    QP: ['IS_FRIENDLY', 'IS_LOUD', 'IS_MUSICAL'],  // IS_LOUD / IS_MUSICAL are new
+    ...
+  },
+}
+```
+
+No engine change needed. Use them in behavior handlers below.
+
+### Custom priority behaviors
+
+Add a `behaviors` map to `GAME_CONFIG`. Each key is a priority name; the value is a handler function called when the AI tries that priority, once per target in view, nearest first, until one applies.
+
+Return `false` when the handler does not apply to `target`, so the AI tries the next target or priority. Any other return value (including none) ends the entity's turn.
+
+```js
+// game/config.js
+export const GAME_CONFIG = {
+  ...
+
+  behaviors: {
+
+    // Replace a built-in by using the same name
+    AGGRESSION: ({ ent, target, touching, ENTITY_STATES }) => {
+      if (!target.isAlive) return false;  // skip corpses and objects
+      // Custom aggression — only attacks IS_DANGEROUS targets, flees others
+      if (target.QP.includes('IS_DANGEROUS')) {
+        ent.face(target);
+        ent.entState = touching ? ENTITY_STATES.ATTACK : ENTITY_STATES.WALK;
+        if (touching) ent.strike(target, 2);  // hits harder
+      } else {
+        ent.turnAway(target);
+        ent.entState = ENTITY_STATES.WALK;
+      }
+    },
+
+    // Add a wholly new priority
+    THIRST: ({ ent, target, touching, ENTITY_STATES }) => {
+      if (!target.QP.includes('IS_DRINKABLE')) return false;
+      ent.face(target);
+      ent.entState = touching ? ENTITY_STATES.ATTACK : ENTITY_STATES.WALK;
+      if (touching && ent.strike(target)) ent.heal(1);
+    },
+
+    FEAR: ({ ent, target, ENTITY_STATES }) => {
+      if (!target.QP.includes('IS_LOUD')) return false;
+      ent.turnAway(target);
+      ent.entState = ENTITY_STATES.WALK;
+    },
+
+  },
+};
+```
+
+Then use the priority name in any entity's `priorities` array:
+
+```js
+entityDefs: {
+  PEASANT: {
+    priorities: [
+      { name: 'THIRST',     score: 6 },
+      { name: 'SURVIVAL',   score: 4 },
+      { name: 'FEAR',       score: 3 },
+    ],
+  },
+}
+```
+
+**Handler receives:**
+
+| Param | What it is |
+|---|---|
+| `ent` | the entity taking its turn |
+| `target` | entity, corpse or object in its sight cone (check `target.isAlive`) |
+| `touching` | true if they overlap on the same row and neither is mid-step between rows. Only projectiles can hit across rows |
+| `sameRow` | true if `target` is on the entity's own row; only matters when `rowSight` > 0 |
+| `AISystem` | full AISystem object (call `AISystem.collision()` etc.) |
+| `ENTITY_STATES` | `{ IDLE, WALK, ATTACK, EAT, DYING, DEAD }` |
+| `QP` | built-in QP constants for convenience |
+| `scene` | the LayerScene (see §7c) |
+
+**Entity actions:**
+
+| Method | What it does |
+|---|---|
+| `ent.strike(target, n)` | deal `n` damage if off cooldown; returns true if it landed |
+| `ent.tryAct()` | claim an action if off cooldown (use for non-melee actions) |
+| `ent.eat(target, n)` | bite for `n` and heal `n`, if `diet` allows and off cooldown |
+| `ent.pickUp(obj)` / `ent.drop()` | carry or release an object |
+| `ent.face(target)` / `ent.turnAway(target)` | set direction |
+| `ent.heal(n)` | restore HP up to `maxHP` |
+| `ent.startPanic()` / `ent.soothe()` | start or stop a panic |
+| `AISystem.approach(ent, target)` | walk toward a target, changing rows if able |
+| `scene.throwCarried(ent, target)` | hurl the carried object |
+
+Custom handlers defined in `behaviors` take precedence over built-in handlers for the same priority name, so you can override `AGGRESSION`, `FOOD`, etc. without touching engine code.
+
+---
+
+## 7c. Projectiles
+
+Projectiles fly along their own row when the target is on it, or diagonally across rows to reach a target on another one, scaling as they cross.
+
+### Define in config
+
+```js
+projectileDefs: {
+  ARROW: {
+    speed:   6,       // px per tick on the front row, fewer on distant rows
+    damage:  1,
+    width:   18,
+    height:  4,
+    texture: 'arrow', // key from staticImages (optional — falls back to ink rectangle)
+  },
+  FIREBALL: {
+    speed:   4,
+    damage:  2,
+    width:   16,
+    height:  16,
+    texture: 'fireball',
+  },
+},
+```
+
+### Spawn from a behavior handler
+
+Behavior handlers receive `scene` — call `scene.spawnProjectile()`:
+
+```js
+behaviors: {
+  RANGED: ({ ent, target, touching, ENTITY_STATES, scene }) => {
+    if (!target.isAlive) return false;
+    ent.face(target);
+    if (!touching) {
+      ent.entState = ENTITY_STATES.ATTACK;
+      if (ent.tryAct()) scene.spawnProjectile('ARROW', ent, target);
+    } else {
+      ent.entState = ENTITY_STATES.WALK;
+    }
+  },
+},
+```
+
+To let an entity target other rows, set `rowSight` on its def. Give it a long `sight` too, since the horizontal range is `sight × width`:
+
+```js
+ARCHER: {
+  e_type: 'Entity', QP: ['IS_FRIENDLY'],
+  width: 30, height: 50, initHP: 3,
+  sight: 15,      // 450 px on the front row, fewer on distant rows
+  rowSight: 2,    // two rows up and down
+  attackCooldown: 60,
+  priorities: [{ name: 'RANGED', score: 5 }],
+},
+```
+
+Built-in melee priorities walk to targets on other rows only if the entity has `rowSpeed`; otherwise they ignore them. Custom melee handlers on an entity with `rowSight` should start with `if (!sameRow) return false;`, or call `return AISystem.approach(ent, target)` to walk there.
+
+Shots lead a walking target, but it can still dodge by turning. A shot hits the first thing in its path, including anything on the rows it crosses.
+
+**`spawnProjectile(defName, sourceEntity, target, dLayer)`**
+
+| Param | Description |
+|---|---|
+| `defName` | key in `projectileDefs` |
+| `sourceEntity` | the entity firing |
+| `target` | entity to aim at, or a plain x position |
+| `dLayer` | optional. Omitted: stays on the row, or crosses to the target entity's row. Set it to force row-crossing speed per tick: positive = toward viewer, negative = away, `0.02` = 1 row per ~50 ticks, `0` = never cross. |
+
+### How diagonal movement works
+
+Each tick the projectile moves `speed` × row scale px horizontally and, if `dLayer` is not 0, advances toward the next row. When `layerProgress` reaches 1, the projectile crosses into the adjacent row and its sprite scales to match the new layer's perspective scale (`0.4 + distance × 0.1`). Hit detection runs on whatever layer the projectile currently occupies.
+
+---
+
 ## 8. Checklist for a new game
 
 - [ ] Copy `js/game/` → `js/mygame/`
@@ -274,6 +514,8 @@ That's it. The engine reads everything else from the registry.
 - [ ] Add entity names to `atlasEntities`
 - [ ] Set `startingSpawns`
 - [ ] Write event `defs` and `outcomes`
+- [ ] Add `behaviors` map for any custom priority logic
+- [ ] Add `projectileDefs` if any entities fire projectiles
 - [ ] Open `http://localhost:3001` and play
 
 ---
