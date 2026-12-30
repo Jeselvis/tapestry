@@ -1,0 +1,195 @@
+import { SCREEN, PALETTE } from '../constants.js';
+
+const FONT_BODY    = '"IM Fell English", serif';
+const FONT_HEADING = 'Cinzel, serif';
+const HUD_HEIGHT   = 56;
+
+export class HUDScene extends Phaser.Scene {
+  constructor() {
+    super({ key: 'HUDScene', active: false });
+    this.kingdom      = null;
+    this.eventSystem  = null;
+    this._resTexts    = {};
+    this._modal       = null;
+    this._activeEvent = null;
+  }
+
+  init({ kingdom, eventSystem }) {
+    this.kingdom     = kingdom;
+    this.eventSystem = eventSystem;
+  }
+
+  create() {
+    const cfg = this.registry.get('config');
+    this._resources = cfg.kingdom.resources ?? [];
+    this._labels    = cfg.kingdom.labels    ?? {};
+
+    this._buildHUD();
+    this._buildScrollModal();
+
+    this.kingdom.onChange(() => this._refreshHUD());
+    this.eventSystem.onEvent(eventDef => this._showScroll(eventDef));
+  }
+
+  // ------------------------------------------------------------------ HUD
+
+  _buildHUD() {
+    this.add.rectangle(0, 0, SCREEN.WIDTH, HUD_HEIGHT, PALETTE.inkLight).setOrigin(0, 0);
+    this.add.rectangle(0, HUD_HEIGHT - 1, SCREEN.WIDTH, 2, PALETTE.sepia).setOrigin(0, 0);
+
+    const colW = (SCREEN.WIDTH - 40) / this._resources.length;
+
+    this._resources.forEach((res, i) => {
+      const x = 24 + i * colW + colW / 2;
+
+      this.add.text(x, 8, this._labels[res] ?? res.toUpperCase(), {
+        fontFamily: FONT_HEADING,
+        fontSize:   '9px',
+        color:      '#8b6914',
+        letterSpacing: 1,
+      }).setOrigin(0.5, 0);
+
+      this._resTexts[res] = this.add.text(x, 24, '0', {
+        fontFamily: FONT_HEADING,
+        fontSize:   '18px',
+        color:      '#f3eadb',
+      }).setOrigin(0.5, 0);
+    });
+
+    this._refreshHUD();
+  }
+
+  _refreshHUD() {
+    if (!this.kingdom) return;
+    Object.entries(this._resTexts).forEach(([res, txt]) => {
+      const val = this.kingdom.get(res);
+      txt.setText(typeof val === 'number' ? Math.floor(val).toString() : String(val));
+
+      if (res === 'morale') {
+        const v = Math.floor(val);
+        txt.setColor(v < 25 ? '#7a1a1a' : v < 50 ? '#c8a84b' : '#f3eadb');
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------ Scroll modal
+
+  _buildScrollModal() {
+    const cx = SCREEN.WIDTH  / 2;
+    const cy = SCREEN.HEIGHT / 2 + 20;
+    const W  = 540;
+    const H  = 340;
+
+    this._modal = this.add.container(cx, cy);
+    this._modal.setVisible(false);
+    this._modal.setDepth(100);
+
+    const shadow  = this.add.rectangle(6, 6, W, H, 0x000000, 0.35).setOrigin(0.5);
+    const body    = this.add.rectangle(0, 0, W, H, PALETTE.parchment).setOrigin(0.5);
+    body.setStrokeStyle(2, PALETTE.darkSepia, 1);
+
+    const curlTop = this.add.rectangle(0, -H / 2, W, 18, PALETTE.darkSepia, 0.9).setOrigin(0.5, 0.5);
+    const curlBot = this.add.rectangle(0,  H / 2, W, 18, PALETTE.darkSepia, 0.9).setOrigin(0.5, 0.5);
+
+    const knots = [-W / 2 + 12, W / 2 - 12].flatMap(x => [
+      this.add.text(x, -H / 2, '◉', { fontFamily: FONT_BODY, fontSize: '14px', color: '#8b6914' }).setOrigin(0.5),
+      this.add.text(x,  H / 2, '◉', { fontFamily: FONT_BODY, fontSize: '14px', color: '#8b6914' }).setOrigin(0.5),
+    ]);
+
+    const divider = this.add.rectangle(0, -H / 2 + 50, W - 60, 1, PALETTE.darkSepia, 0.5).setOrigin(0.5);
+
+    this._modalTitle = this.add.text(0, -H / 2 + 28, '', {
+      fontFamily: FONT_HEADING,
+      fontSize:   '20px',
+      color:      '#1a0f07',
+    }).setOrigin(0.5);
+
+    this._modalBody = this.add.text(0, -H / 2 + 68, '', {
+      fontFamily: FONT_BODY,
+      fontSize:   '14px',
+      color:      '#2c1810',
+      wordWrap:   { width: W - 60 },
+      lineSpacing: 4,
+    }).setOrigin(0.5, 0);
+
+    this._choiceButtons = [];
+    for (let i = 0; i < 3; i++) {
+      const btnY = H / 2 - 90 + i * 46;
+      const btn  = this._makeChoiceButton(0, btnY, W - 60, i);
+      this._choiceButtons.push(btn);
+    }
+
+    this._modal.add([
+      shadow, body, curlTop, curlBot, ...knots, divider,
+      this._modalTitle, this._modalBody,
+      ...this._choiceButtons.flatMap(b => [b.rect, b.text]),
+    ]);
+  }
+
+  _makeChoiceButton(x, y, w, index) {
+    const rect = this.add.rectangle(x, y, w, 36, PALETTE.darkSepia).setOrigin(0.5);
+    rect.setStrokeStyle(1, PALETTE.sepia, 0.6);
+    rect.setInteractive({ cursor: 'pointer' });
+
+    const text = this.add.text(x, y, '', {
+      fontFamily: FONT_BODY,
+      fontSize:   '13px',
+      color:      '#f3eadb',
+    }).setOrigin(0.5);
+
+    rect.on('pointerover',  () => rect.setFillStyle(PALETTE.sepia));
+    rect.on('pointerout',   () => rect.setFillStyle(PALETTE.darkSepia));
+    rect.on('pointerdown',  () => this._resolveChoice(index));
+
+    return { rect, text };
+  }
+
+  _showScroll(eventDef) {
+    this._activeEvent = eventDef;
+    this._modalTitle.setText(eventDef.label);
+    this._modalBody.setText(eventDef.description);
+
+    this._choiceButtons.forEach((btn, i) => {
+      const choice = eventDef.choices[i];
+      const visible = !!choice;
+      btn.rect.setVisible(visible);
+      btn.text.setVisible(visible);
+      if (choice) btn.text.setText(choice.label);
+    });
+
+    this._modal.setVisible(true);
+    this._modal.setAlpha(0);
+    this.tweens.add({
+      targets:  this._modal,
+      alpha:    1,
+      scaleX:   { from: 0.6, to: 1 },
+      scaleY:   { from: 0.6, to: 1 },
+      duration: 280,
+      ease:     'Back.Out',
+    });
+
+    this.scene.pause('LayerScene');
+  }
+
+  _hideScroll() {
+    this.tweens.add({
+      targets:  this._modal,
+      alpha:    0,
+      scaleX:   0.7,
+      scaleY:   0.7,
+      duration: 200,
+      ease:     'Cubic.In',
+      onComplete: () => {
+        this._modal.setVisible(false);
+        this._activeEvent = null;
+        this.scene.resume('LayerScene');
+      },
+    });
+  }
+
+  _resolveChoice(index) {
+    if (!this._activeEvent) return;
+    this.eventSystem.resolveChoice(this._activeEvent.id, index);
+    this._hideScroll();
+  }
+}

@@ -1,0 +1,26 @@
+import { GAME_CONFIG } from './config.js';
+import { BootScene  } from '../engine/scenes/BootScene.js';
+import { LayerScene } from '../engine/scenes/LayerScene.js';
+import { HUDScene   } from '../engine/scenes/HUDScene.js';
+import { SCREEN, PALETTE } from '../engine/constants.js';
+
+const game = new Phaser.Game({
+  type:            Phaser.AUTO,
+  width:           SCREEN.WIDTH,
+  height:          SCREEN.HEIGHT,
+  backgroundColor: PALETTE.parchment,
+  parent:          document.body,
+  scene:           [BootScene, LayerScene, HUDScene],
+  scale: {
+    mode:       Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  render: {
+    antialias:   false,
+    pixelArt:    false,
+    roundPixels: true,
+  },
+  callbacks: {
+    preBoot: (g) => g.registry.set('config', GAME_CONFIG),
+  },
+});
