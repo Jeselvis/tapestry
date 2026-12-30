@@ -15,6 +15,10 @@ export const rowScale = row => LAYERS.BASE_SCALE + row * LAYERS.SCALE_STEP;
 // Overall walking speed multiplier for every creature on every row
 export const WALK_SPEED = 1.4;
 
+// Draw order: nearer (lower on screen) rows are drawn over farther ones.
+// Accepts fractions for things between rows.
+export const rowDepth = row => 20 + row;
+
 export const DIRECTIONS = { EAST: 0, WEST: 1 };
 
 export const ENTITY_STATES = {

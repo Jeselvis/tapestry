@@ -1,4 +1,4 @@
-import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES, rowScale } from '../constants.js';
+import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES, rowScale, rowDepth } from '../constants.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
@@ -192,7 +192,9 @@ export class LayerScene extends Phaser.Scene {
 
     ent.sprite.setPosition(ent.x, y - lift);
     ent.sprite.setScale(scale * (ent.size ?? 1));
-    ent.sprite.setDepth(20 + host.layerIndex + (ent.carrier ? 0.5 : 0));
+    const row   = host.layerIndex + (host.rowDir ?? 0) * t;
+    // Carried objects sit just in front of their carrier
+    ent.sprite.setDepth(rowDepth(row) + (ent.carrier ? 0.001 : 0));
   }
 
   _drawBackground() {
@@ -256,7 +258,7 @@ export class LayerScene extends Phaser.Scene {
       sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, def.color);
     }
 
-    sprite.setDepth(20 + layerIndex);
+    sprite.setDepth(rowDepth(layerIndex));
     entity.sprite = sprite;
     layer.entities.push(entity);
     return entity;
@@ -281,7 +283,7 @@ export class LayerScene extends Phaser.Scene {
       sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, def.color ?? 0x556b2f);
     }
 
-    sprite.setDepth(20 + layerIndex);
+    sprite.setDepth(rowDepth(layerIndex));
     obj.sprite = sprite;
     layer.entities.push(obj);
     return obj;
@@ -306,7 +308,7 @@ export class LayerScene extends Phaser.Scene {
       sprite.setOrigin(0.5, 0.5);
     }
 
-    sprite.setDepth(20 + proj.layerIndex + 0.5);
+    sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
     proj.sprite = sprite;
   }
 

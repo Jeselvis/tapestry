@@ -1,4 +1,4 @@
-import { ENTITY_STATES, SCREEN, rowScale } from './constants.js';
+import { ENTITY_STATES, SCREEN, rowScale, rowDepth } from './constants.js';
 
 let _pid = 0;
 
@@ -94,6 +94,7 @@ export const ProjectileSystem = {
           proj.sprite.x = proj.x;
           proj.sprite.y = layer.groundY - layer.scale * 20; // hover above ground
           proj.sprite.setScale(layer.scale);
+          proj.sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
         }
       }
     }
