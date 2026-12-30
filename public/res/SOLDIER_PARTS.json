@@ -1,0 +1,284 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 67,
+    "h": 184
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 67,
+    "h": 184
+   },
+   "sourceSize": {
+    "w": 67,
+    "h": 184
+   }
+  },
+  "ARM": {
+   "frame": {
+    "x": 69,
+    "y": 0,
+    "w": 25,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 175
+   }
+  },
+  "UPPER": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 67,
+    "h": 175
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 67,
+    "h": 175
+   },
+   "sourceSize": {
+    "w": 67,
+    "h": 175
+   }
+  },
+  "LOWER": {
+   "frame": {
+    "x": 165,
+    "y": 0,
+    "w": 51,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 51,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 51,
+    "h": 96
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 218,
+    "y": 0,
+    "w": 35,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 35,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 35,
+    "h": 93
+   }
+  },
+  "SHIELD": {
+   "frame": {
+    "x": 255,
+    "y": 0,
+    "w": 31,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 92
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 25,
+    "h": 51
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 51
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 51
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 315,
+    "y": 0,
+    "w": 26,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 48
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 343,
+    "y": 0,
+    "w": 26,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 37
+   }
+  }
+ },
+ "parts": {
+  "ARM": {
+   "x": -22.8,
+   "h": 96.2,
+   "jx": 5.2,
+   "jy": -26.6,
+   "bites": 2
+  },
+  "SHIELD": {
+   "x": 16.0,
+   "h": 82.3,
+   "jx": 0.0,
+   "jy": 0.0,
+   "bites": 0
+  },
+  "HEAD": {
+   "x": -0.2,
+   "h": 144.1,
+   "jx": -4.5,
+   "jy": 12.8,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -8.5,
+   "h": 24.7,
+   "jx": 1.4,
+   "jy": -20.0,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": 16.8,
+   "h": 24.8,
+   "jx": -7.4,
+   "jy": -19.9,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": -2.5,
+   "h": 87.9,
+   "jx": -2.2,
+   "jy": -41.1,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": -1.8,
+   "h": 91.4,
+   "jx": -2.9,
+   "jy": -37.6,
+   "bites": 2
+  },
+  "LOWER": {
+   "x": 4.5,
+   "h": 47.3,
+   "jx": -6.4,
+   "jy": -42.3,
+   "bites": 2
+  },
+  "UPPER": {
+   "x": -1.8,
+   "h": 96.2,
+   "jx": -0.1,
+   "jy": 6.6,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "halve": {
+   "weight": 20,
+   "walks": "LOWER",
+   "flies": [
+    "UPPER"
+   ]
+  },
+  "burst": {
+   "weight": 30,
+   "drops": "TORSO",
+   "flies": [
+    "ARM",
+    "SHIELD",
+    "HEAD",
+    "LEG_B",
+    "LEG_A"
+   ]
+  }
+ },
+ "meta": {
+  "image": "SOLDIER_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

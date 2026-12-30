@@ -22,6 +22,14 @@ export class Projectile {
   }
 }
 
+// Bigger things fly slower and hit harder
+export function throwStats(bulk) {
+  return {
+    speed:  Math.min(7, Math.max(3.5, 8 - bulk / 12)),
+    damage: bulk < 30 ? 1 : bulk < 45 ? 2 : 3,
+  };
+}
+
 export const ProjectileSystem = {
 
   // Create a projectile aimed at a target entity or a plain x position.
@@ -115,7 +123,7 @@ export const ProjectileSystem = {
       if (!layer) continue;
 
       for (const ent of layer.entities) {
-        if (ent.id === proj.ownerId || ent.carrier) continue;
+        if (ent.id === proj.ownerId || ent.carrier || ent.isLitter) continue;
         if (ent.entState === ENTITY_STATES.DEAD || ent.entState === ENTITY_STATES.DYING) continue;
 
         // Projectile sprites are centred on x; entity sprites start at x

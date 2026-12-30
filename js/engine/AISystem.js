@@ -128,12 +128,12 @@ export const AISystem = {
 
     const inView = AISystem.getTargetsInView(ent, entities, scene);
     const acted  = AISystem.decide(ent, inView, config, scene);
-    if (!acted && (ent.entState === ENTITY_STATES.ATTACK || ent.entState === ENTITY_STATES.EAT)) {
+    if (!acted && [ENTITY_STATES.ATTACK, ENTITY_STATES.EAT, ENTITY_STATES.WORK].includes(ent.entState)) {
       ent.entState = ENTITY_STATES.WALK;
     }
   },
 
-  // Carried object leaves the screen with its carrier's blessing
+  // Carried object reaches a store, or leaves the screen
   deliver(ent, config, scene) {
     const obj = ent.drop();
     obj.hp = 0;
@@ -175,7 +175,10 @@ export const AISystem = {
   // The first pair that applies wins. Returns false if nothing applied.
   decide(ent, targets, config = {}, scene = null) {
     for (const priority of ent.sortedPriorities()) {
-      for (const target of targets) {
+      // Work is known, not seen: the village says where to go
+      const goal    = priority.name === PRIORITIES.WORK && scene?.village?.goalFor(ent);
+      const options = priority.name === PRIORITIES.WORK ? (goal ? [goal] : []) : targets;
+      for (const target of options) {
         if (AISystem.runPriority(priority.name, ent, target, config, scene)) {
           ent.focus = { name: priority.name, target };
           return true;
@@ -235,6 +238,13 @@ export const AISystem = {
         if (!ent.canPickUp(target)) return false;
         if (!touching) return AISystem.approach(ent, target);
         return ent.pickUp(target);
+
+      case PRIORITIES.WORK:
+        if (scene?.village?.goalFor(ent) !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        if (!ent.carrying) scene.village.work(ent);
+        else if (config.onDeliver) AISystem.deliver(ent, config, scene);
+        return true;
 
       default:
         return false;

@@ -106,8 +106,8 @@ smartObjDefs: {
 | `IS_BLOCKING` | can be collided with |
 | `IS_EDIBLE` | AI with FOOD priority will eat this |
 | `IS_CORPSE` | set by the engine on death; eaten only if listed in the eater's `diet` |
-| `IS_CARRYABLE` | AI with GREED priority will pick this up (SmartObj only) |
-| `IS_VALUABLE` | flavour/custom handlers; add `IS_CARRYABLE` to make it collectable |
+| `IS_CARRYABLE` | flavour/custom handlers; what can be lifted depends on size (see §3c) |
+| `IS_VALUABLE` | flavour/custom handlers |
 | `IS_FRIENDLY` | player-side unit |
 | `IS_PRETTY` | flavour/future use |
 
@@ -118,7 +118,7 @@ smartObjDefs: {
 | `AGGRESSION` | chase and attack nearest living entity |
 | `SURVIVAL` | flee from nearest living entity |
 | `FOOD` | walk to and eat nearest thing matching the entity's `diet` |
-| `GREED` | walk to nearest IS_CARRYABLE object and pick it up |
+| `GREED` | walk to nearest object small enough to lift and pick it up |
 | `GRUDGE` | hunt whoever last hurt it, for up to 1800 ticks |
 | `THROW` | hurl the carried object at the nearest living non-ally |
 | `PROTECT` | charge and attack nearest living IS_DANGEROUS |
@@ -134,7 +134,9 @@ An entity carries one object at a time. Carried objects move with the carrier an
 
 Define `onDeliver({ ent, obj, scene })` in `GAME_CONFIG` to make loot count: when a carrier reaches either screen edge, the object is removed and your function runs. Use `scene.kingdom` to change resources. Without `onDeliver`, objects are simply carried about.
 
-A thrown object breaks. Its SmartObj def may set `throwDamage` (default 1) and `throwSpeed` (default 5).
+Anything loose can be lifted if it is small enough: objects, severed heads and limbs, shields, shells. Size is `bulk`, the square root of width × height. A creature lifts up to its `carryLimit` (default 56), more once it has grown.
+
+Whatever is carried can be thrown by a `THROW` priority. Bigger things fly slower and hit harder: 1 damage under bulk 30, 2 under 45, 3 above. A SmartObj def can override this with `throwDamage` and `throwSpeed`. Objects break when thrown; body parts bounce off and can be thrown again.
 
 ### 3d. Death and corpses
 
@@ -157,8 +159,51 @@ All optional, set on an entity def:
 | `gluttony: { every: 3, max: 1.8 }` | grows bigger, tougher and slower every 3 bites, up to 1.8× size |
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
 | `color: 0x7a1a1a` | placeholder colour when there is no art |
+| `spriteScale: 0.5` | size of one art pixel in the game; draw at 2× and set 0.5 for finer detail |
 
-### 3f. Ambient spawns
+### 3f. Gore
+
+Wounds spill wool: red threads fly, land and stay in the cloth for about 25 seconds, and a pool stitches itself under each corpse. Set `gore` in `GAME_CONFIG`: `0` off, `1` normal, `2` heavy. Set `blood: 0x7f8f35` on an entity def to change its colour, or `blood: null` for none.
+
+Entities listed in `goreParts` can also be dismembered: beheaded, cut in half, or burst. Each needs an atlas `public/res/<NAME>_PARTS.png` and `.json`. Besides `frames`, the JSON holds `parts` (each piece's position and stump, in art pixels from the feet) and `deaths`. A death has a `weight` in percent, a list of pieces that go `flies`, and one main piece that `stands`, `walks` or `drops`; that piece becomes the corpse. Any percentage left over is an ordinary death. Loose heads roll, and get kicked by passers-by.
+
+Loose pieces stay until eaten (at most 60; then the oldest fade). Once landed they carry the `IS_CORPSE` tag, so anything with a `FOOD` priority and `IS_CORPSE` in its `diet` will eat them. A part's `bites` in the JSON sets how many bites it takes; `0` means inedible, like a shield.
+
+Pieces can be carried and thrown like any object (see §3c). At the screen edge they reach `onDeliver` with `obj.s_type` set to `'HEAD'` or `'MORSEL'`.
+
+### 3g. Villagers and jobs
+
+Optional. Leave `village` out of the config and none of this runs.
+
+- Mark one entity def `villager: true` and name it in `village.villagerType`. Give it a `WORK` priority, scored below `SURVIVAL` so danger interrupts work.
+- `population` always equals the number of living villagers. A death lowers it. An outcome that calls `k.delta('population', n)` brings settlers in from the edge, or takes lives.
+- `village.jobs.<NAME>`: `label`, `color` (placeholder tint), `workplace` (building type), `makes` (SmartObj type), `workTicks`.
+- `village.buildings.<NAME>`: `label`, `color`, `width`, `height`, `slots` (how many can work there), `stores: true` if goods are delivered there. An image loaded under the lowercase type name replaces the placeholder.
+- `village.startingBuildings`: `{ type, layer, x }`. Creatures and projectiles ignore buildings.
+- Anything a villager carries goes to the nearest store, where `onDeliver` decides its worth. Without a store it goes to the screen edge.
+- `kingdom.rates`, per day: `foodPerFolk`, `goldPerFolk`, `starvation` (deaths while food is 0).
+
+- `village.names`: lists of names, keyed by whatever a skin's `names` says (`men`, `women`). Use `any` if the villager has no skins.
+
+Clicking a villager, or their name in the bottom panel, unrolls a scroll listing the jobs. Its art is `scroll_top`, `scroll_body` and `scroll_bottom` in `staticImages`; without them it is drawn plain.
+
+A `WORKING` animation is optional.
+
+### 3h. Skins
+
+`skins` on an entity def gives one type several looks. Each creature picks one at random: `{ art, poxArt, names, weight }`. `art` is the sheet name, and must also be in `atlasEntities` (and `goreParts` if it has loose pieces). Sheet names are letters only. `poxArt` is worn while sick.
+
+### 3i. The pox
+
+Optional: `pox: { startChance, spread, days, deathChance }` at the top of the config.
+
+- Carried by the sick, their corpses and their loose pieces.
+- Every touch has a `spread` chance of passing it on: brushing past, a blow either way, a bite, picking a piece up, or being hit by a thrown one. Staying in contact counts as one touch.
+- After about `days`, it kills (`deathChance`) or passes, leaving immunity.
+- Any living creature can catch it unless its def has `poxImmune: true`. Those without `poxArt` turn a sickly green.
+- `startChance` is the chance that a new villager arrives sick.
+
+### 3j. Ambient spawns
 
 Keep the world stocked. Each rule is checked every `every` ticks and never exceeds `max` on screen:
 
@@ -232,6 +277,8 @@ atlasEntities: ['TROLL'],
 ```
 
 Done. Engine auto-builds animations from the atlas frame names.
+
+Draw creatures facing **right**, with every frame the same size, the body centred and the feet on the bottom edge. Frames may be wider than the def's `width` (weapons, a fallen body). `SOLDIER` is a complete example: `staging/SOLDIER` holds its frames and `art/SOLDIER` the originals.
 
 ### Legacy: individual frames
 

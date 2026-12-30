@@ -1,0 +1,673 @@
+{
+  "frames": {
+    "POXYMAN_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WALKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_ATTACKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_WORKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_01": {
+      "frame": {
+        "x": 200,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_02": {
+      "frame": {
+        "x": 400,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_03": {
+      "frame": {
+        "x": 600,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_04": {
+      "frame": {
+        "x": 800,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "POXYMAN_DYING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "POXYMAN.png",
+    "size": {
+      "w": 2048,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

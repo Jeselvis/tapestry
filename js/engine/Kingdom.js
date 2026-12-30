@@ -1,6 +1,9 @@
 export class Kingdom {
-  constructor(defaults = {}) {
+  // rates, per day: foodPerFolk eaten, goldPerFolk earned, starvation deaths
+  constructor(defaults = {}, rates = {}) {
     this.resources  = { ...defaults };
+    this.rates      = { foodPerFolk: 0.015, goldPerFolk: 0.005, starvation: 0.5, ...rates };
+    this._starved   = 0;
     this._listeners = [];
   }
 
@@ -33,14 +36,18 @@ export class Kingdom {
 
   // Called each game tick — override per game for custom drain/income logic
   onTick(dayFraction) {
-    this.delta('food', -(this.resources.population * 0.015 * dayFraction));
+    this.delta('food', -(this.resources.population * this.rates.foodPerFolk * dayFraction));
 
     if (this.resources.food <= 0) {
-      this.delta('morale',     -3   * dayFraction);
-      this.delta('population', -0.5 * dayFraction);
+      this.delta('morale', -3 * dayFraction);
+      this._starved += this.rates.starvation * dayFraction;
+      if (this._starved >= 1) {
+        this._starved--;
+        this.delta('population', -1);
+      }
     }
 
-    this.delta('gold', this.resources.population * 0.005 * dayFraction);
+    this.delta('gold', this.resources.population * this.rates.goldPerFolk * dayFraction);
 
     this.resources.morale = Math.min(100, this.resources.morale ?? 0);
   }

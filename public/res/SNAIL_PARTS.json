@@ -1,0 +1,133 @@
+{
+ "frames": {
+  "BODY": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 154,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 154,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 154,
+    "h": 84
+   }
+  },
+  "SHELL": {
+   "frame": {
+    "x": 156,
+    "y": 0,
+    "w": 87,
+    "h": 77
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 87,
+    "h": 77
+   },
+   "sourceSize": {
+    "w": 87,
+    "h": 77
+   }
+  },
+  "EYE_A": {
+   "frame": {
+    "x": 245,
+    "y": 0,
+    "w": 18,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 44
+   }
+  },
+  "EYE_B": {
+   "frame": {
+    "x": 265,
+    "y": 0,
+    "w": 18,
+    "h": 41
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 41
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 41
+   }
+  }
+ },
+ "parts": {
+  "EYE_A": {
+   "x": 50.2,
+   "h": 89.1,
+   "jx": 4.8,
+   "jy": 18.4,
+   "bites": 1
+  },
+  "EYE_B": {
+   "x": 66.7,
+   "h": 89.0,
+   "jx": -5.8,
+   "jy": 16.2,
+   "bites": 1
+  },
+  "SHELL": {
+   "x": -3.6,
+   "h": 47.7,
+   "jx": 23.0,
+   "jy": 21.7,
+   "bites": 0
+  },
+  "BODY": {
+   "x": 0.0,
+   "h": 41.5,
+   "jx": 7.0,
+   "jy": 27.9,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "pop": {
+   "weight": 60,
+   "drops": "BODY",
+   "flies": [
+    "EYE_A",
+    "EYE_B",
+    "SHELL"
+   ]
+  }
+ },
+ "meta": {
+  "image": "SNAIL_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

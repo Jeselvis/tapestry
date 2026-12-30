@@ -121,7 +121,7 @@ const EVENT_DEFS = [
 const EVENT_OUTCOMES = {
   fields_cleansed:    (k) => { k.set('filth', 0); k.delta('morale', 5); },
   satyrs_dine:        (k) => { k.set('filth', 0); k.delta('morale', -6); },
-  filth_spreads:      (k) => { k.set('filth', 0); k.delta('population', -4); k.delta('morale', -12); },
+  filth_spreads:      (k) => { k.set('filth', 0); k.delta('population', -2); k.delta('morale', -12); },
   guards_dispatched:  (k) => k.delta('morale', 8),
   peasants_warned:    (k) => k.delta('morale', -5),
   livestock_lost:     (k) => { k.delta('food', -15); k.delta('morale', -10); },
@@ -130,26 +130,28 @@ const EVENT_OUTCOMES = {
   trade_food:         (k) => k.delta('food', 30),
   trade_wood:         (k) => k.delta('wood', 20),
   plague_contained:   (k) => k.delta('morale', 5),
-  plague_spreads:     (k) => { k.delta('population', -3); k.delta('morale', -15); },
+  plague_spreads:     (k) => { k.delta('population', -2); k.delta('morale', -15); },
   griffin_repelled:   (k) => k.delta('morale', 12),
   griffin_appeased:   ()  => {},
-  griffin_attacks:    (k) => { k.delta('population', -5); k.delta('morale', -20); k.delta('food', -20); },
+  griffin_attacks:    (k) => { k.delta('population', -3); k.delta('morale', -20); k.delta('food', -20); },
   satyrs_driven_off:  (k) => k.delta('morale', 5),
   forest_cleared:     (k) => { k.delta('morale', 8); k.delta('wood', -5); },
-  peasants_lured:     (k) => { k.delta('population', -2); k.delta('morale', -8); },
-  population_grows:   (k) => { k.delta('population', 4); k.delta('morale', 5); },
+  peasants_lured:     (k) => { k.delta('population', -1); k.delta('morale', -8); },
+  population_grows:   (k) => { k.delta('population', 2); k.delta('morale', 5); },
   morale_dip:         (k) => k.delta('morale', -8),
   nothing:            ()  => {},
 };
 
 // ------------------------------------------------------------------ World rules
 
-// What each object is worth when carried off either side of the screen
+// What each object is worth at the storehouse, or carried off either side of the screen
 const LOOT = {
   ORE:         { gold: 12 },
   PEOPLEROCKS: { stone: 10 },
   PLANT:       { food: 8 },
+  GRAIN:       { food: 1 },
   SKULL:       { morale: 1 },
+  HEAD:        { morale: 2 },   // a trophy for the gatehouse
 };
 
 const RISE_CHANCE  = 0.2;
@@ -200,6 +202,8 @@ const BEHAVIORS = {
 export const GAME_CONFIG = {
   title: 'PEASANT',
 
+  gore: 1,   // 0 none, 1 normal, 2 a bad day at Hastings
+
   assets: {
     base:       '/public/res',
     background: '/public/background-flat.png',
@@ -207,7 +211,10 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN'],
+
+  // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN'],
 
   // Entities still using individual frame files
   frameSheet: {
@@ -230,6 +237,9 @@ export const GAME_CONFIG = {
     { key: 'skull', path: '/public/res/skull.png' },
     { key: 'plant', path: '/public/res/plant.png' },
     { key: 'ore',   path: '/public/res/ore.png'   },
+    { key: 'scroll_top',    path: '/public/res/ui/scroll_top.png'    },
+    { key: 'scroll_body',   path: '/public/res/ui/scroll_body.png'   },
+    { key: 'scroll_bottom', path: '/public/res/ui/scroll_bottom.png' },
   ],
 
   behaviors: BEHAVIORS,
@@ -245,6 +255,7 @@ export const GAME_CONFIG = {
       initHP: 4, maxHP: 4,
       height: 46, width: 192,
       sight: 2, speed: 0.9,
+      carryLimit: 80,
       rowSight: 2, rowSpeed: 0.02,
       diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
       gluttony: { every: 3, max: 1.5 },
@@ -280,7 +291,9 @@ export const GAME_CONFIG = {
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
       color: 0x7a1a1a,
       initHP: 3, maxHP: 3,
-      height: 58, width: 44,
+      height: 76, width: 44,
+      spriteScale: 0.42,
+      attackCooldown: 34,       // long enough for the whole club swing
       sight: 6, speed: 1.1,
       rowSight: 1, rowSpeed: 0.015,
       diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
@@ -296,9 +309,11 @@ export const GAME_CONFIG = {
     },
     UNDEAD: {
       e_type: 'Entity',
+      poxImmune: true,
       QP: [QP.IS_DANGEROUS],
       color: 0x8f9a86,
       faction: 'undead',
+      blood: 0x3f3324,          // long dried
       initHP: 3, maxHP: 3,
       height: 50, width: 30,
       sight: 8, speed: 0.4,
@@ -311,11 +326,15 @@ export const GAME_CONFIG = {
     },
     SNAIL: {
       e_type: 'Entity',
+      poxImmune: true,
       QP: ['IS_SNAIL'],
+      blood: 0x7f8f35,          // slime
       color: 0x1a0f07,
       initHP: 40, maxHP: 40,
-      height: 34, width: 46,
-      sight: 6, speed: 0.15, damage: 3,
+      height: 62, width: 76,
+      spriteScale: 0.5,
+      attackCooldown: 34,       // long enough for the whole lunge
+      sight: 4, speed: 0.15, damage: 3,
       moodSwing: 0,
       priorities: [
         { name: PRIORITIES.AGGRESSION, score: 5 },
@@ -323,11 +342,18 @@ export const GAME_CONFIG = {
     },
     PEASANT: {
       e_type: 'Entity',
+      villager: true,
+      skins: [
+        { art: 'PEASANTMAN',   poxArt: 'POXYMAN',   names: 'men'   },
+        { art: 'PEASANTWOMAN', poxArt: 'POXYWOMAN', names: 'women' },
+      ],
       QP: [QP.IS_FRIENDLY, QP.IS_CARRYABLE],
       color: 0xc8a84b,
       faction: 'village',
       initHP: 2, maxHP: 2,
-      height: 50, width: 30,
+      height: 62, width: 30,
+      spriteScale: 0.48,
+      attackCooldown: 34,       // long enough for the whole pitchfork jab
       sight: 8, speed: 0.6,
       rowSight: 1, rowSpeed: 0.015,
       panics: true,
@@ -335,6 +361,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.GRUDGE,     score: 8 },
         { name: PRIORITIES.THROW,      score: 7.5 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
+        { name: PRIORITIES.WORK,       score: 4 },
         { name: PRIORITIES.GREED,      score: 3 },
         { name: PRIORITIES.FOOD,       score: 2 },
       ],
@@ -355,6 +382,26 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SURVIVAL,   score: 3 },
         { name: PRIORITIES.GREED,      score: 1 },
+      ],
+    },
+    // Example of a fully drawn creature: see staging/SOLDIER and art/SOLDIER
+    SOLDIER: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
+      color: 0xa8452f,
+      faction: 'village',
+      initHP: 6, maxHP: 6,
+      height: 82, width: 44,
+      spriteScale: 0.5,         // art is drawn at twice its game size
+      sight: 7, speed: 0.8,
+      rowSight: 2, rowSpeed: 0.02,
+      attackCooldown: 40,       // long enough for the whole spear thrust
+      priorities: [
+        { name: 'SNAIL_DREAD',         score: 20 },
+        { name: PRIORITIES.GRUDGE,     score: 6 },
+        { name: PRIORITIES.PROTECT,    score: 5 },
+        { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
     BARD: {
@@ -380,6 +427,7 @@ export const GAME_CONFIG = {
     PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       hp: 2, height: 25, width: 25 },
     ORE:        { e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 25, width: 25 },
     PEOPLEROCKS:{ e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 44, width: 64 },
+    GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520,                  hp: 2, height: 20, width: 26 },
   },
 
   // Entities present at game start — engine spawns these in _populateLayers
@@ -391,10 +439,10 @@ export const GAME_CONFIG = {
     { type: 'ORE',     layer: 2, x: 500 },
     { type: 'PLANT',   layer: 2, x: 1050 },
     { type: 'ORE',     layer: 3, x: 1000 },
-    { type: 'PEASANT', layer: 5, x: 300 },
-    { type: 'PEASANT', layer: 5, x: 420 },
     { type: 'GUARD',   layer: 5, x: 700 },
     { type: 'BARD',    layer: 6, x: 600 },
+    { type: 'SOLDIER', layer: 6, x: 250 },
+    { type: 'SOLDIER', layer: 4, x: 800 },
   ],
 
   // Restocked over time: checks once per `every` ticks, never above `max` on screen
@@ -402,23 +450,55 @@ export const GAME_CONFIG = {
     { type: 'ORE',         layers: [2, 3, 4, 5], every: 900,  max: 4 },
     { type: 'PLANT',       layers: [3, 4, 5, 6], every: 1200, max: 3 },
     { type: 'PEOPLEROCKS', layers: [4, 5, 6],    every: 2400, max: 1 },
-    { type: 'PEASANT',     layers: [4, 5, 6],    every: 1500, max: 4 },
     { type: 'GUARD',       layers: [4, 5],       every: 3600, max: 2 },
     { type: 'BARD',        layers: [5, 6],       every: 5400, max: 1 },
   ],
+
+  // Spreads by touch: from the sick, their corpses and their loose limbs
+  pox: { startChance: 0.1, spread: 0.1, days: 1, deathChance: 0.3 },
+
+  // Villagers and their jobs. A villager with a job walks to its workplace, works
+  // there for `workTicks`, then carries what they `makes` to the storehouse.
+  village: {
+    villagerType: 'PEASANT',
+    deathMorale:  3,
+    names: {
+      men: [
+        'Wulfric', 'Odo', 'Leofwin', 'Turold', 'Osbert', 'Wadard', 'Vital', 'Godwin',
+        'Hereward', 'Ranulf', 'Cuthbert', 'Swithun', 'Dunstan', 'Gyrth', 'Tostig', 'Harding',
+      ],
+      women: [
+        'Aldith', 'Godgifu', 'Edith', 'Hawise', 'Emma', 'Gunnhild', 'Mildred', 'Eadgyth',
+        'Aelfgyva', 'Sunniva', 'Ymma', 'Rohese', 'Beatrix', 'Judith', 'Matilda', 'Wynflaed',
+      ],
+    },
+    jobs: {
+      FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN', workTicks: 600 },
+    },
+    buildings: {
+      FIELD:      { label: 'Field',      color: 0xb59a52, width: 220, height: 14, slots: 3 },
+      STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 110, height: 95, stores: true },
+    },
+    startingBuildings: [
+      { type: 'STOREHOUSE', layer: 4, x: 555 },
+      { type: 'FIELD',      layer: 5, x: 180 },
+      { type: 'FIELD',      layer: 6, x: 820 },
+    ],
+  },
 
   // Kingdom resource model
   kingdom: {
     defaults: {
       gold:       100,
-      food:       80,
+      food:       40,
       wood:       50,
       stone:      30,
-      population: 20,
+      population: 12,
       morale:     70,
       filth:      0,      // hidden: rises as uneaten corpses rot
       day:        1,
     },
+    rates: { foodPerFolk: 1, starvation: 2 },   // per day
     resources: ['gold', 'food', 'wood', 'stone', 'population', 'morale', 'day'],
     labels: {
       gold:       'GOLD',

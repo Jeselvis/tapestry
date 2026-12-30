@@ -1,6 +1,14 @@
-import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT } from './constants.js';
+
+const BLOOD_RED = 0xb02418;
 
 let _uid = 0;
+
+function pickSkin(skins) {
+  if (!skins?.length) return null;
+  let roll = Math.random() * skins.reduce((sum, s) => sum + (s.weight ?? 1), 0);
+  return skins.find(s => (roll -= s.weight ?? 1) < 0) ?? skins[0];
+}
 
 export class Entity {
   constructor(type, def, layerIndex, x) {
@@ -27,11 +35,33 @@ export class Entity {
     this.sprite     = null;
     this.faction    = def.faction ?? null;
     this.damage     = def.damage  ?? 1;
+    this.carryLimit = def.carryLimit ?? CARRY_LIMIT;
+
+    this.skin     = pickSkin(def.skins);   // one of several looks for this type
+
+    // The pox, managed by PoxSystem
+    this.poxy         = false;
+    this.poxTicks     = 0;     // until it kills or passes
+    this.poxImmune    = def.poxImmune ?? false;
+    this.struck       = null;  // whoever it last hit or bit, until PoxSystem looks
+    this.causeOfDeath = null;
+
+    // Village life, managed by VillageSystem
+    this.villager = def.villager ?? false;
+    this.name     = null;
+    this.job      = null;
+    this.post     = null;      // { building, slot }
+    this.workDone = 0;         // ticks spent on the current piece of work
 
     // Thinking: first look is immediate, then staggered so creatures take turns
     this.focus        = null;  // { name, target }: priority being acted on
     this.thinkTimer   = 0;
     this.thinkStagger = _uid % THINK_EVERY;
+
+    // Gore: the scene watches `wounds` and spills thread. blood: null = bloodless
+    this.blood    = def.blood === undefined ? BLOOD_RED : def.blood;
+    this.wounds   = 0;
+    this.hurtFrom = 0;   // direction blood flies: 1 right, -1 left, 0 either
 
     // Moods
     this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
@@ -45,6 +75,7 @@ export class Entity {
     this.gluttony = def.gluttony ?? null;
     this.bites    = 0;
     this.size     = 1;
+    this.spriteScale = def.spriteScale ?? 1;   // art pixels to game pixels
 
     // Row changing
     this.rowSpeed    = def.rowSpeed ?? 0;   // rows per tick; 0 = stays on its row
@@ -55,11 +86,15 @@ export class Entity {
 
     this.attackCooldown = def.attackCooldown ?? TIMING.ATTACK_COOLDOWN;
     this.cooldown       = 0;
+    this.actCount       = 0;   // lets the scene replay the swing on each act
     this.dyingTicks     = def.dyingTicks  ?? TIMING.DYING;
     this.corpseTicks    = def.corpseTicks ?? TIMING.CORPSE;
     this.decayTicks     = this.corpseTicks;
     this.corpseHP       = def.corpseHP ?? this.maxHP;
   }
+
+  // Name of its sprite sheet
+  get art() { return (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
 
   // Width as drawn on its current row
   get drawnWidth() { return this.width * rowScale(this.layerIndex); }
@@ -170,6 +205,8 @@ export class Entity {
   // src: the entity responsible, if any. It is remembered for GRUDGE.
   takeDamage(amount = 1, src = null) {
     if (this.entState === ENTITY_STATES.DYING) return;
+    this.wounds  += amount;
+    this.hurtFrom = src ? Math.sign(this.x - src.x) : 0;
     if (this.entState === ENTITY_STATES.DEAD) {
       this.corpseHP -= amount;
       return;
@@ -204,6 +241,7 @@ export class Entity {
   tryAct() {
     if (this.cooldown > 0) return false;
     this.cooldown = this.attackCooldown;
+    this.actCount++;
     return true;
   }
 
@@ -211,6 +249,7 @@ export class Entity {
   strike(target, amount = this.damage) {
     if (!this.tryAct()) return false;
     target.takeDamage(amount, this);
+    this.struck = target;
     if (target.entState === ENTITY_STATES.DYING && this.eatsCorpses) this.meal = target;
     return true;
   }
@@ -251,7 +290,7 @@ export class Entity {
     return !this.carrying
       && target.e_type === 'SmartObj'
       && !target.carrier
-      && target.QP.includes(QP.IS_CARRYABLE);
+      && target.bulk <= this.carryLimit * this.size;
   }
 
   pickUp(target) {
@@ -295,10 +334,14 @@ export class SmartObj {
     this.height     = def.height ?? 30;
     this.hp         = def.hp     ?? 2;
     this.carrier    = null;
+    this.poxy       = false;
     this.sprite     = null;
   }
 
   get drawnWidth() { return this.width * rowScale(this.layerIndex); }
+
+  // How big it is to lift and throw
+  get bulk() { return Math.sqrt(this.width * this.height); }
 
   get isAlive() { return false; }
   get isGone()  { return this.hp <= 0; }

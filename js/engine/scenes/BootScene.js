@@ -1,5 +1,7 @@
 import { SCREEN, PALETTE } from '../constants.js';
 
+const FRAME_RATES = { ATTACKING: 15, DYING: 8, WORKING: 7 };
+
 export class BootScene extends Phaser.Scene {
   constructor() {
     super({ key: 'BootScene' });
@@ -17,6 +19,12 @@ export class BootScene extends Phaser.Scene {
         `${cfg.assets.base}/${entity}.png`,
         `${cfg.assets.base}/${entity}.json`,
       );
+    }
+
+    // Loose heads and limbs
+    for (const entity of (cfg.goreParts ?? [])) {
+      const key = `${entity}_PARTS`;
+      this.load.atlas(key, `${cfg.assets.base}/${key}.png`, `${cfg.assets.base}/${key}.json`);
     }
 
     // Individual-frame entities
@@ -73,13 +81,22 @@ export class BootScene extends Phaser.Scene {
   _buildAnimations() {
     const cfg = this.registry.get('config');
 
+    for (const entity of (cfg.goreParts ?? [])) {
+      const key = `${entity}_PARTS`;
+      if (this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    }
+
     // Atlas-based animations
     for (const entity of (cfg.atlasEntities ?? [])) {
-      const atlasData = this.cache.json.get(entity) ?? this.textures.get(entity)?.customData;
-      if (!atlasData) continue;
+      if (!this.textures.exists(entity)) continue;
+      const texture = this.textures.get(entity);
+
+      // Detailed art is drawn scaled down: smooth it instead of dropping pixels
+      const wearers = Object.values(cfg.entityDefs).filter(d => d.skins?.some(s => s.art === entity));
+      if ([cfg.entityDefs[entity], ...wearers].some(d => d?.spriteScale)) texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
 
       const states = {};
-      for (const key of Object.keys(atlasData.frames ?? {})) {
+      for (const key of texture.getFrameNames()) {
         const match = key.match(/^[A-Z]+_([A-Z]+)_\d+$/);
         if (!match) continue;
         const state = match[1];
@@ -87,7 +104,7 @@ export class BootScene extends Phaser.Scene {
       }
 
       for (const [state, count] of Object.entries(states)) {
-        const frameRate = state === 'ATTACKING' ? 15 : state === 'DYING' ? 8 : 10;
+        const frameRate = FRAME_RATES[state] ?? 10;
         const repeat    = (state === 'ATTACKING' || state === 'DYING') ? 0 : -1;
 
         this.anims.create({
@@ -109,7 +126,7 @@ export class BootScene extends Phaser.Scene {
       if ((cfg.atlasEntities ?? []).includes(entity)) continue;
 
       for (const [state, frames] of Object.entries(states)) {
-        const frameRate = state === 'ATTACKING' ? 15 : state === 'DYING' ? 8 : 10;
+        const frameRate = FRAME_RATES[state] ?? 10;
         const repeat    = (state === 'ATTACKING' || state === 'DYING') ? 0 : -1;
 
         this.anims.create({

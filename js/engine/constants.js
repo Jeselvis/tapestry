@@ -26,6 +26,7 @@ export const ENTITY_STATES = {
   WALK:     'WALKING',
   ATTACK:   'ATTACKING',
   EAT:      'EATING',
+  WORK:     'WORKING',
   DYING:    'DYING',
   DEAD:     'DEAD',
 };
@@ -60,6 +61,10 @@ export const TIMING = {
   PANIC:           150,
 };
 
+// Biggest thing a creature can lift, unless its def says otherwise. Bulk is the
+// side of a square with the same area: ore 25, a leg about 20, a boulder 53.
+export const CARRY_LIMIT = 56;
+
 export const PANIC = { RADIUS: 200, SPREAD_LOSS: 30, SPEED: 1.6 };
 
 // How far low HP / full hunger can raise SURVIVAL / FOOD scores
@@ -73,7 +78,16 @@ export const PRIORITIES = {
   PROTECT:    'PROTECT',
   GRUDGE:     'GRUDGE',
   THROW:      'THROW',
+  WORK:       'WORK',
   WANDER:     'WANDER',
+};
+
+// Dyed wool on linen: colors of the embroidered art
+export const STITCH = {
+  linen:      0xf0dfbf,
+  navy:       0x1d2a3f,
+  terracotta: 0xb5412c,
+  ochre:      0xd9a441,
 };
 
 // Woodcut / Upstart Crow palette — core visual identity of the engine

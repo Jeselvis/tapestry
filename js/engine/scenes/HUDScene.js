@@ -1,4 +1,5 @@
 import { SCREEN, PALETTE } from '../constants.js';
+import { VillagePanel } from './VillagePanel.js';
 
 const FONT_BODY    = '"IM Fell English", serif';
 const FONT_HEADING = 'Cinzel, serif';
@@ -14,7 +15,8 @@ export class HUDScene extends Phaser.Scene {
     this._activeEvent = null;
   }
 
-  init({ kingdom, eventSystem }) {
+  init({ kingdom, eventSystem, village }) {
+    this.village     = village;
     this.kingdom     = kingdom;
     this.eventSystem = eventSystem;
   }
@@ -25,10 +27,15 @@ export class HUDScene extends Phaser.Scene {
     this._labels    = cfg.kingdom.labels    ?? {};
 
     this._buildHUD();
+    this._villagePanel = this.village ? new VillagePanel(this, this.village) : null;
     this._buildScrollModal();
 
     this.kingdom.onChange(() => this._refreshHUD());
     this.eventSystem.onEvent(eventDef => this._showScroll(eventDef));
+  }
+
+  update(_time, delta) {
+    this._villagePanel?.update(delta);
   }
 
   // ------------------------------------------------------------------ HUD

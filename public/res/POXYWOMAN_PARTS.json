@@ -1,0 +1,256 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 107
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 107
+   },
+   "sourceSize": {
+    "w": 46,
+    "h": 107
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 46,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 46,
+    "h": 102
+   }
+  },
+  "LOWER": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 46,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 46,
+    "h": 87
+   }
+  },
+  "UPPER": {
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 38,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 79
+   }
+  },
+  "ARM": {
+   "frame": {
+    "x": 184,
+    "y": 0,
+    "w": 22,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 52
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 33,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 34
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 243,
+    "y": 0,
+    "w": 24,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 11
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 269,
+    "y": 0,
+    "w": 18,
+    "h": 9
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 9
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 9
+   }
+  }
+ },
+ "parts": {
+  "HEAD": {
+   "x": 3.1,
+   "h": 112.1,
+   "jx": 0.8,
+   "jy": 9.0,
+   "bites": 2
+  },
+  "ARM": {
+   "x": -7.7,
+   "h": 75.9,
+   "jx": 2.9,
+   "jy": -21.9,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -7.2,
+   "h": 5.3,
+   "jx": -2.1,
+   "jy": -1.6,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": 13.9,
+   "h": 5.0,
+   "jx": -4.0,
+   "jy": -1.9,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": -0.5,
+   "h": 55.6,
+   "jx": 4.4,
+   "jy": -47.5,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": -0.1,
+   "h": 53.2,
+   "jx": 4.0,
+   "jy": -49.9,
+   "bites": 2
+  },
+  "LOWER": {
+   "x": -0.1,
+   "h": 43.3,
+   "jx": 6.0,
+   "jy": -38.8,
+   "bites": 2
+  },
+  "UPPER": {
+   "x": 0.3,
+   "h": 89.5,
+   "jx": 5.7,
+   "jy": 7.4,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "halve": {
+   "weight": 20,
+   "walks": "LOWER",
+   "flies": [
+    "UPPER"
+   ]
+  },
+  "burst": {
+   "weight": 30,
+   "drops": "TORSO",
+   "flies": [
+    "HEAD",
+    "ARM",
+    "LEG_B",
+    "LEG_A"
+   ]
+  }
+ },
+ "meta": {
+  "image": "POXYWOMAN_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 46,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 46,
+    "h": 110
+   }
+  },
+  "LOWER": {
+   "frame": {
+    "x": 48,
+    "y": 0,
+    "w": 44,
+    "h": 81
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 81
+   }
+  },
+  "UPPER": {
+   "frame": {
+    "x": 94,
+    "y": 0,
+    "w": 40,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 80
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 36,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 73
+   }
+  },
+  "ARM": {
+   "frame": {
+    "x": 174,
+    "y": 0,
+    "w": 18,
+    "h": 55
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 18,
+    "h": 55
+   },
+   "sourceSize": {
+    "w": 18,
+    "h": 55
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 194,
+    "y": 0,
+    "w": 22,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 43
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 218,
+    "y": 0,
+    "w": 22,
+    "h": 42
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 42
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 42
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 242,
+    "y": 0,
+    "w": 26,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 26
+   }
+  }
+ },
+ "parts": {
+  "HEAD": {
+   "x": 3.9,
+   "h": 115.7,
+   "jx": -3.2,
+   "jy": 9.6,
+   "bites": 2
+  },
+  "ARM": {
+   "x": -13.7,
+   "h": 76.7,
+   "jx": 4.6,
+   "jy": -23.9,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -10.1,
+   "h": 21.3,
+   "jx": -0.1,
+   "jy": -17.4,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": 11.8,
+   "h": 21.3,
+   "jx": -5.4,
+   "jy": -17.4,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": -1.2,
+   "h": 72.9,
+   "jx": 1.9,
+   "jy": -33.2,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": 0.0,
+   "h": 55.1,
+   "jx": 0.7,
+   "jy": -51.0,
+   "bites": 2
+  },
+  "LOWER": {
+   "x": 0.9,
+   "h": 40.4,
+   "jx": -3.2,
+   "jy": -35.9,
+   "bites": 2
+  },
+  "UPPER": {
+   "x": -2.8,
+   "h": 88.9,
+   "jx": 0.5,
+   "jy": 12.6,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "halve": {
+   "weight": 20,
+   "walks": "LOWER",
+   "flies": [
+    "UPPER"
+   ]
+  },
+  "burst": {
+   "weight": 30,
+   "drops": "TORSO",
+   "flies": [
+    "HEAD",
+    "ARM",
+    "LEG_B",
+    "LEG_A"
+   ]
+  }
+ },
+ "meta": {
+  "image": "PEASANTMAN_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}
