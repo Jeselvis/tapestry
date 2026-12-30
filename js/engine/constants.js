@@ -41,7 +41,16 @@ export const QP = {
   IS_FRIENDLY:  'IS_FRIENDLY',
 };
 
-// Defaults in ticks (1 tick = 1 frame, ~60/second). Override per entity def.
+// Game logic runs in fixed ticks, 60 per second, whatever the screen's frame rate.
+// After a long stall, at most MAX_TICKS_PER_FRAME are caught up and the rest dropped.
+export const TICK_MS = 1000 / 60;
+export const MAX_TICKS_PER_FRAME = 5;
+
+// Creatures look for new targets every this many ticks. They still move,
+// chase and strike every tick.
+export const THINK_EVERY = 6;
+
+// Defaults in ticks. Override per entity def.
 export const TIMING = {
   ATTACK_COOLDOWN: 30,
   DYING:           60,

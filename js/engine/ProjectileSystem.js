@@ -86,21 +86,21 @@ export const ProjectileSystem = {
         proj.layerIndex = nextLayer;
         if (nextLayer === proj.targetLayer) proj.dLayer = 0;
       }
-
-      // Sync sprite to current layer scale + position
-      if (proj.sprite) {
-        const layer = layers[proj.layerIndex];
-        if (layer) {
-          proj.sprite.x = proj.x;
-          proj.sprite.y = layer.groundY - layer.scale * 20; // hover above ground
-          proj.sprite.setScale(layer.scale);
-          proj.sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
-        }
-      }
     }
 
     // Dead projectiles stay in the list so the scene can destroy their sprites.
     return projectiles;
+  },
+
+  // Match sprites to current row scale + position. Once per drawn frame.
+  placeSprites(projectiles, layers) {
+    for (const proj of projectiles) {
+      const layer = layers[proj.layerIndex];
+      if (!proj.sprite || !layer) continue;
+      proj.sprite.setPosition(proj.x, layer.groundY - layer.scale * 20); // hover above ground
+      proj.sprite.setScale(layer.scale);
+      proj.sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
+    }
   },
 
   // Check projectile hits against entities on the same layer.

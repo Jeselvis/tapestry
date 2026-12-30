@@ -1,38 +1,43 @@
-import { ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, rowScale } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, THINK_EVERY, rowScale } from './constants.js';
 
 export const AISystem = {
 
   // Living entities, corpses and loose objects in the sight cone, nearest first.
-  getTargetsInView(entity, layerEntities) {
+  // Looks at the entity's own row, plus neighbours within rowSight.
+  getTargetsInView(entity, rowEntities, scene = null) {
     const viewRange = entity.sight * entity.drawnWidth;
-    let startX, endX;
+    const facesWest = entity.direction === DIRECTIONS.WEST;
+    const startX    = facesWest ? entity.x : Math.max(0, entity.x - viewRange);
+    const endX      = facesWest ? entity.x + viewRange : entity.x;
+    const centre    = entity.x + entity.drawnWidth / 2;
+    const found     = [];
 
-    if (entity.direction === DIRECTIONS.WEST) {
-      startX = entity.x;
-      endX   = entity.x + viewRange;
+    const scan = (row, others) => {
+      const scale       = rowScale(row);
+      const rowDistance = Math.abs(row - entity.layerIndex) * LAYERS.ROW_HEIGHT;
+      for (const other of others) {
+        const width = other.width * scale;
+        if (other.x > endX || other.x + width < startX) continue;
+        if (other === entity || !AISystem.isTargetable(other)) continue;
+        found.push({ other, distance: Math.abs(other.x + width / 2 - centre) + rowDistance });
+      }
+    };
+
+    if (entity.rowSight && scene?.layers) {
+      const last = Math.min(scene.layers.length - 1, entity.layerIndex + entity.rowSight);
+      for (let row = Math.max(0, entity.layerIndex - entity.rowSight); row <= last; row++) {
+        scan(row, scene.layers[row].entities);
+      }
     } else {
-      startX = Math.max(0, entity.x - viewRange);
-      endX   = entity.x;
+      scan(entity.layerIndex, rowEntities);
     }
 
-    const centre   = e => e.x + e.drawnWidth / 2;
-    const distance = e => Math.abs(centre(e) - centre(entity))
-      + Math.abs(e.layerIndex - entity.layerIndex) * LAYERS.ROW_HEIGHT;
-
-    return layerEntities.filter(other => {
-      if (other.id === entity.id) return false;
-      if (other.carrier || other.isGone) return false;
-      if (other.entState === ENTITY_STATES.DYING) return false;
-      return other.x + other.drawnWidth >= startX && other.x <= endX;
-    }).sort((a, b) => distance(a) - distance(b));
+    if (found.length > 1) found.sort((a, b) => a.distance - b.distance);
+    return found.map(f => f.other);
   },
 
-  // Entities on every row this entity can see. Its own row only, unless rowSight is set.
-  visibleEntities(entity, rowEntities, scene) {
-    if (!entity.rowSight || !scene?.layers) return rowEntities;
-    return scene.layers
-      .filter(l => Math.abs(l.distance - entity.layerIndex) <= entity.rowSight)
-      .flatMap(l => l.entities);
+  isTargetable(other) {
+    return !other.carrier && !other.isGone && other.entState !== ENTITY_STATES.DYING;
   },
 
   // Horizontal overlap as drawn. Says nothing about rows: see canTouch.
@@ -74,6 +79,7 @@ export const AISystem = {
       if (ent.meal?.entState === ENTITY_STATES.DYING) {
         ent.face(ent.meal);
         ent.entState = ENTITY_STATES.IDLE;
+        ent.lookAgain();
         continue;
       }
       ent.meal = null;
@@ -97,17 +103,34 @@ export const AISystem = {
       // Panic: just run, and frighten allies nearby
       if (ent.panic > 0) {
         AISystem.spreadPanic(ent, entities);
+        ent.lookAgain();
         continue;
       }
 
-      const inView = AISystem.getTargetsInView(ent, AISystem.visibleEntities(ent, entities, scene));
-      const acted  = AISystem.decide(ent, inView, config, scene);
-      if (!acted && (ent.entState === ENTITY_STATES.ATTACK || ent.entState === ENTITY_STATES.EAT)) {
-        ent.entState = ENTITY_STATES.WALK;
-      }
+      AISystem.think(ent, entities, config, scene);
     }
 
     return entities;
+  },
+
+  // Between looks, keep acting on the current focus. Look again when the timer
+  // runs out, or at once if the focus no longer applies.
+  think(ent, entities, config, scene) {
+    if (--ent.thinkTimer > 0) {
+      if (!ent.focus) return;
+      const { name, target } = ent.focus;
+      if (AISystem.isTargetable(target) && AISystem.runPriority(name, ent, target, config, scene)) return;
+    }
+
+    ent.thinkTimer   = THINK_EVERY + ent.thinkStagger;
+    ent.thinkStagger = 0;
+    ent.focus        = null;
+
+    const inView = AISystem.getTargetsInView(ent, entities, scene);
+    const acted  = AISystem.decide(ent, inView, config, scene);
+    if (!acted && (ent.entState === ENTITY_STATES.ATTACK || ent.entState === ENTITY_STATES.EAT)) {
+      ent.entState = ENTITY_STATES.WALK;
+    }
   },
 
   // Carried object leaves the screen with its carrier's blessing
@@ -153,7 +176,10 @@ export const AISystem = {
   decide(ent, targets, config = {}, scene = null) {
     for (const priority of ent.sortedPriorities()) {
       for (const target of targets) {
-        if (AISystem.runPriority(priority.name, ent, target, config, scene)) return true;
+        if (AISystem.runPriority(priority.name, ent, target, config, scene)) {
+          ent.focus = { name: priority.name, target };
+          return true;
+        }
       }
     }
     return false;

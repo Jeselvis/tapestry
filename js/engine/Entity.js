@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY } from './constants.js';
 
 let _uid = 0;
 
@@ -27,6 +27,11 @@ export class Entity {
     this.sprite     = null;
     this.faction    = def.faction ?? null;
     this.damage     = def.damage  ?? 1;
+
+    // Thinking: first look is immediate, then staggered so creatures take turns
+    this.focus        = null;  // { name, target }: priority being acted on
+    this.thinkTimer   = 0;
+    this.thinkStagger = _uid % THINK_EVERY;
 
     // Moods
     this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
@@ -106,6 +111,12 @@ export class Entity {
     if (this.memory.ticks !== undefined && --this.memory.ticks <= 0) this.memory = {};
   }
 
+  // Drop the current focus and look for targets on the next tick
+  lookAgain() {
+    this.focus      = null;
+    this.thinkTimer = 0;
+  }
+
   isAlly(target) {
     return this.faction !== null && this.faction === target.faction;
   }
@@ -164,7 +175,10 @@ export class Entity {
       return;
     }
     this.currentHP -= amount;
-    if (src) this.meal = null;
+    if (src) {
+      this.meal = null;
+      this.lookAgain();
+    }
     if (src && !this.isAlly(src)) {
       this.memory = { type: 'ATTACKED_BY', src: src.id, ticks: TIMING.GRUDGE };
       if (this.priorities.some(p => p.name === PRIORITIES.GRUDGE)) {

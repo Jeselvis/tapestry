@@ -1,4 +1,4 @@
-import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES, rowScale, rowDepth } from '../constants.js';
+import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
@@ -14,6 +14,7 @@ export class LayerScene extends Phaser.Scene {
     this.kingdom     = null;
     this.eventSystem = null;
     this.dayTimer    = 0;
+    this.tickDebt    = 0;   // ms of game time not yet simulated
     this.projectiles = [];
     this.ambientTimers = [];
   }
@@ -35,28 +36,53 @@ export class LayerScene extends Phaser.Scene {
     });
   }
 
+  // Logic runs in fixed ticks so game speed does not depend on frame rate.
+  // Sprites are placed once per drawn frame.
   update(_time, delta) {
-    this.dayTimer += delta;
+    this.tickDebt = Math.min(this.tickDebt + delta, TICK_MS * MAX_TICKS_PER_FRAME);
+    while (this.tickDebt >= TICK_MS) {
+      this.tickDebt -= TICK_MS;
+      this._tick();
+    }
+    this._render();
+  }
+
+  _tick() {
+    this.dayTimer += TICK_MS;
     if (this.dayTimer >= DAY_MS) {
       this.dayTimer -= DAY_MS;
       this.kingdom.set('day', this.kingdom.get('day') + 1);
     }
 
-    const dayFraction = delta / DAY_MS;
+    const dayFraction = TICK_MS / DAY_MS;
     this.kingdom.onTick(dayFraction);
     this.eventSystem.tick(dayFraction);
     this._tickAmbientSpawns();
 
     const cfg = this.registry.get('config');
-
     for (const layer of this.layers) {
-      const prevStates = new Map(layer.entities.map(e => [e.id, { state: e.entState, dir: e.direction, x: e.x }]));
-
       AISystem.processLayer(layer.entities, cfg, this);
+    }
+    this._removeGone();
+    this._moveBetweenRows();
 
+    const hits = ProjectileSystem.checkHits(this.projectiles, this.layers);
+    for (const { projectile, entity } of hits) {
+      entity.takeDamage(projectile.damage, projectile.owner);
+    }
+
+    ProjectileSystem.tick(this.projectiles, this.layers);
+    this.projectiles = this.projectiles.filter(proj => {
+      if (!proj.dead) return true;
+      proj.sprite?.destroy();
+      return false;
+    });
+  }
+
+  _render() {
+    for (const layer of this.layers) {
       for (const ent of layer.entities) {
         if (!ent.sprite) continue;
-
         this._placeSprite(ent);
 
         const flipped = ent.direction === DIRECTIONS.EAST;
@@ -68,38 +94,13 @@ export class LayerScene extends Phaser.Scene {
           ent.sprite.setAlpha(0.25 + 0.5 * Math.max(0, ent.decayTicks / ent.corpseTicks));
         }
 
-        if (ent.entState !== prevStates.get(ent.id)?.state) {
+        if (ent.entState !== ent.shownState) {
+          ent.shownState = ent.entState;
           this._playAnim(ent);
         }
       }
-
-      layer.entities = layer.entities.filter(ent => {
-        if (!ent.isGone) return true;
-        ent.sprite?.destroy();
-        return false;
-      });
     }
-
-    this._moveBetweenRows();
-
-    // --- Projectile tick ---
-    const hits = ProjectileSystem.checkHits(this.projectiles, this.layers);
-    for (const { projectile, entity } of hits) {
-      const prevState = entity.entState;
-      entity.takeDamage(projectile.damage, projectile.owner);
-      if (entity.entState !== prevState) this._playAnim(entity);
-    }
-
-    this.projectiles = ProjectileSystem.tick(this.projectiles, this.layers);
-
-    // Destroy sprites for dead projectiles
-    for (const proj of this.projectiles) {
-      if (proj.dead && proj.sprite) {
-        proj.sprite.destroy();
-        proj.sprite = null;
-      }
-    }
-    this.projectiles = this.projectiles.filter(p => !p.dead);
+    ProjectileSystem.placeSprites(this.projectiles, this.layers);
   }
 
   spawnEntity(type, layerIndex, count = 1) {
@@ -165,6 +166,17 @@ export class LayerScene extends Phaser.Scene {
         .filter(e => e.s_type === rule.type && (e.isAlive || e.e_type === 'SmartObj')).length;
       if (count < rule.max) this.spawnEntity(rule.type, Phaser.Utils.Array.GetRandom(rule.layers));
     });
+  }
+
+  _removeGone() {
+    for (const layer of this.layers) {
+      if (!layer.entities.some(e => e.isGone)) continue;
+      layer.entities = layer.entities.filter(ent => {
+        if (!ent.isGone) return true;
+        ent.sprite?.destroy();
+        return false;
+      });
+    }
   }
 
   // Hand entities that changed row over to their new layer

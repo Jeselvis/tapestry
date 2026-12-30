@@ -138,7 +138,7 @@ A thrown object breaks. Its SmartObj def may set `throwDamage` (default 1) and `
 
 ### 3d. Death and corpses
 
-`DYING` → `DEAD` (corpse) → removed. A corpse's QP becomes `['IS_CORPSE']`. Entities with a `FOOD` priority eat it if their `diet` includes `IS_CORPSE`: usually monsters, but any entity can. It fades as it decays and disappears after `corpseTicks`, or sooner if fully eaten. One tick is one frame.
+`DYING` → `DEAD` (corpse) → removed. A corpse's QP becomes `['IS_CORPSE']`. Entities with a `FOOD` priority eat it if their `diet` includes `IS_CORPSE`: usually monsters, but any entity can. It fades as it decays and disappears after `corpseTicks`, or sooner if fully eaten. One tick is 1/60 second at any frame rate.
 
 A melee killer that eats corpses (`FOOD` priority and `IS_CORPSE` in its `diet`) stands by its victim until it can eat, unless hurt or frightened.
 
@@ -396,6 +396,8 @@ entityDefs: {
   },
 }
 ```
+
+A creature looks for targets every 6 ticks (`THINK_EVERY`), or at once when hurt. In between, the handler that last applied keeps being called every tick with the same target.
 
 **Handler receives:**
 
