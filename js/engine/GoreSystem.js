@@ -45,7 +45,8 @@ export class GoreSystem {
     }
   }
 
-  splash(ent, count) {
+  // force above 1 sprays both ways and higher
+  splash(ent, count, force = 1) {
     const scale  = rowScale(ent.layerIndex);
     const corpse = !ent.isAlive && ent.hasBledOut && count < 10;
     const height = ent.height * (corpse ? 0.15 : 0.6);
@@ -53,8 +54,8 @@ export class GoreSystem {
       this._add({
         x:   ent.x + ent.drawnWidth * rand(0.35, 0.65),
         h:   height * rand(0.8, 1.2),
-        vx:  (ent.hurtFrom || (Math.random() < 0.5 ? 1 : -1)) * rand(-0.6, 3.2) * scale,
-        vh:  rand(0.5, corpse ? 2 : 4),
+        vx:  (ent.hurtFrom || (Math.random() < 0.5 ? 1 : -1)) * (force > 1 ? rand(-2, 2) * force : rand(-0.6, 3.2)) * scale,
+        vh:  rand(0.5, corpse ? 2 : 4) * force,
         row: ent.layerIndex,
         color: ent.blood,
       });

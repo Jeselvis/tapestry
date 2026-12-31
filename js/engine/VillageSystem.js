@@ -202,7 +202,7 @@ export class VillageSystem {
     const killer = ent.memory.src?.replace(/_\d+$/, '').toLowerCase();
     const title  = ent.job ? `${ent.name} the ${this.jobs[ent.job].label.toLowerCase()}` : ent.name;
     this.notify(ent.causeOfDeath ? `${title} has died of ${ent.causeOfDeath}.`
-      : killer ? `${title} was slain by a ${killer}.`
+      : killer ? `${title} was slain by ${/^[aeiou]/.test(killer) ? 'an' : 'a'} ${killer}.`
       : `${title} has died.`);
     this._leavePost(ent);
     if (this.selected === ent) this.select(null);

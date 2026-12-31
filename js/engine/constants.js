@@ -13,7 +13,7 @@ export const LAYERS = {
 export const rowScale = row => LAYERS.BASE_SCALE + row * LAYERS.SCALE_STEP;
 
 // Overall walking speed multiplier for every creature on every row
-export const WALK_SPEED = 1.4;
+export const WALK_SPEED = 1.1;
 
 // Draw order: nearer (lower on screen) rows are drawn over farther ones.
 // Accepts fractions for things between rows.
@@ -34,6 +34,7 @@ export const ENTITY_STATES = {
 export const QP = {
   IS_EDIBLE:    'IS_EDIBLE',
   IS_CORPSE:    'IS_CORPSE',
+  IS_LIVING:    'IS_LIVING',   // in a diet: anything alive that is not an ally
   IS_CARRYABLE: 'IS_CARRYABLE',
   IS_VALUABLE:  'IS_VALUABLE',
   IS_DANGEROUS: 'IS_DANGEROUS',
@@ -67,6 +68,9 @@ export const CARRY_LIMIT = 56;
 
 export const PANIC = { RADIUS: 200, SPREAD_LOSS: 30, SPEED: 1.6 };
 
+// How near a sick ally may come before SHUN reacts, in px at full scale
+export const SHUN_GAP = 35;
+
 // How far low HP / full hunger can raise SURVIVAL / FOOD scores
 export const MOOD_SWING = 4;
 
@@ -79,6 +83,7 @@ export const PRIORITIES = {
   GRUDGE:     'GRUDGE',
   THROW:      'THROW',
   WORK:       'WORK',
+  SHUN:       'SHUN',
   WANDER:     'WANDER',
 };
 

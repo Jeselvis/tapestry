@@ -1,6 +1,6 @@
 import { SCREEN, PALETTE } from '../constants.js';
 
-const FRAME_RATES = { ATTACKING: 15, DYING: 8, WORKING: 7 };
+const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7 };
 
 export class BootScene extends Phaser.Scene {
   constructor() {

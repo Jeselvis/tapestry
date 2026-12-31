@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, THINK_EVERY, rowScale } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
 export const AISystem = {
 
@@ -163,6 +163,19 @@ export const AISystem = {
     return true;
   },
 
+  // Get out of someone's way: step onto a neighbouring row while still walking,
+  // or turn back if the entity cannot change rows.
+  sidestep(ent, target) {
+    ent.entState = ENTITY_STATES.WALK;
+    if (!ent.rowSpeed) {
+      ent.turnAway(target);
+      return;
+    }
+    const nearest = LAYERS.COUNT - 1;
+    const dir = ent.isBetweenRows ? ent.rowDir : ent.layerIndex === nearest ? -1 : 1;
+    ent.stepToward(ent.layerIndex + dir);
+  },
+
   // Two entities chasing each other would swap rows forever.
   // The one further into its step goes; the other waits.
   shouldWaitFor(ent, target) {
@@ -215,6 +228,16 @@ export const AISystem = {
       case PRIORITIES.AGGRESSION:
         if (!target.isAlive || ent.isAlly(target)) return false;
         return AISystem.chaseAndStrike(ent, target, touching);
+
+      case PRIORITIES.SHUN: {
+        // Keep clear of the sick, unless sick or past catching it
+        if (!sameRow || !target.poxy || target.e_type === 'SmartObj') return false;
+        if (ent.poxy || ent.poxImmune || !ent.isAlly(target)) return false;
+        const gap = Math.max(target.x - (ent.x + ent.drawnWidth), ent.x - (target.x + target.drawnWidth));
+        if (gap > SHUN_GAP * rowScale(ent.layerIndex)) return false;
+        AISystem.sidestep(ent, target);
+        return true;
+      }
 
       case PRIORITIES.GRUDGE:
         if (!target.isAlive || ent.memory.src !== target.id) return false;

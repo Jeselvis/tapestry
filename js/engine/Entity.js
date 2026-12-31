@@ -259,6 +259,7 @@ export class Entity {
   }
 
   canEat(target) {
+    if (target.isAlive && this.diet.includes(QP.IS_LIVING) && !this.isAlly(target)) return true;
     return this.diet.some(tag => target.QP.includes(tag));
   }
 

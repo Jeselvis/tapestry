@@ -165,12 +165,13 @@ function onDeliver({ ent, obj, scene }) {
   }
 }
 
-// A corpse nobody ate fouls the land, and may not stay down
+// A corpse nobody ate fouls the land. If it was one of ours, it may not stay down.
 function onCorpseDecay({ ent, scene }) {
   scene.kingdom.delta('filth', 1);
   scene.kingdom.delta('morale', -2);
-  if (ent.s_type !== 'UNDEAD' && Math.random() < RISE_CHANCE) {
+  if (ent.faction === 'village' && Math.random() < RISE_CHANCE) {
     scene.spawnAt('UNDEAD', ent.layerIndex, ent.x);
+    if (ent.name) scene.village?.notify(`${ent.name} has risen from the dead!`);
   } else if (Math.random() < SKULL_CHANCE) {
     scene.spawnAt('SKULL', ent.layerIndex, ent.x);
   }
@@ -211,10 +212,10 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
-  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN'],
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD'],
 
   // Entities still using individual frame files
   frameSheet: {
@@ -291,13 +292,13 @@ export const GAME_CONFIG = {
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
       color: 0x7a1a1a,
       initHP: 3, maxHP: 3,
-      height: 76, width: 44,
-      spriteScale: 0.42,
+      height: 58, width: 34,
+      spriteScale: 0.32,
       attackCooldown: 34,       // long enough for the whole club swing
-      sight: 6, speed: 1.1,
+      sight: 7.8, speed: 1.1,
       rowSight: 1, rowSpeed: 0.015,
       diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
-      gluttony: { every: 3, max: 1.8 },
+      gluttony: { every: 3, max: 1.4 },
       priorities: [
         { name: 'LURED',               score: 9 },
         { name: PRIORITIES.GRUDGE,     score: 5 },
@@ -315,13 +316,15 @@ export const GAME_CONFIG = {
       faction: 'undead',
       blood: 0x3f3324,          // long dried
       initHP: 3, maxHP: 3,
-      height: 50, width: 30,
+      height: 62, width: 30,
+      spriteScale: 0.48,
+      attackCooldown: 42,       // each bite heals it: much faster and it devours the village
       sight: 8, speed: 0.4,
       rowSight: 1, rowSpeed: 0.008,
-      diet: [],
+      diet: [QP.IS_LIVING],     // eats its prey alive
       moodSwing: 0,             // the dead know no fear
       priorities: [
-        { name: PRIORITIES.AGGRESSION, score: 5 },
+        { name: PRIORITIES.FOOD, score: 5 },
       ],
     },
     SNAIL: {
@@ -361,6 +364,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.GRUDGE,     score: 8 },
         { name: PRIORITIES.THROW,      score: 7.5 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
+        { name: PRIORITIES.SHUN,       score: 4.5 },
         { name: PRIORITIES.WORK,       score: 4 },
         { name: PRIORITIES.GREED,      score: 3 },
         { name: PRIORITIES.FOOD,       score: 2 },
@@ -381,6 +385,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SURVIVAL,   score: 3 },
+        { name: PRIORITIES.SHUN,       score: 2 },
         { name: PRIORITIES.GREED,      score: 1 },
       ],
     },
@@ -391,9 +396,9 @@ export const GAME_CONFIG = {
       color: 0xa8452f,
       faction: 'village',
       initHP: 6, maxHP: 6,
-      height: 82, width: 44,
-      spriteScale: 0.5,         // art is drawn at twice its game size
-      sight: 7, speed: 0.8,
+      height: 67, width: 36,
+      spriteScale: 0.41,        // art pixels to game pixels
+      sight: 8.5, speed: 0.8,
       rowSight: 2, rowSpeed: 0.02,
       attackCooldown: 40,       // long enough for the whole spear thrust
       priorities: [
@@ -401,6 +406,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.SHUN,       score: 3 },
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },

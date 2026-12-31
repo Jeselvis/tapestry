@@ -71,8 +71,8 @@ entityDefs: {
     height: 70, width: 55,    // pixels at scale 1.0 (layer 6, closest row)
     sight: 1,                 // sight range = sight × width, shrinking with row scale
     rowSight: 0,              // optional: rows it can see above and below its own (default 0)
-    speed: 0.8,               // true speed, same on every row (pixels = speed × 1.4 × row scale)
-    diet: ['IS_EDIBLE', 'IS_CORPSE'],  // optional: tags it can eat (default ['IS_EDIBLE'])
+    speed: 0.8,               // true speed, same on every row (pixels = speed × WALK_SPEED × row scale)
+    diet: ['IS_EDIBLE', 'IS_CORPSE'],  // optional: tags it can eat (default ['IS_EDIBLE']); 'IS_LIVING' = anything alive that isn't an ally
     attackCooldown: 30,       // optional: ticks between hits or bites (default 30)
     dyingTicks: 60,           // optional: ticks spent in DYING (default 60)
     corpseTicks: 900,         // optional: ticks before corpse decays (default 900, ~15s)
@@ -165,7 +165,7 @@ All optional, set on an entity def:
 
 Wounds spill wool: red threads fly, land and stay in the cloth for about 25 seconds, and a pool stitches itself under each corpse. Set `gore` in `GAME_CONFIG`: `0` off, `1` normal, `2` heavy. Set `blood: 0x7f8f35` on an entity def to change its colour, or `blood: null` for none.
 
-Entities listed in `goreParts` can also be dismembered: beheaded, cut in half, or burst. Each needs an atlas `public/res/<NAME>_PARTS.png` and `.json`. Besides `frames`, the JSON holds `parts` (each piece's position and stump, in art pixels from the feet) and `deaths`. A death has a `weight` in percent, a list of pieces that go `flies`, and one main piece that `stands`, `walks` or `drops`; that piece becomes the corpse. Any percentage left over is an ordinary death. Loose heads roll, and get kicked by passers-by.
+Entities listed in `goreParts` can also be dismembered: beheaded, cut in half, or burst. Each needs an atlas `public/res/<NAME>_PARTS.png` and `.json`. Besides `frames`, the JSON holds `parts` (each piece's position and stump, in art pixels from the feet) and `deaths`. A death has a `weight` in percent, a list of pieces that go `flies`, and one main piece that `stands`, `walks` or `drops`; that piece becomes the corpse. Any percentage left over is an ordinary death. `explodes: true` on a death throws its pieces in every direction, as the undead do; mark tiny pieces `scrap: true` so they fade after about 25 seconds instead of staying as food. Loose heads roll, and get kicked by passers-by.
 
 Loose pieces stay until eaten (at most 60; then the oldest fade). Once landed they carry the `IS_CORPSE` tag, so anything with a `FOOD` priority and `IS_CORPSE` in its `diet` will eat them. A part's `bites` in the JSON sets how many bites it takes; `0` means inedible, like a shield.
 
@@ -202,6 +202,7 @@ Optional: `pox: { startChance, spread, days, deathChance }` at the top of the co
 - After about `days`, it kills (`deathChance`) or passes, leaving immunity.
 - Any living creature can catch it unless its def has `poxImmune: true`. Those without `poxArt` turn a sickly green.
 - `startChance` is the chance that a new villager arrives sick.
+- Creatures with a `SHUN` priority keep clear of sick allies by stepping onto another row, or turning back if they cannot change rows. The sick and the immune do not bother.
 
 ### 3j. Ambient spawns
 

@@ -5,6 +5,7 @@ import { throwStats } from './ProjectileSystem.js';
 const GRAVITY     = 0.2;
 const BOUNCE      = 0.45;
 const FADE_TICKS  = 300;
+const SCRAP_TICKS = 1500;  // scraps are litter, not food: they go when bloodstains do
 const MAX_LOOSE   = 60;    // loose pieces stay until eaten; past this the oldest fade
 const YARN_POINTS = 9;
 const YARN_LENGTH = 5;     // px between points
@@ -62,7 +63,19 @@ export class GibSystem {
       body.spin = away * rand(5, 16);
       body.bites = parts[name].bites ?? 2;
       body.round = name === 'HEAD' || name === 'SHELL' || name.startsWith('EYE');
+      if (parts[name].scrap) {
+        body.fading = SCRAP_TICKS;
+        body.blood  = null;   // too small to bleed or trail yarn
+        body.yarn   = null;
+      }
+      if (death.explodes) {
+        // Outward from the middle of the body, in every direction
+        body.vx   = rand(-4.5, 4.5) + away * 0.8;
+        body.vh   = rand(2, 8.5);
+        body.spin = rand(-22, 22);
+      }
     }
+    if (death.explodes) this.gore.splash(ent, 40, 2);
     return true;
   }
 
@@ -114,7 +127,7 @@ export class GibSystem {
       b.sprite.setDepth(rowDepth(b.row + b.rowShift) + (b.mode === 'rest' ? -0.005 : 0.2));
       b.sprite.setAlpha(b.owner?.entState === ENTITY_STATES.DEAD
         ? 0.25 + 0.75 * Math.max(0, b.owner.decayTicks / b.owner.corpseTicks)
-        : b.fading ? b.fading / FADE_TICKS : 1);
+        : b.fading ? Math.min(1, b.fading / FADE_TICKS) : 1);
       if (b.age < YARN_TICKS) this._drawYarn(b, scale);
     }
   }
