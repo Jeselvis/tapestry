@@ -48,6 +48,12 @@ Like the pox, but slower, and their pieces fall off as they beg.
 
 Possible shape: a leper wanders in from off stage with a bell and a bowl, and follows villagers about asking for food. Now and then a finger, an ear or an arm drops off mid-plea, and he carries on regardless. People shun him as they do the poxy. Feeding him costs food but lifts morale; driving him off is free and does the opposite. The pieces he leaves can be eaten, thrown, or pass the disease on. A villager who catches it loses pieces over days, working slower with each one.
 
+## Dragon
+
+A big, rare fire-breather: the worst night the village can have.
+
+Possible shape: it flies in from off stage, on a later day than the griffin, and breathes fire along a row, setting light to buildings, wheat and people (`FireSystem.ignite` and `kindle` do the rest). Soldiers can fight it only when it lands. The comet might announce it. It needs its own flying, breathing, landing and dying sheets.
+
 ## Smaller things, not decided
 
 - **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.

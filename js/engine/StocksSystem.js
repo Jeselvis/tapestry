@@ -10,7 +10,7 @@ export class StocksSystem {
     this.village = village;
   }
 
-  get all()  { return this.village.buildings.filter(b => b.holds); }
+  get all()  { return this.village.buildings.filter(b => b.holds && b.isSound); }
   get free() { return this.all.filter(b => !b.prisoner); }
 
   canSentence(ent) {

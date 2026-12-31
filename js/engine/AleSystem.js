@@ -20,7 +20,7 @@ export class AleSystem {
     this.last    = 0;     // time of day at the last tick
   }
 
-  get taps() { return this.village.buildings.filter(b => b.tap); }
+  get taps() { return this.village.buildings.filter(b => b.tap && b.isSound); }
 
   // Everyone has a taste for it. Some have more than that.
   arrive(ent) {

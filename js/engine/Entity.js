@@ -122,6 +122,17 @@ export class Entity {
     this.leaving  = null;    // the edge they are walking out to
     this.departed = false;
 
+    // Night and fire (see FireSystem)
+    this.uid       = _uid;
+    this.torch     = false;
+    this.torchPaid = false;   // tonight's wood is spent
+    this.torchWait = 0;       // ticks before lighting another
+    this.alongside = null;    // building it is passing
+    this.burning   = 0;       // ticks of being on fire left
+    this.bucket    = false;   // carrying water
+    this.dousing   = 0;
+    this.abed      = false;   // indoors by order of the king
+
     // Holy orders (see ClergySystem)
     this.duty  = null;       // { kind, target, ticks, begun }
     this.waits = null;       // ticks until each duty comes round again
@@ -547,6 +558,8 @@ export class SmartObj {
     this.width      = def.width  ?? 30;
     this.height     = def.height ?? 30;
     this.hp         = def.hp     ?? 2;
+    this.burns   = def.burns ?? 1;   // 0 for what no torch can light
+    this.burning = 0;
     this.spriteScale = def.spriteScale ?? 1;   // art pixels to game pixels
     this.carrier    = null;
     this.poxy       = false;

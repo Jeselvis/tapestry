@@ -1,6 +1,7 @@
 import { AleSystem } from './AleSystem.js';
 import { ClergySystem } from './ClergySystem.js';
 import { FanSystem } from './FanSystem.js';
+import { FireSystem } from './FireSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
@@ -106,6 +107,14 @@ export class Building {
     this.houses     = def.houses ?? 0;
     this.holds      = def.holds ?? null;     // stocks: { ticks, pelt, most }
     this.prisoner   = null;
+    // Fire (see FireSystem)
+    this.burns      = def.burns ?? 1;
+    this.fire       = 0;
+    this.char       = 0;
+    this.broken     = false;
+    this.splash     = 0;      // ticks since water last hit it, counting down
+    this.water      = def.water ?? false;
+    this.around     = [0.02, 0.98, 0.2, 0.8, 0.4, 0.6].map(at => this._spot(at));   // places to fight it from
     this.bustle     = 0;      // 1 just after a delivery, fading to 0
     // A crop gives each worker a plot
     this.crop       = def.crop ?? null;
@@ -113,6 +122,9 @@ export class Building {
   }
 
   get drawnWidth() { return this.width * rowScale(this.layerIndex); }
+
+  // Fit for use: neither on fire nor waiting to be mended
+  get isSound() { return this.fire <= 0 && !this.broken; }
 
   // A place to stand, usable as an AI target
   _spot(fraction) {
@@ -147,6 +159,7 @@ export class VillageSystem {
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
     this.stocks    = new StocksSystem(this);
     this.clergy    = Object.values(this.jobs).some(j => j.clergy) ? new ClergySystem(this) : null;
+    this.fire      = cfg.fire ? new FireSystem(this, cfg.fire) : null;
     this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
@@ -200,6 +213,30 @@ export class VillageSystem {
     return this.placement;
   }
 
+  // Everyone out: the family inside, the curfewed, the prisoner
+  evacuate(building) {
+    for (const ent of this.villagers) {
+      if (ent.indoors !== building) continue;
+      ent.indoors = null;
+      ent.abed    = false;
+    }
+    building.settled = 0;
+    if (building.prisoner) this.stocks.release(building.prisoner);
+  }
+
+  // Gone for good. Its workers are out of a job, and the ground is free.
+  razeBuilding(building) {
+    this.evacuate(building);
+    for (const worker of building.workers) if (worker) this._leavePost(worker);
+    this.buildings = this.buildings.filter(b => b !== building);
+    for (const [raider, raid] of this.raids) if (raid.building === building) this.raids.delete(raider);
+    for (const ent of this.villagers) {
+      if (ent.errand?.store === building) ent.errand = null;
+      ent.lookAgain();
+    }
+    this.scene.clearBuilding(building);
+  }
+
   // Pay for the building and raise it at the last placement tried
   confirmPlacement() {
     const type = this.placing;
@@ -213,10 +250,10 @@ export class VillageSystem {
     return true;
   }
 
-  placingHint() {
+  placingHint(touch = false) {
     if (!this.placing) return null;
     const label = this.cfg.buildings[this.placing].label.toLowerCase();
-    return this.placement?.problem ?? `Click the ground to build a ${label}. Right-click or Esc to cancel.`;
+    return this.placement?.problem ?? (touch ? `Drag the ${label} into place.` : `Click the ground to build a ${label}. Right-click or Esc to cancel.`);
   }
 
   // Select a villager, remembering where on screen they were picked. Null clears.
@@ -239,11 +276,11 @@ export class VillageSystem {
   // Some jobs `need` a building, one each. True if there is none to spare.
   lacks(jobName) {
     const { needs } = this.jobs[jobName];
-    return !!needs && this.buildings.filter(b => b.type === needs).length <= this.villagers.filter(e => e.job === jobName).length;
+    return !!needs && this.buildings.filter(b => b.type === needs && b.isSound).length <= this.villagers.filter(e => e.job === jobName).length;
   }
 
   // Villagers the hovels have beds for
-  get beds() { return this.buildings.reduce((n, b) => n + b.houses, 0); }
+  get beds() { return this.buildings.reduce((n, b) => n + (b.isSound ? b.houses : 0), 0); }
 
   // Give a villager a job, or none (null). Returns false if there is no room.
   assign(ent, jobName) {
@@ -274,6 +311,8 @@ export class VillageSystem {
 
   // What the villager is doing, in words
   describe(ent) {
+    const alarm = this.fire?.describe(ent);
+    if (alarm)                                     return alarm;
     if (ent.indoors)                               return ent.isChild ? 'Hiding in the hovel' : 'Behind closed doors';
     if (ent.poisoned)                              return 'Poisoned! Needs a beer';
     if (ent.scared > 0 || ent.panic > 0)           return 'Fleeing!';
@@ -301,6 +340,7 @@ export class VillageSystem {
       return `Carrying ${ent.carrying.s_type.toLowerCase()}${store ? ` to the ${store.label.toLowerCase()}` : ''}`;
     }
     if (ent.isChild)                               return 'A child, too young for work';
+    if (ent.post && !ent.post.building.isSound)    return `The ${ent.post.building.label.toLowerCase()} is burnt`;
     if (ent.focus?.name === 'WORK')                return ent.post?.building.family ? 'At the hovel, waiting' : 'Walking to work';
     if (ent.act)                                   return ent.act.def.label ?? 'Performing';
     if (ent.calling && this.rankOf(ent) && !this.jobs[ent.job].idle) return `On watch, ${this.rankOf(ent)}`;
@@ -342,18 +382,23 @@ export class VillageSystem {
       if (ent.carrying.s_type === 'STEIN') return null;   // no hurry
       return this.storeFor(ent.carrying, ent.x, ent)?.door ?? null;
     }
-    return ent.post ? ent.post.building.spots[ent.post.slot] : null;
+    return ent.post?.building.isSound ? ent.post.building.spots[ent.post.slot] : null;
   }
 
   // Where goods belong: the nearest building that asks for them by name, or
   // failing that the nearest one that takes anything. A carrier with a choice of
   // ways to use the goods makes up their own mind.
   storeFor(obj, x = obj.x, ent = null) {
-    const stores = this.buildings.filter(b => b.stores);
+    const stores = this.buildings.filter(b => b.stores && b.isSound);
     const asking = stores.filter(b => b.accepts?.includes(obj.s_type));
-    const usable = asking.length ? asking : stores.filter(b => !b.accepts);
+    const usable = this.belongsAtMill(obj) ? asking : stores.filter(b => !b.accepts);
     if (this.ale && ent?.villager && usable.some(b => b.tap)) return this.ale.choose(ent, usable);
     return usable.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] ?? null;
+  }
+
+  // Does only a particular kind of building take this? Then it waits for one.
+  belongsAtMill(obj) {
+    return Object.values(this.cfg.buildings).some(def => def.accepts?.includes(obj.s_type));
   }
 
   // Fighters leave harvested goods for villagers to bring in
@@ -404,13 +449,15 @@ export class VillageSystem {
 
   // The door a frightened child runs to
   shelterFor(ent) {
-    if (!ent.scared || !ent.isChild) return null;
+    const keptIn = this.fire?.isKeptIn(ent);
+    if (!keptIn && (!ent.scared || !ent.isChild)) return null;
     const distance = b => Math.abs(b.door.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
-    return this.buildings.filter(b => b.houses).sort((a, b) => distance(a) - distance(b))[0]?.door ?? null;
+    return this.buildings.filter(b => b.houses && b.isSound).sort((a, b) => distance(a) - distance(b))[0]?.door ?? null;
   }
 
   hide(ent, door) {
     ent.indoors = door.building;
+    ent.abed    = !ent.isChild;
     ent.focus   = null;
   }
 
@@ -503,6 +550,7 @@ export class VillageSystem {
     const star = this.villagers.find(e => e.act && this.jobs[e.job]?.cheer);
     if (star) kingdom.delta('morale', this.jobs[star.job].cheer * this.practised(star, 'cheer') / DAY_TICKS);
 
+    this.fire?.tick(this.scene.timeOfDay);
     this.fans?.tick();
     this.stocks.tick(this.scene.timeOfDay);
     this.clergy?.tick();
@@ -540,7 +588,7 @@ export class VillageSystem {
   // ------------------------------------------------------------------ private
 
   _workplaces(jobName) {
-    return this.buildings.filter(b => b.type === this.jobs[jobName]?.workplace);
+    return this.buildings.filter(b => b.type === this.jobs[jobName]?.workplace && b.isSound);
   }
 
   // Can this one take that slot? Hovels want one man, one woman, and spare beds.
@@ -565,12 +613,15 @@ export class VillageSystem {
   // A couple arrives together, settles in undisturbed, and comes out with a child
   _keepHouse(building) {
     const { family, workers, door } = building;
-    const together = workers.every(Boolean);
+    const together = building.isSound && workers.every(Boolean);
     if (!together || !workers[0].indoors) {
       for (const w of workers) if (w) w.indoors = null;
       building.settled = 0;
       if (together && workers.every(w => this._clock - w.atDoor <= 1)) {
-        for (const w of workers) this.hide(w, door);
+        for (const w of workers) {
+          this.hide(w, door);
+          w.abed = false;
+        }
       }
       return;
     }

@@ -96,6 +96,24 @@ export const FANS = { REACH: 260, GAP: 22, SLACK: 26, FADE: 5400, WARY: 5400, SC
 // NIGHT (0 to 1 through the day) an admirer frees him with chance RESCUE per tick.
 export const STOCKS = { REACH: 220, WAIT: 900, JEER: 55, NIGHT: 0.8, RESCUE: 1 / 700, ROW_SPEED: 0.015 };
 
+// Night falls at DUSK (time of day) over FADE, and lifts as long before dawn. DARK_SIGHT is
+// the share of their sight people keep without a light, GLOW how far a torch lights the
+// ground, THROW and RANGE how near a target must be to throw one and how far it flies.
+//
+// A blaze begins at START and is at its worst after GROW ticks, when it would take DEVOUR
+// more to eat the building. SPREAD is the chance per tick that it jumps to timber right
+// next door, LEAP how far it can, ROW_GAP how far apart rows count for that. BUCKET, BEAT
+// and BEER are what each takes off a blaze, or adds; FILL and POUR the ticks they take.
+//
+// Someone on fire burns for BURN ticks, losing HURT every HURT_EVERY, and sets light to
+// what they pass at HUMAN_TORCH. GRIEF is the morale lost with a building.
+export const FIRE = {
+  DUSK: 0.5, FADE: 0.08, DARK_SIGHT: 0.2, GLOW: 150, THROW: 230, RANGE: 420, RELIGHT: 900,
+  START: 0.12, GROW: 1500, DEVOUR: 1500, SPREAD: 1 / 900, LEAP: 130, ROW_GAP: 60,
+  BUCKET: 0.16, BEAT: 0.003, BEER: 0.05, FILL: 40, POUR: 40,
+  BURN: 240, HURT: 0.5, HURT_EVERY: 80, HUMAN_TORCH: 0.12, GRIEF: 3,
+};
+
 // The priest. REACH is how far he sees sin and is heard, GAP how close he stands (px at
 // full scale). LASTS is how many ticks each duty takes once he gets there, PATIENCE when
 // he gives up on it. SAVES is the chance a sermon cures each sinner listening, TEMPER
@@ -151,6 +169,7 @@ export const PRIORITIES = {
   LEAVE:      'LEAVE',
   DUTY:       'DUTY',
   LISTEN:     'LISTEN',
+  DOUSE:      'DOUSE',
   SHUN:       'SHUN',
   WANDER:     'WANDER',
 };

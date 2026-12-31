@@ -1,8 +1,11 @@
 import { SCREEN, STITCH, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, PRIORITIES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
+import { TOUCH, VIEW, sharpenText } from '../device.js';
+import { TouchControls } from './TouchControls.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
 import { EventSystem } from '../EventSystem.js';
+import { FireFigure } from '../FireFigure.js';
 import { GoreSystem } from '../GoreSystem.js';
 import { VillageSystem } from '../VillageSystem.js';
 import { PoxSystem } from '../PoxSystem.js';
@@ -35,6 +38,7 @@ export class LayerScene extends Phaser.Scene {
     this.kingdom     = new Kingdom(cfg.kingdom.defaults, cfg.kingdom.rates);
     this.eventSystem = new EventSystem(this.kingdom, cfg.events.defs, cfg.events.outcomes);
 
+    sharpenText(this, VIEW.K * 1.5);
     this._drawBackground();
     this._buildLayers();
     this.gore = new GoreSystem(this, cfg.gore ?? 1);
@@ -42,6 +46,8 @@ export class LayerScene extends Phaser.Scene {
     this._populateLayers(cfg.startingSpawns ?? []);
     if (cfg.village) this._buildVillage(cfg.village);
     this.sky = new SkyFigure(this);
+    this.fires = this.village?.fire ? new FireFigure(this, this.village) : null;
+    this.touch = TOUCH && this.village ? new TouchControls(this, this.village) : null;
     this._wireEvents();
 
     this.scene.launch('HUDScene', {
@@ -54,6 +60,7 @@ export class LayerScene extends Phaser.Scene {
   // Logic runs in fixed ticks so game speed does not depend on frame rate.
   // Sprites are placed once per drawn frame.
   update(_time, delta) {
+    this.touch?.update(delta);
     if (this.village?.fallen) {
       this._fallDown(delta);
       return;
@@ -64,6 +71,24 @@ export class LayerScene extends Phaser.Scene {
       this._tick();
     }
     this._render(delta);
+  }
+
+  // Between a point on the canvas and one on the map. With a mouse they are the same.
+  toWorld({ x, y }) {
+    const { scrollX, scrollY, width, height, zoom, x: left, y: top } = this.cameras.main;
+    return { x: scrollX + width / 2 + (x - left - width / 2) / zoom, y: scrollY + height / 2 + (y - top - height / 2) / zoom };
+  }
+
+  toScreen({ x, y }) {
+    const { scrollX, scrollY, width, height, zoom, x: left, y: top } = this.cameras.main;
+    return { x: left + width / 2 + (x - scrollX - width / 2) * zoom, y: top + height / 2 + (y - scrollY - height / 2) * zoom };
+  }
+
+  // Where on the map the building being placed is wanted, or null
+  get aim() {
+    if (this.touch) return this.touch.spot;
+    const { x, y } = this.input.activePointer;
+    return x < SCREEN.WIDTH ? { x, y } : null;
   }
 
   // 0 at dawn, 1 at the end of the day
@@ -114,6 +139,7 @@ export class LayerScene extends Phaser.Scene {
       entity.takeDamage(projectile.damage, projectile.owner);
       if (projectile.poxy) this.pox?.expose(entity);
       if (projectile.ale) this._soak(entity);
+      if (projectile.torch) this.village.fire.strikeAlight(entity);
     }
 
     ProjectileSystem.tick(this.projectiles, this.layers);
@@ -178,6 +204,7 @@ export class LayerScene extends Phaser.Scene {
     ProjectileSystem.placeSprites(this.projectiles, this.layers);
     this.gore.render();
     if (this.village) this._renderVillage();
+    this.fires?.render(delta);
   }
 
   spawnEntity(type, layerIndex, count = 1) {
@@ -248,16 +275,21 @@ export class LayerScene extends Phaser.Scene {
       : this._createEntity(type, layerIndex, x);
   }
 
-  // Villager drawn at a screen position, nearest row first
-  villagerAt(px, py) {
-    let best = null;
+  // Villager drawn at a point on the map: the closest within `slop` px, nearest row first
+  villagerAt(px, py, slop = CLICK_SLOP) {
+    let best  = null;
+    let least = Infinity;
     for (const ent of this.village.villagers) {
       if (ent.indoors) continue;
       const { scale } = this.layers[ent.layerIndex];
       const bottom = ent.sprite.y;
-      if (px < ent.x - CLICK_SLOP || px > ent.x + ent.width * scale + CLICK_SLOP) continue;
-      if (py < bottom - ent.height * scale - CLICK_SLOP || py > bottom + CLICK_SLOP) continue;
-      if (!best || ent.layerIndex > best.layerIndex) best = ent;
+      const dx = Math.max(ent.x - px, px - ent.x - ent.width * scale, 0);
+      const dy = Math.max(bottom - ent.height * scale - py, py - bottom, 0);
+      if (dx > slop || dy > slop) continue;
+      const off = Math.max(0, Math.hypot(dx, dy) - CLICK_SLOP);   // a near miss is as good as a hit
+      if (off > least || (off === least && ent.layerIndex <= best.layerIndex)) continue;
+      best  = ent;
+      least = off;
     }
     return best;
   }
@@ -275,10 +307,30 @@ export class LayerScene extends Phaser.Scene {
       building.sails = this.add.image(x + building.drawnWidth / 2, row.groundY - def.sails.height * row.scale, def.sails.art)
         .setScale(row.scale * (def.spriteScale ?? 1)).setDepth(depth + 0.001);
     }
-    this.add.text(x + building.drawnWidth / 2, row.groundY + 2, building.label, {
+    building.sign = this.add.text(x + building.drawnWidth / 2, row.groundY + 2, building.label, {
       fontFamily: '"IM Fell English", serif', fontSize: '12px', color: '#4a3509',
     }).setOrigin(0.5, 0).setDepth(depth);
     return building;
+  }
+
+  // Burned down: nothing is left but a black patch
+  clearBuilding(building) {
+    for (const plot of building.plots) for (const { sprite } of plot.plants) sprite.destroy();
+    for (const part of [building.sprite, building.sails, building.sign]) part?.destroy();
+    this.fires?.scorch(building);
+  }
+
+  // A click or tap on the map: choose a villager, or have a burnt building mended
+  pick({ x, y }, slop = CLICK_SLOP) {
+    const { village } = this;
+    const ent = this.villagerAt(x, y, slop);
+    village.select(ent, x, y);
+    if (ent) return;
+    const burnt = village.buildings.find(b => {
+      const { groundY, scale } = this.layers[b.layerIndex];
+      return b.broken && x >= b.x - slop && x <= b.x + b.drawnWidth + slop && y >= groundY - b.height * scale - slop && y <= groundY + 32 + slop;
+    });
+    if (burnt && !village.fire.mend(burnt)) village.notify(`We cannot afford to mend the ${burnt.label.toLowerCase()}.`);
   }
 
   // ------------------------------------------------------------------ private
@@ -291,20 +343,20 @@ export class LayerScene extends Phaser.Scene {
       : this._drawPlaceholder(type, x, groundY, def, scale, def.color);
   }
 
-  // The row whose ground is nearest the pointer
-  _aimPlacement(pointer) {
+  // The row whose ground is nearest the point
+  _aimPlacement(point) {
     let row = LAYERS.GAMEPLAY_START;
     for (let i = row; i < this.layers.length; i++) {
-      if (Math.abs(this.layers[i].groundY - pointer.y) < Math.abs(this.layers[row].groundY - pointer.y)) row = i;
+      if (Math.abs(this.layers[i].groundY - point.y) < Math.abs(this.layers[row].groundY - point.y)) row = i;
     }
-    return this.village.tryPlacement(row, pointer.x);
+    return this.village.tryPlacement(row, point.x);
   }
 
   // A see-through building under the pointer: red where it cannot go
   _renderGhost() {
     const { village } = this;
-    const pointer = this.input.activePointer;
-    const spot    = village.placing && pointer.x < SCREEN.WIDTH ? this._aimPlacement(pointer) : null;
+    const { aim } = this;
+    const spot    = village.placing && aim ? this._aimPlacement(aim) : null;
     const key     = spot && `${village.placing} ${spot.layerIndex}`;
     if (key !== this.ghostKey) {
       this.ghost?.destroy();
@@ -331,7 +383,7 @@ export class LayerScene extends Phaser.Scene {
 
     this.input.mouse?.disableContextMenu();
     this.input.keyboard?.on('keydown-ESC', () => { this.village.placing = null; });
-    this.input.on('pointerdown', pointer => {
+    if (!TOUCH) this.input.on('pointerdown', pointer => {
       if (this.village.placing) {
         if (pointer.rightButtonDown()) this.village.placing = null;
         else if (pointer.x < SCREEN.WIDTH) {
@@ -340,7 +392,7 @@ export class LayerScene extends Phaser.Scene {
         }
         return;
       }
-      if (pointer.x < SCREEN.WIDTH) this.village.select(this.villagerAt(pointer.x, pointer.y), pointer.x, pointer.y);
+      if (pointer.x < SCREEN.WIDTH) this.pick(pointer);
     });
     this.village.tick();   // founders arrive
   }
@@ -456,7 +508,7 @@ export class LayerScene extends Phaser.Scene {
         const base = this.registry.get('config').entityDefs[ent.s_type].color;
         ent.sprite.setFillStyle?.(job?.color ?? base);   // placeholders only
       }
-      if (ent.entState === ENTITY_STATES.WORK && job) {
+      if (ent.entState === ENTITY_STATES.WORK && ent.focus?.name === PRIORITIES.WORK && job) {
         g.fillStyle(PALETTE.ink, 0.35).fillRect(ent.x, top - 8, w, 4);
         g.fillStyle(PALETTE.mossGreen, 1).fillRect(ent.x, top - 8, w * this.village.progress(ent), 4);
       }

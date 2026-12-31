@@ -27,15 +27,15 @@ export const GAME_CONFIG = {
   title: 'MY GAME',           // shown on loading screen
 
   assets: {
-    base:       '/public/res',          // root for entity sprites
-    background: '/public/my-bg.png',    // horizon image (optional)
+    base:       'public/res',          // root for entity sprites
+    background: 'public/my-bg.png',    // horizon image (optional)
   },
 
   atlasEntities: ['TROLL'],   // packed with pack-entity.js
   frameSheet:    {},           // legacy individual-frame entities (see §5)
 
   staticImages: [              // passive world objects loaded as images
-    { key: 'barrel', path: '/public/res/barrel.png' },
+    { key: 'barrel', path: 'public/res/barrel.png' },
   ],
 
   entityDefs:   { ... },      // AI-driven creatures (see §3)
@@ -218,6 +218,26 @@ Clicking a villager, or their name in the panel on the right, unrolls a scroll l
 
 A `WORKING` animation is optional.
 
+### 3g-2. Night and fire
+
+`village.fire` turns on darkness, torches and fire. Leave it out for a village where none of that happens.
+
+```js
+fire: {
+  spark: 1 / 8,                                          // fires a day from nowhere
+  torch: { wood: 0.25, pass: 0.01, drunk: 5, thrown: 0.3 },
+  mend: 0.5,                                             // share of the price to mend
+},
+```
+
+- `torch.wood` is what one torch costs for the night. `pass` is the chance that a carried torch lights a building it is taken past, `drunk` multiplies that, and `thrown` is the chance for each building a thrown one flies past.
+- `burns` on a building is how readily it catches: `0` never, `1` (the default) like timber. A field is only as dry as its wheat.
+- Whatever a thrown torch hits or lands on catches for certain: people, creatures, loose things and buildings. Give an object `burns: 0` if it cannot burn.
+- `water: true` makes a building somewhere to fill buckets. Without one, people beat at the flames, which takes a crowd.
+- A fire put out in time leaves the building `broken`: useless until mended for `mend` of its price. Otherwise it is destroyed and its ground is free.
+- Creatures that should fight fires need the `DOUSE` priority.
+- In code, `village.fire.ignite(building)` and `kindle(entity)` start fires. Timings, spread and sight in the dark are under `FIRE` in `constants.js`.
+
 ### 3h. Skins
 
 `skins` on an entity def gives one type several looks. Each creature picks one at random: `{ art, poxArt, names, weight }`. `art` is the sheet name, and must also be in `atlasEntities` (and `goreParts` if it has loose pieces). Sheet names are letters only. `poxArt` is worn while sick.
@@ -399,11 +419,12 @@ import { BootScene  } from '../engine/scenes/BootScene.js';
 import { LayerScene } from '../engine/scenes/LayerScene.js';
 import { HUDScene   } from '../engine/scenes/HUDScene.js';
 import { SCREEN, PALETTE } from '../engine/constants.js';
+import { TOUCH, VIEW, pauseWhenUpright } from '../engine/device.js';
 
 const game = new Phaser.Game({
   type:   Phaser.AUTO,
-  width:  SCREEN.WIDTH + (GAME_CONFIG.village ? SCREEN.PANEL : 0),  // map, plus the villager panel
-  height: SCREEN.HEIGHT,
+  width:  TOUCH ? Math.round(VIEW.W * VIEW.K) : SCREEN.WIDTH + (GAME_CONFIG.village ? SCREEN.PANEL : 0),  // map, plus the villager panel
+  height: Math.round(VIEW.H * VIEW.K),
   parent: document.body,
   scene:  [BootScene, LayerScene, HUDScene],
   scale:  { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -412,11 +433,17 @@ const game = new Phaser.Game({
     preBoot: (g) => g.registry.set('config', GAME_CONFIG),
   },
 });
+
+pauseWhenUpright(game);
 ```
 
 That's it. The engine reads everything else from the registry.
 
 ---
+
+### Phones and tablets
+
+On a touch screen the engine switches layout by itself; there is nothing to configure. The map can be dragged and pinched, names move to a sheet behind the Folk button, scrolls have two columns, and buildings are dragged into place and confirmed. Held upright, the game pauses and asks to be turned. For this, `main.js` must size the game from `VIEW` when `TOUCH` is set and call `pauseWhenUpright(game)`, as the copy in `js/game/` does.
 
 ## 7b. Custom behaviors and queryable properties
 
@@ -623,6 +650,7 @@ Each tick the projectile moves `speed` × row scale px horizontally and, if `dLa
 
 ```
 js/engine/
+  device.js             touch or mouse, layout units, turn-your-phone notice
   constants.js          SCREEN, LAYERS, QP, PRIORITIES, PALETTE
   Entity.js             Entity + SmartObj: moving, striking, eating, carrying
   AISystem.js           what creatures see, and which priority they act on
@@ -641,6 +669,8 @@ js/engine/
     LayerScene.js       world, main loop, spawning, drawing
     HUDScene.js         top bar, event scroll, defeat
     VillagePanel.js     villager list and Build button
+    TouchPanel.js       the same for phones and tablets
+    TouchControls.js    drag, pinch and tap on the map
     StitchedScroll.js   base of the two scrolls below
     OrderScroll.js      gives a villager a job
     BuildScroll.js      buys buildings, mends the tower

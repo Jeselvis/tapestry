@@ -1,3 +1,4 @@
+import { VIEW } from '../device.js';
 import { StitchedScroll } from './StitchedScroll.js';
 
 const ORDER  = 'ORDER';
@@ -18,10 +19,16 @@ export class OrderScroll extends StitchedScroll {
     const { selected, selection } = this.village;
     if (selection !== this.shownFor) {
       this.shownFor = selection;
-      if (selected) this.open(selection);
+      if (selected) this.open(this._beside(selection));
       else this.close();
     }
     super.update(delta);
+  }
+
+  // Where a point on the map is in the units scrolls are laid out in
+  _beside(point) {
+    const { x, y } = this.scene.scene.get('LayerScene').toScreen(point);
+    return { x: x / VIEW.K, y: y / VIEW.K };
   }
 
   // Only those who carry wheat can be told where to take it

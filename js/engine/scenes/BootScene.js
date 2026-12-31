@@ -1,4 +1,4 @@
-import { SCREEN, PALETTE } from '../constants.js';
+import { PALETTE } from '../constants.js';
 
 const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7, STAGGERING: 5, DRINKING: 2.5, MOONING: 8, CHEERING: 9, SWOONING: 3.3, WEEPING: 5, PREACHING: 3.5, DENOUNCING: 7 };
 const PLAY_ONCE = ['ATTACKING', 'DYING', 'SWOONING'];
@@ -55,9 +55,9 @@ export class BootScene extends Phaser.Scene {
 
   _buildLoadingScreen(title) {
     const cx = this.scale.width / 2;
-    const cy = SCREEN.HEIGHT / 2;
+    const cy = this.scale.height / 2;
 
-    this.add.rectangle(0, 0, this.scale.width, SCREEN.HEIGHT, PALETTE.ink).setOrigin(0, 0);
+    this.add.rectangle(0, 0, this.scale.width, this.scale.height, PALETTE.ink).setOrigin(0, 0);
 
     this.add.text(cx, cy - 40, title, {
       fontFamily: 'Cinzel, serif',

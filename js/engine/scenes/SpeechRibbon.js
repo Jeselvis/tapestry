@@ -1,4 +1,5 @@
 import { LAYERS, SCREEN, STITCH } from '../constants.js';
+import { TOUCH, VIEW } from '../device.js';
 
 const FONT_BODY = '"IM Fell English", serif';
 
@@ -24,8 +25,9 @@ export class SpeechRibbon {
     this.text.setText(words);
     const w   = this.text.width + PAD.X * 2;
     const h   = this.text.height + PAD.Y * 2;
-    const cx  = x + facing * (CLEAR + w / 2);
-    const top = Math.max(LAYERS.HUD_OFFSET + 6, y - h + 8);
+    // On a phone he is often out of view, so his words go under the top bar
+    const cx  = TOUCH ? VIEW.W / 2 : x + facing * (CLEAR + w / 2);
+    const top = TOUCH ? VIEW.BAR + 6 : Math.max(LAYERS.HUD_OFFSET + 6, y - h + 8);
     this.text.setPosition(cx, top + h / 2);
     this._weave(cx - w / 2, top, w, h, x + facing * 24, y, facing);
   }
@@ -43,7 +45,7 @@ export class SpeechRibbon {
     const g    = this.cloth.clear();
 
     // Thread from his lips, clear of his head if he turns away
-    g.lineStyle(2, STITCH.terracotta, 1).lineBetween(mouthX, mouthY, near + facing * NOTCH, Math.min(y + h - 6, mouthY));
+    if (!TOUCH) g.lineStyle(2, STITCH.terracotta, 1).lineBetween(mouthX, mouthY, near + facing * NOTCH, Math.min(y + h - 6, mouthY));
 
     const outline = [
       { x, y }, { x: x + w, y }, { x: x + w - NOTCH, y: mid }, { x: x + w, y: y + h }, { x, y: y + h }, { x: x + NOTCH, y: mid },

@@ -1,5 +1,7 @@
 # Tapestry
 
+**[Play it in your browser](https://jeselvis.github.io/tapestry/)**
+
 A game drawn like the Bayeux Tapestry, and the engine it runs on: wool figures, stitched outlines, and a sun and moon with opinions.
 
 Inspired by the Bayeux Tapestry and the opening animation of *Upstart Crow*.
@@ -14,6 +16,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Leave them to it.** People get better at a job the longer they do it, and wear stars to show it. Give them a new one and they start over.
 - **Mind their mood.** High morale makes people work faster and draws settlers. Low morale makes them slack, then leave.
 - **Use the stocks.** Half a day of flying turnips cheers everyone up, sobers drunkards and cures the lovesick.
+- **Mind the torches.** Villagers light one at dusk, because without it they see only what is right in front of them. Torches start fires. Build wells, and mend what gets burnt by clicking it. A curfew (on the Build scroll) keeps people home at night.
 - **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit.
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
 - **Build a church, appoint a priest.** Sermons lift spirits, sober drunkards and cure the lovesick, and the dead he buries do not rise. He also arrests people for sins, real or invented, and he hates the bard.
@@ -36,6 +39,8 @@ npm start        # → http://localhost:3001
 ```
 
 Playing needs an internet connection, since Phaser and the fonts load from the web. Run `npm install` only if you want to pack sprites.
+
+It also runs on phones and tablets, held sideways: drag to look around, pinch to zoom, tap to choose. To try it on a phone on the same Wi-Fi, open the network address that `npm start` prints.
 
 ---
 

@@ -1,9 +1,10 @@
 import { SCREEN, PALETTE } from '../constants.js';
+import { TOUCH, VIEW, sharpenText } from '../device.js';
 import { VillagePanel } from './VillagePanel.js';
+import { TouchPanel, BUTTONS_W } from './TouchPanel.js';
 
 const FONT_BODY    = '"IM Fell English", serif';
 const FONT_HEADING = 'Cinzel, serif';
-const HUD_HEIGHT   = 56;
 
 export class HUDScene extends Phaser.Scene {
   constructor() {
@@ -26,8 +27,11 @@ export class HUDScene extends Phaser.Scene {
     this._resources = cfg.kingdom.resources ?? [];
     this._labels    = cfg.kingdom.labels    ?? {};
 
+    if (TOUCH) this.cameras.main.setOrigin(0, 0).setZoom(VIEW.K);
+    sharpenText(this);
+
     this._buildHUD();
-    this._villagePanel = this.village ? new VillagePanel(this, this.village) : null;
+    this._villagePanel = this.village ? new (TOUCH ? TouchPanel : VillagePanel)(this, this.village) : null;
     this._buildScrollModal();
 
     this.kingdom.onChange(() => this._refreshHUD());
@@ -41,22 +45,25 @@ export class HUDScene extends Phaser.Scene {
   // ------------------------------------------------------------------ HUD
 
   _buildHUD() {
-    this.add.rectangle(0, 0, SCREEN.WIDTH, HUD_HEIGHT, PALETTE.inkLight).setOrigin(0, 0);
-    this.add.rectangle(0, HUD_HEIGHT - 1, SCREEN.WIDTH, 2, PALETTE.sepia).setOrigin(0, 0);
+    const bar = this.add.rectangle(0, 0, VIEW.MAP_W, VIEW.BAR, PALETTE.inkLight).setOrigin(0, 0);
+    if (TOUCH) bar.setInteractive();   // taps on it are not for the map
+    this.add.rectangle(0, VIEW.BAR - 1, VIEW.MAP_W, 2, PALETTE.sepia).setOrigin(0, 0);
 
-    const colW = (SCREEN.WIDTH - 40) / this._resources.length;
+    const inset = TOUCH ? 0 : 24;
+    const room  = TOUCH ? VIEW.W - (this.village ? BUTTONS_W : 0) : SCREEN.WIDTH - 40;
+    const colW  = room / this._resources.length;
 
     this._resources.forEach((res, i) => {
-      const x = 24 + i * colW + colW / 2;
+      const x = inset + i * colW + colW / 2;
 
-      this.add.text(x, 8, this._labels[res] ?? res.toUpperCase(), {
+      this.add.text(x, TOUCH ? 5 : 8, this._labels[res] ?? res.toUpperCase(), {
         fontFamily: FONT_HEADING,
-        fontSize:   '9px',
+        fontSize:   TOUCH ? '10px' : '9px',
         color:      '#8b6914',
         letterSpacing: 1,
       }).setOrigin(0.5, 0);
 
-      this._resTexts[res] = this.add.text(x, 24, '0', {
+      this._resTexts[res] = this.add.text(x, TOUCH ? 18 : 24, '0', {
         fontFamily: FONT_HEADING,
         fontSize:   '18px',
         color:      '#f3eadb',
@@ -82,8 +89,8 @@ export class HUDScene extends Phaser.Scene {
   // ------------------------------------------------------------------ Scroll modal
 
   _buildScrollModal() {
-    const cx = SCREEN.WIDTH  / 2;
-    const cy = SCREEN.HEIGHT / 2 + 20;
+    const cx = VIEW.MAP_W / 2;
+    const cy = VIEW.H / 2 + (TOUCH ? 0 : 20);
     const W  = 540;
     const H  = 340;
 
@@ -113,7 +120,7 @@ export class HUDScene extends Phaser.Scene {
 
     this._modalBody = this.add.text(0, -H / 2 + 68, '', {
       fontFamily: FONT_BODY,
-      fontSize:   '14px',
+      fontSize:   TOUCH ? '16px' : '14px',
       color:      '#2c1810',
       wordWrap:   { width: W - 60 },
       lineSpacing: 4,
@@ -121,7 +128,7 @@ export class HUDScene extends Phaser.Scene {
 
     this._choiceButtons = [];
     for (let i = 0; i < 3; i++) {
-      const btnY = H / 2 - 90 + i * 46;
+      const btnY = H / 2 - 126 + i * 46;
       const btn  = this._makeChoiceButton(0, btnY, W - 60, i);
       this._choiceButtons.push(btn);
     }
@@ -134,13 +141,13 @@ export class HUDScene extends Phaser.Scene {
   }
 
   _makeChoiceButton(x, y, w, index) {
-    const rect = this.add.rectangle(x, y, w, 36, PALETTE.darkSepia).setOrigin(0.5);
+    const rect = this.add.rectangle(x, y, w, TOUCH ? 40 : 36, PALETTE.darkSepia).setOrigin(0.5);
     rect.setStrokeStyle(1, PALETTE.sepia, 0.6);
     rect.setInteractive({ cursor: 'pointer' });
 
     const text = this.add.text(x, y, '', {
       fontFamily: FONT_BODY,
-      fontSize:   '13px',
+      fontSize:   TOUCH ? '16px' : '13px',
       color:      '#f3eadb',
     }).setOrigin(0.5);
 

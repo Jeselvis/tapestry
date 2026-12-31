@@ -3,12 +3,13 @@ import { StitchedScroll } from './StitchedScroll.js';
 const priceOf = cost => Object.entries(cost).map(([res, amount]) => `${amount} ${res}`).join(', ');
 
 const REPAIR = 'REPAIR';
+const CURFEW = 'CURFEW';
 
 // Lists the buildings that can be bought, and repairs to the king's tower. Choosing
 // a building starts placing it.
 export class BuildScroll extends StitchedScroll {
   constructor(scene, village, bottomEdge) {
-    super(scene, bottomEdge, [...village.forSale(), ...(village.seat?.repair ? [REPAIR] : [])], 46);
+    super(scene, bottomEdge, [...village.forSale(), ...(village.seat?.repair ? [REPAIR] : []), ...(village.fire ? [CURFEW] : [])], 46);
     this.village = village;
   }
 
@@ -17,6 +18,10 @@ export class BuildScroll extends StitchedScroll {
   }
 
   entry(type) {
+    if (type === CURFEW) {
+      const { curfew } = this.village.fire;
+      return { text: `Curfew\n${curfew ? 'all home at dusk' : 'none'}`, held: curfew, open: true };
+    }
     if (type === REPAIR) {
       const { seat } = this.village;
       const whole = seat.hp >= seat.maxHP;
@@ -28,6 +33,10 @@ export class BuildScroll extends StitchedScroll {
   }
 
   choose(type) {
+    if (type === CURFEW) {
+      this.village.fire.curfew = !this.village.fire.curfew;
+      return;
+    }
     if (type === REPAIR) {
       this.village.repairSeat();   // stays open: it may take several
       return;

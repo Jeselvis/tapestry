@@ -8,7 +8,8 @@ export const AISystem = {
   // Living entities, corpses and loose objects in the sight cone, nearest first.
   // Looks at the entity's own row, plus neighbours within rowSight.
   getTargetsInView(entity, rowEntities, scene = null) {
-    const viewRange = entity.sight * entity.drawnWidth;
+    const { reach, rows } = scene?.village?.fire?.sightOf(entity) ?? { reach: 1, rows: entity.rowSight };
+    const viewRange = entity.sight * entity.drawnWidth * reach;
     const facesWest = entity.direction === DIRECTIONS.WEST;
     const startX    = facesWest ? entity.x : Math.max(0, entity.x - viewRange);
     const endX      = facesWest ? entity.x + viewRange : entity.x;
@@ -27,9 +28,9 @@ export const AISystem = {
       }
     };
 
-    if (entity.rowSight && scene?.layers) {
-      const last = Math.min(scene.layers.length - 1, entity.layerIndex + entity.rowSight);
-      for (let row = Math.max(0, entity.layerIndex - entity.rowSight); row <= last; row++) {
+    if (rows && scene?.layers) {
+      const last = Math.min(scene.layers.length - 1, entity.layerIndex + rows);
+      for (let row = Math.max(0, entity.layerIndex - rows); row <= last; row++) {
         scan(row, scene.layers[row].entities);
         if (raids) scan(row, scene.village.cropsOn(row));
       }
@@ -50,6 +51,7 @@ export const AISystem = {
     if (name === PRIORITIES.FOLLOW) return [scene?.village?.fans?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SERVE)  return [scene?.village?.stocks.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.JEER)   return [scene?.village?.stocks.targetFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.DOUSE)  return [scene?.village?.fire?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DUTY)   return [scene?.village?.clergy?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LISTEN) return [scene?.village?.clergy?.sermonFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LEAVE)  return [ent.leaving].filter(Boolean);
@@ -128,8 +130,9 @@ export const AISystem = {
       if (ent.carrying) {
         ent.carrying.x = ent.x;
         const atEdge = ent.isAt('left') || ent.isAt('right');
-        // Villagers with somewhere to take it never lose it over the edge
-        if (config.onDeliver && atEdge && !(ent.villager && scene?.village?.storeFor(ent.carrying))) AISystem.deliver(ent, config, scene);
+        // Villagers with somewhere to take it, or to wait for, never lose it over the edge
+        const village = ent.villager && scene?.village;
+        if (config.onDeliver && atEdge && !(village && (village.belongsAtMill(ent.carrying) || village.storeFor(ent.carrying)))) AISystem.deliver(ent, config, scene);
       }
 
       // Panic: just run, and frighten allies nearby
@@ -300,7 +303,14 @@ export const AISystem = {
         return AISystem.chaseAndStrike(ent, target, touching);
 
       case PRIORITIES.THROW:
-        if (!ent.carrying || touching || !target.isAlive || ent.isAlly(target)) return false;
+        if (touching || !target.isAlive || ent.isAlly(target)) return false;
+        if (!ent.carrying) {
+          const fire = scene?.village?.fire;
+          if (!fire?.mayThrow(ent, target) || !ent.tryAct()) return false;
+          ent.face(target);
+          fire.throwTorch(ent, target);
+          return true;
+        }
         if (!scene || !ent.tryAct()) return false;
         ent.face(target);
         scene.throwCarried(ent, target);
@@ -347,6 +357,12 @@ export const AISystem = {
       case PRIORITIES.JEER:
         if (!target || scene?.village?.stocks.targetFor(ent) !== target) return false;
         scene.village.stocks.jeer(ent, target);
+        return true;
+
+      case PRIORITIES.DOUSE:
+        if (!target || scene?.village?.fire?.goalFor(ent) !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        scene.village.fire.douse(ent, target);
         return true;
 
       case PRIORITIES.DUTY:

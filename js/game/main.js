@@ -3,11 +3,12 @@ import { BootScene  } from '../engine/scenes/BootScene.js';
 import { LayerScene } from '../engine/scenes/LayerScene.js';
 import { HUDScene   } from '../engine/scenes/HUDScene.js';
 import { SCREEN, PALETTE } from '../engine/constants.js';
+import { TOUCH, VIEW, pauseWhenUpright } from '../engine/device.js';
 
 const game = new Phaser.Game({
   type:            Phaser.AUTO,
-  width:           SCREEN.WIDTH + (GAME_CONFIG.village ? SCREEN.PANEL : 0),
-  height:          SCREEN.HEIGHT,
+  width:           TOUCH ? Math.round(VIEW.W * VIEW.K) : SCREEN.WIDTH + (GAME_CONFIG.village ? SCREEN.PANEL : 0),
+  height:          Math.round(VIEW.H * VIEW.K),
   backgroundColor: PALETTE.parchment,
   parent:          document.body,
   scene:           [BootScene, LayerScene, HUDScene],
@@ -24,3 +25,5 @@ const game = new Phaser.Game({
     preBoot: (g) => g.registry.set('config', GAME_CONFIG),
   },
 });
+
+pauseWhenUpright(game);

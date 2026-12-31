@@ -76,6 +76,15 @@ export class ClergySystem {
     this._sulk(priest, DAY_TICKS / 2);
   }
 
+  // He knows exactly whose fault it is
+  blameFire() {
+    const priest = this.priests.find(p => !p.sentence);
+    const foe    = priest && this._foe(priest);
+    if (!foe || !priest.waits) return;
+    this.village.notify(`${priest.name} the priest blames ${foe.name}.`);
+    priest.waits.feud = 0;
+  }
+
   describe(ent) {
     if (this.sermonFor(ent) && ent.focus?.name === 'LISTEN') return 'Listening to the sermon';
     if (!this.rules(ent)) return null;
@@ -132,7 +141,7 @@ export class ClergySystem {
     const body = this._body(priest);
     if (body) return start('bury', body);
     if (w.sermon <= 0 && !(priest.sulk > 0)) {
-      const church = this.village.buildings.find(b => b.type === this.village.jobs[priest.job].needs);
+      const church = this.village.buildings.find(b => b.isSound && b.type === this.village.jobs[priest.job].needs);
       if (church) return start('preach', church.door, { flock: new Set() });
     }
     return null;

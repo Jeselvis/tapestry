@@ -15,6 +15,8 @@ npm install          # only needed for the sprite packer
 npm start            # http://localhost:3001
 ```
 
+The public copy is at https://jeselvis.github.io/tapestry/, served by GitHub Pages from `main`, so every push to `main` updates it.
+
 There is no build step: the browser loads ES modules directly, and Phaser and the fonts come from CDNs. After a change, hard-refresh (Cmd+Shift+R). Check syntax with `node --check <file>`. The repo has no automated tests or linter, so check changes in a real browser.
 
 ## Where things go
@@ -31,6 +33,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `VillageSystem.js` | villagers, jobs, buildings, crops, families, king's tower |
 | `AleSystem.js`, `PoxSystem.js`, `FanSystem.js` | beer and drunkards; disease; the bard's admirers |
 | `StocksSystem.js`, `SpiritSystem.js` | prisoners and turnips; what morale does |
+| `FireSystem.js`, `FireFigure.js` | night, torches, fire, mending, curfew; drawing them |
 | `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `ProjectileSystem.js` | arrows and thrown things |
@@ -38,6 +41,8 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `Kingdom.js`, `EventSystem.js` | resources and days; random events |
 | `scenes/HUDScene.js` | top bar, event scroll, defeat |
 | `scenes/VillagePanel.js` | villager list and Build button, right of the map |
+| `device.js` | whether this is a touch screen, and the `VIEW` units everything but the map is laid out in |
+| `scenes/TouchControls.js`, `scenes/TouchPanel.js` | drag, pinch and tap on the map; the phone's name list and buttons |
 | `scenes/StitchedScroll.js` | base of `OrderScroll` (jobs) and `BuildScroll` (buildings) |
 
 ## Rules the code relies on
@@ -50,7 +55,10 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 - **Priorities fall through.** Highest score first; a handler returns `false` to pass. Creatures pick targets every `THINK_EVERY` ticks but act every tick.
 - **Some jobs change the body.** `becomes` on a job calls `Entity.become`, which swaps the sheet, stats and priorities but keeps the same villager, with the new type in `ent.calling`. Check `ent.calling` or `ent.job` to tell a soldier from a farmer.
 - **The map is `SCREEN.WIDTH` wide.** The panel is added to the right of it (`SCREEN.PANEL`), so ignore world clicks where `pointer.x >= SCREEN.WIDTH`.
+- **Touch screens have a moving camera.** Turn pointer positions into map positions with `LayerScene.toWorld`, and never compare raw `pointer.x` with an entity's `x`. Lay out anything in `HUDScene` with `VIEW`, not `SCREEN`, and check it at 844×390 as well as on a desktop.
 - **`DIRECTIONS.WEST` moves right** (+x). The names are backwards; the code is consistent about it.
+- **A building must be sound to be used.** Check `building.isSound` before letting anyone work, store, shelter or pray there; burnt ones stay in `village.buildings`.
+- **Asset paths are relative** (`public/res/...`, no leading slash), because GitHub Pages serves the game from `/tapestry/`.
 - **Missing art must not crash.** Anything without an image falls back to a colored rectangle or is skipped.
 
 ## Art
@@ -71,6 +79,8 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Wheat counts for nothing until it is delivered. Its carrier chooses mill or brewhouse, and can throw but not strike.
 - Drunkards are not labeled until the king works out who they are.
 - Skill belongs to the job, not the person: changing jobs starts it over. Children never go in the stocks, and pelting does no harm.
+- Fire put out in time leaves a building useless until mended with resources; too late and it is gone, and its ground is free. Children never catch fire.
+- Harvested wheat waits for a mill or brewhouse. It never counts at the storehouse.
 - The priest arrests only when the stocks are empty, about once a day, and leaves soldiers alone while a monster is about. The king can always pardon.
 
 ## Git

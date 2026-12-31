@@ -217,8 +217,8 @@ export const GAME_CONFIG = {
   gore: 1,   // 0 none, 1 normal, 2 a bad day at Hastings
 
   assets: {
-    base:       '/public/res',
-    background: '/public/background-flat.png',
+    base:       'public/res',
+    background: 'public/background-flat.png',
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
@@ -229,47 +229,48 @@ export const GAME_CONFIG = {
 
   // Passive world objects loaded as single images
   staticImages: [
-    { key: 'skull', path: '/public/res/skull.png' },
-    { key: 'plant', path: '/public/res/plant.png' },
-    { key: 'ore',   path: '/public/res/ore.png'   },
-    { key: 'peoplerocks', path: '/public/res/peoplerocks.png' },
-    { key: 'mill',       path: '/public/res/mill.png',       smooth: true },
-    { key: 'mill_sails', path: '/public/res/mill_sails.png', smooth: true },
-    { key: 'tower',      path: '/public/res/tower.png',      smooth: true },
+    { key: 'skull', path: 'public/res/skull.png' },
+    { key: 'plant', path: 'public/res/plant.png' },
+    { key: 'ore',   path: 'public/res/ore.png'   },
+    { key: 'peoplerocks', path: 'public/res/peoplerocks.png' },
+    { key: 'mill',       path: 'public/res/mill.png',       smooth: true },
+    { key: 'mill_sails', path: 'public/res/mill_sails.png', smooth: true },
+    { key: 'tower',      path: 'public/res/tower.png',      smooth: true },
     ...['flag', 'body', 'arm', 'gloat', 'grief', 'up', 'wave', 'fury', 'cower'].map(part => (
-      { key: `king_${part}`, path: `/public/res/king/${part}.png`, smooth: true }
+      { key: `king_${part}`, path: `public/res/king/${part}.png`, smooth: true }
     )),
     ...['sun', 'moon'].flatMap(who => ['calm', 'laugh', 'horror', 'weep'].map(mood => (
-      { key: `sky_${who}_${mood}`, path: `/public/res/sky/${who}_${mood}.png`, smooth: true }
+      { key: `sky_${who}_${mood}`, path: `public/res/sky/${who}_${mood}.png`, smooth: true }
     ))),
     ...['hills', 'cloud_1', 'cloud_2', 'star', 'comet'].map(part => (
-      { key: `sky_${part}`, path: `/public/res/sky/${part}.png`, smooth: true }
+      { key: `sky_${part}`, path: `public/res/sky/${part}.png`, smooth: true }
     )),
-    { key: 'border', path: '/public/res/border.png', smooth: true },
-    { key: 'storehouse', path: '/public/res/storehouse.png', smooth: true },
-    { key: 'brewhouse',  path: '/public/res/brewhouse.png',  smooth: true },
-    { key: 'stein',      path: '/public/res/stein.png',      smooth: true },
-    { key: 'mug',        path: '/public/res/mug.png',        smooth: true },
-    { key: 'ale_splash', path: '/public/res/ale_splash.png', smooth: true },
-    { key: 'hovel',      path: '/public/res/hovel.png',      smooth: true },
-    { key: 'woodlot',    path: '/public/res/woodlot.png',    smooth: true },
-    { key: 'quarry',     path: '/public/res/quarry.png',     smooth: true },
-    { key: 'log',        path: '/public/res/log.png',        smooth: true },
-    { key: 'stone',      path: '/public/res/stone.png',      smooth: true },
+    { key: 'border', path: 'public/res/border.png', smooth: true },
+    { key: 'storehouse', path: 'public/res/storehouse.png', smooth: true },
+    { key: 'brewhouse',  path: 'public/res/brewhouse.png',  smooth: true },
+    { key: 'stein',      path: 'public/res/stein.png',      smooth: true },
+    { key: 'mug',        path: 'public/res/mug.png',        smooth: true },
+    { key: 'ale_splash', path: 'public/res/ale_splash.png', smooth: true },
+    { key: 'hovel',      path: 'public/res/hovel.png',      smooth: true },
+    { key: 'woodlot',    path: 'public/res/woodlot.png',    smooth: true },
+    { key: 'quarry',     path: 'public/res/quarry.png',     smooth: true },
+    { key: 'well',       path: 'public/res/well.png',       smooth: true },
+    { key: 'log',        path: 'public/res/log.png',        smooth: true },
+    { key: 'stone',      path: 'public/res/stone.png',      smooth: true },
     ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier', '_priest'].map(who => (
-      { key: `stocks${who}`, path: `/public/res/stocks${who}.png`, smooth: true }
+      { key: `stocks${who}`, path: `public/res/stocks${who}.png`, smooth: true }
     )),
-    { key: 'church', path: '/public/res/church.png', smooth: true },
-    { key: 'grave',  path: '/public/res/grave.png',  smooth: true },
-    { key: 'field',   path: '/public/res/field.png',   smooth: true },
-    { key: 'grain',   path: '/public/res/grain.png',   smooth: true },
-    { key: 'wheat_1', path: '/public/res/wheat_1.png', smooth: true },
-    { key: 'wheat_2', path: '/public/res/wheat_2.png', smooth: true },
-    { key: 'wheat_3', path: '/public/res/wheat_3.png', smooth: true },
-    { key: 'wheat_4', path: '/public/res/wheat_4.png', smooth: true },
-    { key: 'scroll_top',    path: '/public/res/ui/scroll_top.png'    },
-    { key: 'scroll_body',   path: '/public/res/ui/scroll_body.png'   },
-    { key: 'scroll_bottom', path: '/public/res/ui/scroll_bottom.png' },
+    { key: 'church', path: 'public/res/church.png', smooth: true },
+    { key: 'grave',  path: 'public/res/grave.png',  smooth: true },
+    { key: 'field',   path: 'public/res/field.png',   smooth: true },
+    { key: 'grain',   path: 'public/res/grain.png',   smooth: true },
+    { key: 'wheat_1', path: 'public/res/wheat_1.png', smooth: true },
+    { key: 'wheat_2', path: 'public/res/wheat_2.png', smooth: true },
+    { key: 'wheat_3', path: 'public/res/wheat_3.png', smooth: true },
+    { key: 'wheat_4', path: 'public/res/wheat_4.png', smooth: true },
+    { key: 'scroll_top',    path: 'public/res/ui/scroll_top.png'    },
+    { key: 'scroll_body',   path: 'public/res/ui/scroll_body.png'   },
+    { key: 'scroll_bottom', path: 'public/res/ui/scroll_bottom.png' },
   ],
 
   behaviors: BEHAVIORS,
@@ -429,6 +430,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 7 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
         { name: PRIORITIES.SHUN,       score: 4.5 },
+        { name: PRIORITIES.DOUSE,      score: 4.75 },
         { name: PRIORITIES.SERVE,      score: 4.7 },   // the condemned
         { name: PRIORITIES.LEAVE,      score: 4.6 },   // the fed up
         { name: PRIORITIES.DRINK,      score: 4.2 },
@@ -460,6 +462,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SERVE,      score: 3.8 },
+        { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
         { name: PRIORITIES.SHUN,       score: 3 },
         { name: PRIORITIES.SURVIVAL,   score: 1 },
@@ -510,16 +513,16 @@ export const GAME_CONFIG = {
 
   // Passive objects
   smartObjDefs: {
-    SKULL:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
+    SKULL:      { e_type: 'SmartObj', burns: 0, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
     PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       spriteScale: 0.5, hp: 2, height: 34, width: 26 },
-    ORE:        { e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
-    PEOPLEROCKS:{ e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
+    ORE:        { e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
+    PEOPLEROCKS:{ e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
     STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
     MUG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
     GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
-    GRAVE:      { e_type: 'SmartObj', QP: [], color: 0x7a5a3a, spriteScale: 0.5, hp: 2, height: 32, width: 40 },
+    GRAVE:      { e_type: 'SmartObj', burns: 0, QP: [], color: 0x7a5a3a, spriteScale: 0.5, hp: 2, height: 32, width: 40 },
     LOG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x7a4a2c, spriteScale: 0.5, sturdy: true, hp: 2, height: 22, width: 39 },
-    STONE:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
+    STONE:      { e_type: 'SmartObj', burns: 0, QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
   },
 
   // Entities present at game start — engine spawns these in _populateLayers
@@ -600,13 +603,21 @@ export const GAME_CONFIG = {
                    inventions: ['humming', 'smiling on a weekday', 'an immodest elbow', 'owning a suspicious turnip', 'whistling at a cow', 'thinking'],
                  } },
     },
+    // Torches are lit at dusk. `burns` on a building is how readily it catches.
+    fire: {
+      spark: 1 / 8,                                            // a day, from nowhere
+      torch: { wood: 0.25, pass: 0.01, drunk: 5, thrown: 0.3 },
+      mend: 0.5,                                               // of the price of a new one
+    },
     buildings: {
       // The king lives here. If it falls, the game is over.
       TOWER: {
+        burns: 0,
         label: "King's tower", color: 0xb9a888, width: 90, height: 173, spriteScale: 0.5,
         seat: { hp: 80, repair: { cost: { stone: 5 }, hp: 20 } },
       },
       FIELD: {
+        burns: 1.6,
         label: 'Field', color: 0xb59a52, width: 220, height: 14, slots: 3, spriteScale: 0.5,
         cost: { wood: 10 },
         // Sown, tended until ripe, then reaped. Untended wheat grows at a quarter speed.
@@ -615,9 +626,11 @@ export const GAME_CONFIG = {
           sowTicks: 150, growTicks: 1500, reapTicks: 150, untended: 0.25,
         },
       },
+      // Without one, people can only beat at a fire with whatever is to hand
+      WELL:       { label: 'Well', color: 0x7f8a8c, burns: 0, width: 38, height: 56, spriteScale: 0.5, water: true, cost: { wood: 5, stone: 15 } },
       // Bought with gold, so a village that runs out of wood can still recover
-      WOODLOT:    { label: 'Woodlot', color: 0x5f7a4a, width: 112, height: 120, spriteScale: 0.5, slots: 2, cost: { gold: 30 } },
-      QUARRY:     { label: 'Quarry', color: 0x7f8a8c, width: 109, height: 105, spriteScale: 0.5, slots: 2, cost: { gold: 40 } },
+      WOODLOT:    { burns: 1.2, label: 'Woodlot', color: 0x5f7a4a, width: 112, height: 120, spriteScale: 0.5, slots: 2, cost: { gold: 30 } },
+      QUARRY:     { burns: 0.1, label: 'Quarry', color: 0x7f8a8c, width: 109, height: 105, spriteScale: 0.5, slots: 2, cost: { gold: 40 } },
       STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true,
                     cost: { wood: 30, stone: 10 } },
       MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
@@ -625,11 +638,12 @@ export const GAME_CONFIG = {
       // Farmers choose between this and the mill
       BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
                     yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 } },
-      CHURCH:     { label: 'Church', color: 0xcfc4a4, width: 137, height: 129, spriteScale: 0.5, doorAt: 0.58, cost: { wood: 30, stone: 25 } },
+      CHURCH:     { burns: 0.3, label: 'Church', color: 0xcfc4a4, width: 137, height: 129, spriteScale: 0.5, doorAt: 0.58, cost: { wood: 30, stone: 25 } },
       // Half a day of turnips. Sobers up drunkards and cures the besotted.
-      STOCKS:     { label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5, cost: { wood: 10 },
+      STOCKS:     { burns: 0.5, label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5, cost: { wood: 10 },
                     holds: { ticks: 2700, pelt: 0.25, most: 4 } },
       HOVEL: {
+        burns: 1.3,
         label: 'Hovel', color: 0xd8c49a, width: 95, height: 80, spriteScale: 0.5, slots: 2, doorAt: 0.42, houses: 4,
         cost: { wood: 20, stone: 5 },
         // A man and a woman, half a day undisturbed, and enough food make a child
@@ -644,6 +658,7 @@ export const GAME_CONFIG = {
       { type: 'HOVEL',      layer: 3, x: 330 },
       { type: 'HOVEL',      layer: 3, x: 910 },
       { type: 'HOVEL',      layer: 4, x: 1050 },
+      { type: 'WELL',       layer: 5, x: 600 },
       { type: 'FIELD',      layer: 5, x: 180 },
       { type: 'FIELD',      layer: 6, x: 820 },
     ],

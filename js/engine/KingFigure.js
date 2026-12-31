@@ -105,10 +105,9 @@ export class KingFigure {
   // What the player is choosing: a spot, a building on the scroll, or a villager
   _pointsAt() {
     const { village, scene } = this;
-    const pointer = scene.input.activePointer;
-    if (village.placing) return pointer;
+    if (village.placing) return scene.aim;
     if (village.fallen || village.seat.underAttack) return null;
-    if (village.pondering) return pointer;
+    if (village.pondering) return scene.toWorld(scene.input.activePointer);
     const ent = village.selected;
     return ent ? { x: ent.x + ent.drawnWidth / 2, y: ent.sprite.y - ent.height * scene.layers[ent.layerIndex].scale / 2 } : null;
   }

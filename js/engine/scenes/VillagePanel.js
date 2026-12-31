@@ -1,4 +1,5 @@
-import { SCREEN, LAYERS, PALETTE } from '../constants.js';
+import { SCREEN, PALETTE } from '../constants.js';
+import { TOUCH, VIEW } from '../device.js';
 import { OrderScroll } from './OrderScroll.js';
 import { BuildScroll } from './BuildScroll.js';
 import { SpeechRibbon } from './SpeechRibbon.js';
@@ -22,32 +23,41 @@ export class VillagePanel {
     this.village  = village;
     this.lastNews = 0;
     this.newsLeft = 0;
+    this.listed   = true;    // the names are on show
+    this.sells    = village.forSale().length > 0;
 
+    this._layOut();
+    this.ribbon = village.seat ? new SpeechRibbon(scene, village.seat) : null;
+    this.news = this._text(VIEW.MAP_W / 2, VIEW.BAR + 16, 15, '#7a1a1a').setOrigin(0.5, 0);
+    this.scroll = new OrderScroll(scene, village, VIEW.H - 4);
+  }
+
+  // The frame, names, Build button and hint. TouchPanel arranges them for fingers.
+  _layOut() {
+    const { scene, village } = this;
     // Interactive so clicks on the panel do not reach the world behind it
     scene.add.rectangle(LEFT, 0, SCREEN.PANEL, SCREEN.HEIGHT, PALETTE.inkLight)
       .setOrigin(0, 0).setInteractive();
     scene.add.rectangle(LEFT, 0, 2, SCREEN.HEIGHT, PALETTE.sepia).setOrigin(0, 0);
 
     this.chips = Array.from({ length: CHIP.COUNT }, (_, i) => (
-      this._button(MARGIN + i * (CHIP.H + CHIP.GAP), CHIP.H, () => village.select(village.villagers[i] ?? null))
+      this._button(LEFT + MARGIN, MARGIN + i * (CHIP.H + CHIP.GAP), W, CHIP.H, () => village.select(village.villagers[i] ?? null))
     ));
 
-    this.sells = village.forSale().length > 0;
-    if (this.sells) {
-      this.build = this._button(BUILD_Y, BUILD_H, () => this._toggleBuild());
-      this.build.text.setFontSize(17);
-      this.build.rect.setFillStyle(PALETTE.bloodRed);
-      this.buildScroll = new BuildScroll(scene, village, SCREEN.HEIGHT - 4);
-    }
+    this._addBuild(LEFT + MARGIN, BUILD_Y, W, BUILD_H);
 
     this.hint = this._text(LEFT + SCREEN.PANEL / 2, BUILD_Y - 8, 13, '#c8a84b').setOrigin(0.5, 1)
-      .setAlign('center').setWordWrapWidth(W)
-      .setText('Click a villager to give them a job.');
-    this.ribbon = village.seat ? new SpeechRibbon(scene, village.seat) : null;
-    this.news = this._text(SCREEN.WIDTH / 2, LAYERS.HUD_OFFSET + 14, 15, '#7a1a1a').setOrigin(0.5, 0);
-
-    this.scroll = new OrderScroll(scene, village, SCREEN.HEIGHT - 4);
+      .setAlign('center').setWordWrapWidth(W);
   }
+
+  _addBuild(x, y, w, h) {
+    if (!this.sells) return;
+    this.build = this._button(x, y, w, h, () => this._toggleBuild(), 17);
+    this.build.rect.setFillStyle(PALETTE.bloodRed);
+    this.buildScroll = new BuildScroll(this.scene, this.village, VIEW.H - 4);
+  }
+
+  _idleHint() { return 'Click a villager to give them a job.'; }
 
   update(delta) {
     const { village } = this;
@@ -55,8 +65,8 @@ export class VillagePanel {
 
     this.chips.forEach((chip, i) => {
       const ent = village.villagers[i];
-      this._show(chip, !!ent);
-      if (!ent) return;
+      this._show(chip, !!ent && this.listed);
+      if (!ent || !this.listed) return;
       const job = village.jobs[ent.job];
       const stars = '★'.repeat(village.starsOf(ent));
       chip.text.setText(job ? `${ent.name}, ${job.label.toLowerCase()}${stars && ` ${stars}`}` : ent.isChild ? `${ent.name}, child` : ent.name);
@@ -66,7 +76,7 @@ export class VillagePanel {
 
     const skill = chosen && village.starsOf(chosen) && !village.jobs[chosen.job].forLife
       ? `${chosen.name} is ${village.rankOf(chosen) === 'expert' ? 'an' : 'a'} ${village.rankOf(chosen)} ${village.jobs[chosen.job].label.toLowerCase()}. A new job means starting over.` : null;
-    this.hint.setText(village.placingHint() ?? skill ?? 'Click a villager to give them a job.');
+    this.hint.setText(village.placingHint(TOUCH) ?? skill ?? this._idleHint());
     this.scroll.update(delta);
     if (this.sells) {
       this.build.text.setText(village.placing ? 'Cancel' : 'Build');
@@ -111,13 +121,12 @@ export class VillagePanel {
     return this.scene.add.text(x, y, '', { fontFamily: FONT_BODY, fontSize: `${size}px`, color });
   }
 
-  _button(y, h, onClick) {
-    const x = LEFT + MARGIN;
-    const rect = this.scene.add.rectangle(x, y, W, h, PALETTE.darkSepia).setOrigin(0, 0);
+  _button(x, y, w, h, onClick, size = 13) {
+    const rect = this.scene.add.rectangle(x, y, w, h, PALETTE.darkSepia).setOrigin(0, 0);
     rect.setStrokeStyle(1, PALETTE.sepia, 0.6);
     rect.setInteractive({ cursor: 'pointer' });
     rect.on('pointerdown', onClick);
-    const text = this._text(x + W / 2, y + h / 2, 13, '#f3eadb').setOrigin(0.5);
+    const text = this._text(x + w / 2, y + h / 2, size, '#f3eadb').setOrigin(0.5);
     return { rect, text };
   }
 }
