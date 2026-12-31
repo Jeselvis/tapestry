@@ -1,0 +1,74 @@
+# Tapestry
+
+A Phaser 3.60 game drawn like the Bayeux Tapestry. The player is a tyrant king who gives peasants jobs, buys buildings and survives monsters. The code is split into a reusable engine and one game, *Peasant*.
+
+- [README.md](README.md): what the game is and how to run it
+- [MAKING_A_GAME.md](MAKING_A_GAME.md): every config option, and how to add creatures, art, events and behaviors
+- [FUTURE_IDEAS.md](FUTURE_IDEAS.md): ideas not being built yet
+
+Update these in the same change whenever you add or alter an option, row, resource or system.
+
+## Running
+
+```bash
+npm install          # only needed for the sprite packer
+npm start            # http://localhost:3001
+```
+
+There is no build step: the browser loads ES modules directly, and Phaser and the fonts come from CDNs. After a change, hard-refresh (Cmd+Shift+R). Check syntax with `node --check <file>`. The repo has no automated tests or linter, so check changes in a real browser.
+
+## Where things go
+
+- `js/game/config.js`: all content and balance. Try here first.
+- `js/engine/`: rules and drawing. Must not name a specific creature, building or resource if a config option can say it instead.
+- `js/engine/constants.js`: screen, rows, timing and other shared numbers.
+
+| File | Owns |
+|---|---|
+| `scenes/LayerScene.js` | world, main loop, spawning, wanderers, drawing |
+| `AISystem.js` | what each creature sees and which priority it acts on |
+| `Entity.js` | creatures and objects: moving, striking, eating, carrying, moods |
+| `VillageSystem.js` | villagers, jobs, buildings, crops, families, king's tower |
+| `AleSystem.js`, `PoxSystem.js` | beer and drunkards; disease |
+| `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
+| `ProjectileSystem.js` | arrows and thrown things |
+| `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
+| `Kingdom.js`, `EventSystem.js` | resources and days; random events |
+| `scenes/HUDScene.js` | top bar, event scroll, defeat |
+| `scenes/VillagePanel.js` | villager list and Build button, right of the map |
+| `scenes/StitchedScroll.js` | base of `OrderScroll` (jobs) and `BuildScroll` (buildings) |
+
+## Rules the code relies on
+
+- **Fixed ticks.** Game rules run in `_tick`, 60 per second at any frame rate. Drawing runs in `_render(delta)`. Never put rules in `_render`, or drawing in `_tick`. A day is 5400 ticks.
+- **Rows.** There are 8. Rows 0 and 1 are sky, 2 to 7 are playable, and 7 walks on the border in front of the picture. `rowScale(row)` is `0.4 + 0.1 × row`; row 6 is life size.
+- **Perspective applies to everything.** Walking, sight, projectiles and panic distances all shrink with `rowScale`. Scale any new distance or speed too.
+- **Draw order.** Use `rowDepth(row)`, so lower rows cover higher ones. It accepts fractions for things between rows.
+- **Only projectiles cross rows.** Hitting, eating and picking up need the same row, both parties settled on it, and overlap.
+- **Priorities fall through.** Highest score first; a handler returns `false` to pass. Creatures pick targets every `THINK_EVERY` ticks but act every tick.
+- **Some jobs change the body.** `becomes` on a job calls `Entity.become`, which swaps the sheet, stats and priorities but keeps the same villager, with the new type in `ent.calling`. Check `ent.calling` or `ent.job` to tell a soldier from a farmer.
+- **The map is `SCREEN.WIDTH` wide.** The panel is added to the right of it (`SCREEN.PANEL`), so ignore world clicks where `pointer.x >= SCREEN.WIDTH`.
+- **`DIRECTIONS.WEST` moves right** (+x). The names are backwards; the code is consistent about it.
+- **Missing art must not crash.** Anything without an image falls back to a colored rectangle or is skipped.
+
+## Art
+
+Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and packed sheets in `public/res/`. Pack with `node scripts/pack-entity.js <NAME>`.
+
+- Bayeux style: flat wool colors, navy stitched outlines, visible thread, plain profile faces.
+- Creatures face right, with every frame the same size, the body centered and feet on the bottom edge.
+- Draw at about 2× and set `spriteScale`. Villagers stand about 62 px tall on row 6; size others against that.
+- Generated images cost money. Ask before generating any, and show a proof of important pieces.
+
+## Decisions to keep
+
+- Children who are killed simply disappear: no blood, no body, no undead.
+- Soldiers are villagers who took the job: men only, for life, and they still eat. Two of the first villagers start as soldiers; no other fighters come free. The bard is a job on the same terms, and none exists until the king appoints one.
+- Undead burst into pieces when killed. Only dead villagers rise, and all share one look.
+- Monsters are mostly small, wander in from off screen, and are never placed at the start.
+- Wheat counts for nothing until it is delivered. Its carrier chooses mill or brewhouse, and can throw but not strike.
+- Drunkards are not labeled until the king works out who they are.
+
+## Git
+
+The GitHub repo is public. Commit and push only when asked, and check for keys and `.env` files first. The art makes big pushes fail with git's default buffer; use `git -c http.postBuffer=157286400 push`.

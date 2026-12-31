@@ -67,7 +67,7 @@ entityDefs: {
     e_type: 'Entity',
     QP: ['IS_DANGEROUS', 'IS_BLOCKING'],  // queryable properties (see §3a)
     initHP: 5, maxHP: 5,
-    height: 70, width: 55,    // pixels at scale 1.0 (layer 6, closest row)
+    height: 70, width: 55,    // pixels at scale 1.0 (row 6)
     sight: 1,                 // sight range = sight × width, shrinking with row scale
     rowSight: 0,              // optional: rows it can see above and below its own (default 0)
     speed: 0.8,               // true speed, same on every row (pixels = speed × WALK_SPEED × row scale)
@@ -122,6 +122,11 @@ smartObjDefs: {
 | `THROW` | hurl the carried object at the nearest living non-ally |
 | `PROTECT` | charge and attack nearest living IS_DANGEROUS |
 | `SIEGE` | attack the king's tower, if near enough to notice it (see §3g) |
+| `WORK` | do the assigned job, or carry goods to a store (villagers; see §3g) |
+| `DEFEND` | answer an alarm: fight crop raiders or whoever attacks the tower (see §3g) |
+| `HIDE` | small children run into the nearest home (see §3g) |
+| `DRINK` | go for a beer in the evening, or when poisoned (see §3g) |
+| `SHUN` | keep clear of allies with the pox (see §3i) |
 | `WANDER` | (reserved, no behaviour yet) |
 
 Priorities are tried from highest score down. If one applies to nothing in view, the next is tried.
@@ -160,6 +165,7 @@ All optional, set on an entity def:
 | `hitAndRun: 80` | after each hit, flees for this many ticks, then turns back |
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
 | `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
+| `acts: [{ name, ticks, fps, weight, once, move }]` | stops now and then to perform one, picked by `weight`, playing the animation called `name`. `once` plays it a single time, `move` slides forward mid-act. Danger or a blow interrupts. `actGap: [240, 600]` sets the ticks between acts. The bard is the example |
 | `hover: 24` | drawn flying this high; lands to eat |
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
 | `color: 0x7a1a1a` | placeholder colour when there is no art |
@@ -182,6 +188,7 @@ Optional. Leave `village` out of the config and none of this runs.
 - Mark one entity def `villager: true` and name it in `village.villagerType`. Give it a `WORK` priority, scored below `SURVIVAL` so danger interrupts work.
 - `population` always equals the number of living villagers. A death lowers it. An outcome that calls `k.delta('population', n)` brings settlers in from the edge, or takes lives.
 - `village.jobs.<NAME>`: `label`, `color` (placeholder tint), `workplace` (building type), `makes` (SmartObj type), `workTicks`.
+- A job with `becomes: 'SOLDIER'` has no workplace: the villager takes on that entity def's sheet, stats and priorities, but keeps their name and still counts as folk. `only: 'men'` limits it to one name group, and `forLife: true` means they can never change job again. `training: { ticks, damage }` raises their damage per hit steadily to `damage` over that many ticks in the job. `cheer` is the morale a job brings per day of performing `acts` (§3e); only one performer counts at a time. `idle` is what the scroll says they are doing between acts. `village.founders: { SOLDIER: 2 }` starts some villagers in a job.
 - `village.buildings.<NAME>`: `label`, `color`, `width`, `height`, `slots` (how many can work there), `stores: true` if goods are delivered there. `accepts: ['GRAIN']` makes a store take only those goods, and makes it the only place villagers take them. An image loaded under the lowercase type name replaces the placeholder; `spriteScale` shrinks detailed art.
 - `crop` on a building makes its workers grow things, each on their own plot, instead of using `workTicks`: `sowTicks`, `growTicks` (while tended), `reapTicks`, and `untended` (growth speed with nobody there, 0 to 1). Nothing can be reaped until fully grown. It is drawn with images `<art>_1` to `<art>_<stages>`; the last is shown only when ripe. `plants` is how many per plot, `height` their full height.
 - Hungry creatures with `IS_CROP` in their `diet` and a `FOOD` priority raid crops until they ripen. Each bite costs a fifth of full growth; eaten to the ground, a plot must be sown again.
@@ -231,17 +238,19 @@ ambientSpawns: [
 
 ---
 
-### 3m. The border row
+### 3k. Wanderers
 
-Rows 2 to 7 are playable. Row 7 is nearer than the picture: it stands on the embroidered border along the bottom (`border` in `staticImages`), slightly larger than life, and overlaps the rows behind. Creatures can walk there like any other row, and buildings can be placed there.
+`wanderers` in `GAME_CONFIG` brings monsters in from off screen: `{ first, every: [min, max], pairChance, max, layers, types: [{ type, weight, fromDay, pairs }] }`, times in ticks (5400 to a day). One comes at a time, or `pairChance` of two for types with `pairs`; nobody new arrives while `max` of those types are alive. Event spawns also walk in from the edge.
 
 ### 3l. The sky
 
 Sun and moon ride a wheel behind the hills, once round per day, the moon up for the second half. Each has four faces, images `sky_sun_<mood>` and `sky_moon_<mood>`: `calm`, `laugh`, `horror`, `weep`. Call `scene.sky.react('horror', { ticks, weight, x })` from any handler to make them react; a heavier `weight` interrupts a lighter one, and the moon looks towards `x`. `scene.sky.sendComet()` sends a comet across; `omen: true` on a wanderer type does it when one arrives. Scenery images: `sky_hills`, `sky_cloud_1`, `sky_cloud_2`, `sky_star`, `sky_comet`. Without the art, only the sky's color changes.
 
-### 3k. Wanderers
+### 3m. The border row
 
-`wanderers` in `GAME_CONFIG` brings monsters in from off screen: `{ first, every: [min, max], pairChance, max, layers, types: [{ type, weight, fromDay, pairs }] }`, times in ticks (5400 to a day). One comes at a time, or `pairChance` of two for types with `pairs`; nobody new arrives while `max` of those types are alive. Event spawns also walk in from the edge.
+Rows 2 to 7 are playable. Row 7 is nearer than the picture: it stands on the embroidered border along the bottom (`border` in `staticImages`), slightly larger than life, and overlaps the rows behind. Creatures can walk there like any other row, and buildings can be placed there.
+
+---
 
 ## 4. Starting spawns
 
@@ -266,7 +275,8 @@ startingSpawns: [
 | 3 | mid-far | 0.70 | |
 | 4 | mid | 0.80 | |
 | 5 | mid-near | 0.90 | |
-| 6 | foreground | 1.00 | largest, closest |
+| 6 | foreground | 1.00 | life size |
+| 7 | border | 1.10 | in front of the picture (see §3m) |
 
 Layers 0–1 are sky/horizon. Engine clamps any spawn below layer 2 up to 2.
 
@@ -286,6 +296,10 @@ staging/
     ATTACKING/  frame_00.png, ...
     EATING/     frame_00.png, ...   (optional, falls back to ATTACKING)
     DYING/      frame_00.png, ...   (optional)
+    WORKING/    frame_00.png, ...   (optional, villagers)
+    STAGGERING/ frame_00.png, ...   (optional, drunk)
+    DRINKING/   frame_00.png, ...   (optional)
+    ANYTHING/   frame_00.png, ...   (optional, one per act; letters only)
 ```
 
 2. Pack:
@@ -380,7 +394,7 @@ import { SCREEN, PALETTE } from '../engine/constants.js';
 
 const game = new Phaser.Game({
   type:   Phaser.AUTO,
-  width:  SCREEN.WIDTH,
+  width:  SCREEN.WIDTH + (GAME_CONFIG.village ? SCREEN.PANEL : 0),  // map, plus the villager panel
   height: SCREEN.HEIGHT,
   parent: document.body,
   scene:  [BootScene, LayerScene, HUDScene],
@@ -483,7 +497,7 @@ A creature looks for targets every 6 ticks (`THINK_EVERY`), or at once when hurt
 | `touching` | true if they overlap on the same row and neither is mid-step between rows. Only projectiles can hit across rows |
 | `sameRow` | true if `target` is on the entity's own row; only matters when `rowSight` > 0 |
 | `AISystem` | full AISystem object (call `AISystem.collision()` etc.) |
-| `ENTITY_STATES` | `{ IDLE, WALK, ATTACK, EAT, DYING, DEAD }` |
+| `ENTITY_STATES` | `{ IDLE, WALK, ATTACK, EAT, WORK, DRINK, DYING, DEAD }` |
 | `QP` | built-in QP constants for convenience |
 | `scene` | the LayerScene (see §7c) |
 
@@ -602,12 +616,25 @@ Each tick the projectile moves `speed` × row scale px horizontally and, if `dLa
 ```
 js/engine/
   constants.js          SCREEN, LAYERS, QP, PRIORITIES, PALETTE
-  Entity.js             Entity + SmartObj data models
-  AISystem.js           per-layer AI tick
+  Entity.js             Entity + SmartObj: moving, striking, eating, carrying
+  AISystem.js           what creatures see, and which priority they act on
+  VillageSystem.js      villagers, jobs, buildings, crops, families, king's tower
+  AleSystem.js          beer and drunkards
+  PoxSystem.js          disease
+  GibSystem.js          loose body parts
+  GoreSystem.js         blood
+  ProjectileSystem.js   arrows and thrown things
+  KingFigure.js         the king's poses
+  SkyFigure.js          sun, moon, hills, comet
   Kingdom.js            resource model + drain logic
   EventSystem.js        weighted random events
   scenes/
     BootScene.js        loads assets, builds animations, reads config from registry
-    LayerScene.js       renders layers, runs AI, spawns entities
-    HUDScene.js         top bar + scroll modal
+    LayerScene.js       world, main loop, spawning, drawing
+    HUDScene.js         top bar, event scroll, defeat
+    VillagePanel.js     villager list and Build button
+    StitchedScroll.js   base of the two scrolls below
+    OrderScroll.js      gives a villager a job
+    BuildScroll.js      buys buildings, mends the tower
+    SpeechRibbon.js     the king's words
 ```

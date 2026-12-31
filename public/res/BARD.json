@@ -1,0 +1,833 @@
+{
+  "frames": {
+    "BARD_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_WALKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_01": {
+      "frame": {
+        "x": 200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_02": {
+      "frame": {
+        "x": 400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_03": {
+      "frame": {
+        "x": 600,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_04": {
+      "frame": {
+        "x": 800,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_DYING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_01": {
+      "frame": {
+        "x": 200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_02": {
+      "frame": {
+        "x": 400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_03": {
+      "frame": {
+        "x": 600,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_04": {
+      "frame": {
+        "x": 800,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_PLAYING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_ROCKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_00": {
+      "frame": {
+        "x": 0,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_01": {
+      "frame": {
+        "x": 200,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_02": {
+      "frame": {
+        "x": 400,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_03": {
+      "frame": {
+        "x": 600,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_04": {
+      "frame": {
+        "x": 800,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BARD_SLIDING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "BARD.png",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": "1"
+  }
+}

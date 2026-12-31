@@ -119,12 +119,17 @@ export const AISystem = {
 
       // Panic: just run, and frighten allies nearby
       if (ent.panic > 0) {
+        ent.stopAct?.();
         AISystem.spreadPanic(ent, entities);
         ent.lookAgain();
         continue;
       }
 
       AISystem.think(ent, entities, config, scene);
+      if (ent.acts) {
+        if (ent.focus) ent.stopAct();
+        else ent.perform();
+      }
     }
 
     return entities;

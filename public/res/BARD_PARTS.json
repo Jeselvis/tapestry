@@ -1,0 +1,256 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 119
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 71,
+    "h": 119
+   },
+   "sourceSize": {
+    "w": 71,
+    "h": 119
+   }
+  },
+  "UPPER": {
+   "frame": {
+    "x": 73,
+    "y": 0,
+    "w": 93,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 93,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 93,
+    "h": 95
+   }
+  },
+  "LOWER": {
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 55,
+    "h": 70
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 55,
+    "h": 70
+   },
+   "sourceSize": {
+    "w": 55,
+    "h": 70
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 225,
+    "y": 0,
+    "w": 51,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 51,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 51,
+    "h": 64
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 278,
+    "y": 0,
+    "w": 26,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 57
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 306,
+    "y": 0,
+    "w": 32,
+    "h": 55
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 55
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 55
+   }
+  },
+  "LUTE": {
+   "frame": {
+    "x": 340,
+    "y": 0,
+    "w": 52,
+    "h": 51
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 52,
+    "h": 51
+   },
+   "sourceSize": {
+    "w": 52,
+    "h": 51
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 394,
+    "y": 0,
+    "w": 62,
+    "h": 45
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 45
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 45
+   }
+  }
+ },
+ "parts": {
+  "LUTE": {
+   "x": 13.1,
+   "h": 93.0,
+   "jx": -12.0,
+   "jy": 11.7,
+   "bites": 0
+  },
+  "HEAD": {
+   "x": -23.4,
+   "h": 129.9,
+   "jx": 19.1,
+   "jy": 18.4,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -11.3,
+   "h": 28.2,
+   "jx": -1.0,
+   "jy": -23.9,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": 14.2,
+   "h": 29.1,
+   "jx": -6.0,
+   "jy": -23.0,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": -6.6,
+   "h": 81.7,
+   "jx": 2.3,
+   "jy": -27.6,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": 3.6,
+   "h": 58.9,
+   "jx": -7.9,
+   "jy": -50.4,
+   "bites": 2
+  },
+  "LOWER": {
+   "x": 2.8,
+   "h": 34.8,
+   "jx": -4.4,
+   "jy": -28.7,
+   "bites": 2
+  },
+  "UPPER": {
+   "x": -7.5,
+   "h": 104.6,
+   "jx": 5.9,
+   "jy": 41.1,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "halve": {
+   "weight": 20,
+   "walks": "LOWER",
+   "flies": [
+    "UPPER"
+   ]
+  },
+  "burst": {
+   "weight": 30,
+   "drops": "TORSO",
+   "flies": [
+    "LUTE",
+    "HEAD",
+    "LEG_B",
+    "LEG_A"
+   ]
+  }
+ },
+ "meta": {
+  "image": "BARD_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

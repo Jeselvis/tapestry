@@ -21,6 +21,11 @@ export class OrderScroll extends StitchedScroll {
     super.update(delta);
   }
 
+  // Only those who carry wheat can be told where to take it
+  _hauls(ent) {
+    return !ent.isChild && !ent.calling;
+  }
+
   heading() {
     const { selected } = this.village;
     return { title: selected.knownDrunk ? `${selected.name}, drunkard` : selected.name, status: this.village.describe(selected) };
@@ -28,17 +33,20 @@ export class OrderScroll extends StitchedScroll {
 
   entry(job) {
     const { selected } = this.village;
-    if (job === TO_MILL) return { text: 'To the mill!', held: selected.millOrder > 0, open: !selected.isChild };
+    if (job === TO_MILL) return { text: 'To the mill!', held: selected.millOrder > 0, open: this._hauls(selected) };
     const held = selected.job === job;
+    const { forLife, only } = this.village.jobs[job] ?? {};
+    if (this.village.jobs[selected.job]?.forLife && !held) return { text: job ? this.village.jobs[job].label : 'No job', held, open: false };
     const free = job ? this.village.freeSlots(job, selected) : 1;
-    const text = job ? `${this.village.jobs[job].label}${held ? '' : `, ${free || 'none'} free`}` : 'No job';
+    const room = forLife && free ? 'for life' : only && !free ? `${only} only` : `${free || 'none'} free`;
+    const text = job ? `${this.village.jobs[job].label}${held ? '' : `, ${room}`}` : 'No job';
     return { text, held, open: held || free > 0 };
   }
 
   choose(job) {
     const { selected } = this.village;
     if (selected && job === TO_MILL) {
-      if (selected.isChild) return;
+      if (!this._hauls(selected)) return;
       this.village.ale.toggleOrder(selected);
       this.village.select(null);
       return;

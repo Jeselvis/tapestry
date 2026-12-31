@@ -1,43 +1,67 @@
 # Tapestry
 
-A game engine for making games that look like illuminated manuscripts and medieval tapestries — woodcut figures, parchment skies, ink-line aesthetics.
+A game drawn like the Bayeux Tapestry, and the engine it runs on: wool figures, stitched outlines, and a sun and moon with opinions.
 
 Inspired by the Bayeux Tapestry and the opening animation of *Upstart Crow*.
 
 ---
 
-## The core idea
+## The game: Peasant
 
-Seven horizontal rows render a pseudo-3D scene. Lower rows are closer and bigger; upper rows are distant and smaller. Figures walk, fight, eat, and die across the rows. You write content. The engine renders the stage.
+You are the king, and not a nice one. From your tower you order peasants about, buy buildings, and try to keep everyone fed while things wander in from the edge of the cloth to eat them.
 
-```
-row 0 ─── sky / far horizon (background only)
-row 1 ─── distant hills
-row 2 ─── far field          ← first gameplay row
-row 3 ─── mid field
-row 4 ─── mid ground
-row 5 ─── near ground
-row 6 ─── foreground         ← largest, closest
-```
+- **Give orders.** Click a villager, or their name on the right, and pick a job from the scroll.
+- **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit.
+- **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is the problem.
+- **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.
+- **Bread or beer.** Each farmer chooses between the mill and the brewhouse. Some of them always choose beer.
+- **Build.** Buy fields, hovels, storehouses, mills and brewhouses with wood and stone. Right-click or Esc cancels.
+- **Grow the village.** Send a man and a woman to a hovel. If nothing disturbs them, they come out with a child.
+- **Mind the pox.** It spreads by touch, including from loose limbs.
+- **Defend the tower.** If it falls, the game is over. Mend it from the Build scroll.
 
-Layer scale formula: `scale = 0.4 + (distance × 0.1)`
+It is cheerfully gory. Set `gore: 0` in `js/game/config.js` to turn that off.
 
 ---
 
 ## Quick start
 
 ```bash
-npm install
 npm start        # → http://localhost:3001
 ```
 
-Drop your sprite frames into `staging/MYENTITY/IDLE/` etc., then:
+Playing needs an internet connection, since Phaser and the fonts load from the web. Run `npm install` only if you want to pack sprites.
+
+---
+
+## The core idea
+
+Eight horizontal rows make a pseudo-3D scene. Lower rows are closer and bigger; upper rows are distant and smaller. Figures walk, fight, eat, and die across the rows.
+
+```
+row 0 ─── sky
+row 1 ─── hills
+row 2 ─── far field          ← first playable row
+row 3 ─── the king's tower
+row 4 ─── middle ground
+row 5 ─── near ground
+row 6 ─── foreground         ← life size
+row 7 ─── the border         ← in front of the picture
+```
+
+Row scale: `0.4 + row × 0.1`. Speed, sight and arrows shrink with it too.
+
+---
+
+## Making your own
+
+`js/game/config.js` holds all the content: creatures, jobs, buildings, events and balance. To add a creature, drop its frames into `staging/MYENTITY/IDLE/` and so on, then:
 
 ```bash
 node scripts/pack-entity.js MYENTITY --preview
 ```
 
-See **MAKING_A_GAME.md** for the full workflow.
+See [MAKING_A_GAME.md](MAKING_A_GAME.md) for the full guide.
 
 ---
 
@@ -45,19 +69,15 @@ See **MAKING_A_GAME.md** for the full workflow.
 
 ```
 js/
-  engine/          reusable engine — do not edit
-  game/            your game content — edit everything here
+  engine/          rules and drawing, shared by any game
+  game/            this game's content and balance
 scripts/
   pack-entity.js   sprite atlas packer
-staging/           drop raw frames here before packing
+art/               original artwork
+staging/           cut frames, ready to pack
 public/
-  res/             packed atlases and assets go here
+  res/             packed atlases and images the game loads
 MAKING_A_GAME.md   full authoring guide
+FUTURE_IDEAS.md    ideas for later
+CLAUDE.md          notes for AI coding assistants
 ```
-
----
-
-## Example game
-
-**Peasant** — a medieval kingdom management game built on this engine.  
-Source: `/Volumes/Crucial X8/code projects/ooop game/peasant/`

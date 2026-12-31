@@ -107,8 +107,9 @@ export class BootScene extends Phaser.Scene {
       }
 
       for (const [state, count] of Object.entries(states)) {
-        const frameRate = FRAME_RATES[state] ?? 10;
-        const repeat    = (state === 'ATTACKING' || state === 'DYING') ? 0 : -1;
+        const act       = cfg.entityDefs[entity]?.acts?.find(a => a.name === state);
+        const frameRate = act?.fps ?? FRAME_RATES[state] ?? 10;
+        const repeat    = (state === 'ATTACKING' || state === 'DYING' || act?.once) ? 0 : -1;
 
         this.anims.create({
           key:    `${entity}_${state}`,

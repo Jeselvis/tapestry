@@ -30,6 +30,7 @@ export const ENTITY_STATES = {
   EAT:      'EATING',
   WORK:     'WORKING',
   DRINK:    'DRINKING',
+  ACT:      'ACTING',    // performing one of its `acts`
   DYING:    'DYING',
   DEAD:     'DEAD',
 };
@@ -55,6 +56,9 @@ export const MAX_TICKS_PER_FRAME = 5;
 // Creatures look for new targets every this many ticks. They still move,
 // chase and strike every tick.
 export const THINK_EVERY = 6;
+
+// What the king calls someone in training, by share of it done
+export const RANKS = [[1, 'veteran'], [0.4, 'seasoned'], [0, 'recruit']];
 
 // Defaults in ticks. Override per entity def.
 export const TIMING = {

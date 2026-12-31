@@ -43,11 +43,16 @@ if (!entity) {
 
 const statesIdx = args.indexOf('--states');
 const statesArg = statesIdx > -1 ? args[statesIdx + 1] : null;
-const states    = statesArg ? statesArg.split(',').map(s => s.trim().toUpperCase()) : ALL_STATES;
 
 const srcIdx = args.indexOf('--src');
 const srcDir = srcIdx > -1 ? path.resolve(args[srcIdx + 1]) : path.join(ROOT, 'staging', entity);
 const preview = args.includes('--preview');
+
+// Besides the usual states, pack any other folder found: an entity's own `acts`
+const extras = fs.existsSync(srcDir)
+  ? fs.readdirSync(srcDir).filter(d => /^[A-Z]+$/.test(d) && !ALL_STATES.includes(d)).sort()
+  : [];
+const states = statesArg ? statesArg.split(',').map(s => s.trim().toUpperCase()) : [...ALL_STATES, ...extras];
 
 if (!fs.existsSync(srcDir)) {
   console.error(`Staging folder not found: ${srcDir}`);

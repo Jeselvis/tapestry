@@ -11,7 +11,7 @@ const EVENT_DEFS = [
     trigger: (k) => k.get('day') > 2,
     spawn: [{ type: 'WYVERN', layer: 4, count: 2 }],
     choices: [
-      { label: 'Send the Guard',   cost: { gold: 15 }, outcome: 'guards_dispatched' },
+      { label: 'Send the soldiers', cost: { gold: 15 }, outcome: 'guards_dispatched' },
       { label: 'Warn the Peasants',cost: {},           outcome: 'peasants_warned'   },
       { label: 'Leave them to it', cost: {},           outcome: 'livestock_lost'    },
     ],
@@ -74,7 +74,7 @@ const EVENT_DEFS = [
     trigger: (k) => k.get('day') > 4,
     spawn: [{ type: 'SATYR', layer: 3, count: 2 }],
     choices: [
-      { label: 'Dispatch guards',      cost: { gold: 10 }, outcome: 'satyrs_driven_off' },
+      { label: 'Dispatch soldiers',     cost: { gold: 10 }, outcome: 'satyrs_driven_off' },
       { label: 'Burn the forest edge', cost: { wood: 15 }, outcome: 'forest_cleared'    },
       { label: 'Ignore them',          cost: {},           outcome: 'peasants_lured'    },
     ],
@@ -107,7 +107,7 @@ const EVENT_DEFS = [
   {
     id: 'killer_snail',
     label: 'The Snail',
-    description: 'It has come. The guards will not speak of it. It is very slow.',
+    description: 'It has come. The soldiers will not speak of it. It is very slow.',
     weight: 7,
     trigger: (k) => k.get('day') > 3,
     spawn: [{ type: 'SNAIL', layer: 5, count: 1 }],
@@ -218,16 +218,17 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
-  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN'],
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD'],
 
   // Passive world objects loaded as single images
   staticImages: [
     { key: 'skull', path: '/public/res/skull.png' },
     { key: 'plant', path: '/public/res/plant.png' },
     { key: 'ore',   path: '/public/res/ore.png'   },
+    { key: 'peoplerocks', path: '/public/res/peoplerocks.png' },
     { key: 'mill',       path: '/public/res/mill.png',       smooth: true },
     { key: 'mill_sails', path: '/public/res/mill_sails.png', smooth: true },
     { key: 'tower',      path: '/public/res/tower.png',      smooth: true },
@@ -421,27 +422,8 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.FOOD,       score: 2 },
       ],
     },
-    GUARD: {
-      e_type: 'Entity',
-      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
-      color: 0x3a4a6b,
-      faction: 'village',
-      initHP: 5, maxHP: 5,
-      height: 55, width: 35,
-      sight: 8, speed: 0.8,
-      rowSight: 2, rowSpeed: 0.02,
-      priorities: [
-        { name: 'SNAIL_DREAD',         score: 20 },
-        { name: PRIORITIES.GRUDGE,     score: 6 },
-        { name: PRIORITIES.DEFEND,     score: 5.5 },
-        { name: PRIORITIES.PROTECT,    score: 5 },
-        { name: PRIORITIES.AGGRESSION, score: 4 },
-        { name: PRIORITIES.SURVIVAL,   score: 3 },
-        { name: PRIORITIES.SHUN,       score: 2 },
-        { name: PRIORITIES.GREED,      score: 1 },
-      ],
-    },
-    // Example of a fully drawn creature: see staging/SOLDIER and art/SOLDIER
+    // What a villager becomes when given the SOLDIER job. Also an example of a fully
+    // drawn creature: see staging/SOLDIER and art/SOLDIER.
     SOLDIER: {
       e_type: 'Entity',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
@@ -459,6 +441,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.DRINK,      score: 3.5 },
         { name: PRIORITIES.SHUN,       score: 3 },
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
@@ -469,12 +452,20 @@ export const GAME_CONFIG = {
       color: 0x6b3a6b,
       faction: 'village',
       initHP: 3, maxHP: 3,
-      height: 50, width: 30,
+      height: 66, width: 30,
+      spriteScale: 0.48,
       sight: 10, speed: 0.5,
       rowSight: 1,
       moodSwing: 6,             // plays on bravely until hurt
+      actGap: [240, 600],
+      acts: [
+        { name: 'PLAYING', label: 'Singing',         ticks: 320, fps: 5,  weight: 3 },
+        { name: 'ROCKING', label: 'Rocking out!',    ticks: 270, fps: 11, weight: 2 },
+        { name: 'SLIDING', label: 'Showing off',     ticks: 84,  fps: 6,  weight: 1.5, once: true, move: 1.8 },
+      ],
       priorities: [
         { name: 'PERFORM',           score: 20 },
+        { name: PRIORITIES.DRINK,    score: 4 },
         { name: PRIORITIES.SURVIVAL, score: 1 },
       ],
     },
@@ -482,10 +473,10 @@ export const GAME_CONFIG = {
 
   // Passive objects
   smartObjDefs: {
-    SKULL:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     hp: 2, height: 20, width: 41 },
-    PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       hp: 2, height: 25, width: 25 },
-    ORE:        { e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 25, width: 25 },
-    PEOPLEROCKS:{ e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 44, width: 64 },
+    SKULL:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
+    PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       spriteScale: 0.5, hp: 2, height: 34, width: 26 },
+    ORE:        { e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
+    PEOPLEROCKS:{ e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
     STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
     MUG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
     GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
@@ -496,10 +487,6 @@ export const GAME_CONFIG = {
     { type: 'ORE',     layer: 2, x: 500 },
     { type: 'PLANT',   layer: 2, x: 1050 },
     { type: 'ORE',     layer: 3, x: 1000 },
-    { type: 'GUARD',   layer: 5, x: 700 },
-    { type: 'BARD',    layer: 6, x: 600 },
-    { type: 'SOLDIER', layer: 7, x: 250 },
-    { type: 'SOLDIER', layer: 4, x: 800 },
   ],
 
   // Monsters that wander in from off screen now and then: mostly small ones, alone or
@@ -521,8 +508,6 @@ export const GAME_CONFIG = {
     { type: 'ORE',         layers: [2, 3, 4, 5], every: 900,  max: 4 },
     { type: 'PLANT',       layers: [3, 4, 5, 6, 7], every: 1200, max: 3 },
     { type: 'PEOPLEROCKS', layers: [5, 6, 7],    every: 2400, max: 1 },
-    { type: 'GUARD',       layers: [4, 5],       every: 3600, max: 2 },
-    { type: 'BARD',        layers: [5, 6, 7],    every: 5400, max: 1 },
   ],
 
   // Spreads by touch: from the sick, their corpses and their loose limbs
@@ -533,6 +518,7 @@ export const GAME_CONFIG = {
   village: {
     villagerType: 'PEASANT',
     deathMorale:  3,
+    founders:     { SOLDIER: 2 },   // how many of the first villagers start in a job
     names: {
       men: [
         'Wulfric', 'Odo', 'Leofwin', 'Turold', 'Osbert', 'Wadard', 'Vital', 'Godwin',
@@ -551,6 +537,11 @@ export const GAME_CONFIG = {
     jobs: {
       FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN' },
       PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
+      // For life: a soldier never farms again, but still eats, drinks and counts as folk
+      SOLDIER: { label: 'Soldier', color: 0xa8452f, becomes: 'SOLDIER', only: 'men', forLife: true,
+                 training: { ticks: 27000, damage: 2 } },   // five days to double their blows
+      // Lifts spirits while performing, and brings satyrs from far and wide. Also for life.
+      BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience' },
     },
     buildings: {
       // The king lives here. If it falls, the game is over.

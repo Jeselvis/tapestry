@@ -1,6 +1,7 @@
 import { AleSystem } from './AleSystem.js';
-import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
+import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
 
+const DAY_TICKS  = 5400;
 const SPOT_WIDTH = 10;
 const MAX_NOTICES = 20;
 const BUILD_GAP  = 4;    // px between neighbours on a row, and at the screen edge
@@ -218,7 +219,9 @@ export class VillageSystem {
 
   // Pass a villager to count only the places open to them
   freeSlots(jobName, ent = null) {
-    if (ent?.isChild) return 0;
+    if (ent?.isChild || (ent && this.jobs[ent.job]?.forLife)) return 0;
+    const { becomes, only } = this.jobs[jobName];
+    if (becomes) return !only || !ent?.skin?.names || ent.skin.names === only ? Infinity : 0;
     return this._workplaces(jobName).reduce((n, b) => n + b.workers.filter((_, i) => this._admits(b, i, ent)).length, 0);
   }
 
@@ -229,9 +232,14 @@ export class VillageSystem {
   assign(ent, jobName) {
     if (!ent.isAlive) return false;
     if (jobName === ent.job) return true;
+    if (this.jobs[ent.job]?.forLife) return false;
     if (jobName && !this.freeSlots(jobName, ent)) return false;
     this._leavePost(ent);
-    if (jobName) {
+    const { becomes } = this.jobs[jobName] ?? {};
+    if (becomes) {
+      ent.job = jobName;
+      ent.become(becomes, this.scene.registry.get('config').entityDefs[becomes]);
+    } else if (jobName) {
       const distance = b => Math.abs(b.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
       const building = this._workplaces(jobName)
         .filter(b => b.workers.some((_, i) => this._admits(b, i, ent)))
@@ -252,7 +260,7 @@ export class VillageSystem {
     if (ent.indoors)                               return ent.isChild ? 'Hiding in the hovel' : 'Behind closed doors';
     if (ent.poisoned)                              return 'Poisoned! Needs a beer';
     if (ent.scared > 0 || ent.panic > 0)           return 'Fleeing!';
-    if (ent.focus?.name === PRIORITIES.DEFEND)     return `Defending the ${ent.post?.building.crop?.label ?? 'field'}!`;
+    if (ent.focus?.name === PRIORITIES.DEFEND)     return ent.calling ? 'Answering the alarm!' : `Defending the ${ent.post?.building.crop?.label ?? 'field'}!`;
     if (ent.entState === ENTITY_STATES.ATTACK)     return 'Fighting';
     if (ent.entState === ENTITY_STATES.EAT)        return 'Eating';
     if (ent.entState === ENTITY_STATES.WORK && this._plotOf(ent)) {
@@ -270,7 +278,16 @@ export class VillageSystem {
     }
     if (ent.isChild)                               return 'A child, too young for work';
     if (ent.focus?.name === 'WORK')                return ent.post?.building.family ? 'At the hovel, waiting' : 'Walking to work';
-    return ent.job ? 'Distracted' : 'Idle, gathering what they find';
+    if (ent.act)                                   return ent.act.def.label ?? 'Performing';
+    if (this.rankOf(ent))                          return `On watch, ${this.rankOf(ent)}`;
+    if (this.jobs[ent.job]?.idle)                  return this.jobs[ent.job].idle;
+    return ent.job ? 'Distracted' : 'Idle, picking up loot';
+  }
+
+  // Standing in a job that trains, or null
+  rankOf(ent) {
+    const training = this.jobs[ent.job]?.training;
+    return training ? RANKS.find(([share]) => ent.served / training.ticks >= share)[1] : null;
   }
 
   // ------------------------------------------------------------------ work
@@ -297,7 +314,7 @@ export class VillageSystem {
     return usable.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] ?? null;
   }
 
-  // Guards and the like leave harvested goods for villagers to bring in
+  // Fighters leave harvested goods for villagers to bring in
   leavesToHaulers(ent, obj) {
     return !ent.villager
       && this.buildings.some(b => b.accepts?.includes(obj.s_type))
@@ -368,12 +385,13 @@ export class VillageSystem {
   // in good health; fighters answer an alarm anywhere. Nobody faces what the
   // village dreads.
   raiderFor(ent) {
-    if (ent.villager && ent.currentHP <= ent.maxHP / 2) return null;
+    const farmer = ent.villager && !ent.calling;
+    if (farmer && ent.currentHP <= ent.maxHP / 2) return null;
     let best = null;
     let near = Infinity;
     for (const [raider, { building }] of this.raids) {
       if (!raider.isAlive || this._isDreaded(raider) || ent.isAlly(raider)) continue;
-      if (ent.villager && ent.post?.building !== building) continue;
+      if (farmer && ent.post?.building !== building) continue;
       const distance = Math.abs(raider.x - ent.x) + Math.abs(raider.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
       if (distance < near) [best, near] = [raider, distance];
     }
@@ -430,11 +448,17 @@ export class VillageSystem {
     }
 
     if (ordered > 0) this._settle(ordered);
+    if (!this._founded) this._appoint(this.cfg.founders ?? {});
     if (ordered < 0) this._sicken(-ordered);
     this._founded = true;
 
     for (const building of this.buildings) if (building.family) this._keepHouse(building);
     for (const ent of this.villagers) if (ent.isChild) this._raise(ent);
+
+    for (const ent of this.villagers) if (this.jobs[ent.job]?.training) this._train(ent);
+    // One performer lifts the village. A second is just noise.
+    const star = this.villagers.find(e => e.act && this.jobs[e.job]?.cheer);
+    if (star) kingdom.delta('morale', this.jobs[star.job].cheer / DAY_TICKS);
 
     this.ale?.tick(this.scene.timeOfDay);
     for (const ent of this.villagers) {
@@ -600,6 +624,23 @@ export class VillageSystem {
         : 250 + Math.random() * 700;
       const ent = this.scene.spawnAt(this.cfg.villagerType, row, x);
       if (ent) this._welcome(ent);
+    }
+  }
+
+  // Time served makes for harder blows, up to a limit
+  _train(ent) {
+    const { ticks, damage } = this.jobs[ent.job].training;
+    if (ent.served >= ticks) return;
+    ent.served++;
+    const { damage: green = 1 } = this.scene.registry.get('config').entityDefs[ent.calling ?? ent.s_type];
+    ent.damage = green + (damage - green) * ent.served / ticks;
+    if (ent.served === ticks) this.notify(`${ent.name} is a veteran now.`);
+  }
+
+  // Put some of the founders to work
+  _appoint(founders) {
+    for (const [job, count] of Object.entries(founders)) {
+      this.villagers.filter(e => !e.job && this.freeSlots(job, e)).slice(0, count).forEach(e => this.assign(e, job));
     }
   }
 

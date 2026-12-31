@@ -145,8 +145,9 @@ export class LayerScene extends Phaser.Scene {
           ent.sprite.setAlpha(0.25 + 0.5 * Math.max(0, ent.decayTicks / ent.corpseTicks));
         }
 
-        // Change of looks: caught the pox, was poisoned, or got over it
-        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom) {
+        // Change of looks: a new calling, caught the pox, was poisoned, or got over it
+        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling) {
+          ent.shownCalling = ent.calling;
           ent.shownPox   = ent.poxy;
           ent.shownVenom = ent.poisoned;
           if (ent.poisoned) ent.sprite.setTint?.(VENOMOUS);
@@ -652,7 +653,7 @@ export class LayerScene extends Phaser.Scene {
     if (!sprite?.anims) return;
 
     const state   = entity.entState;
-    const animKey = `${entity.art}_${state}`;
+    const animKey = `${entity.art}_${state === ENTITY_STATES.ACT ? entity.act?.def.name : state}`;
 
     if (state === ENTITY_STATES.DEAD) {
       const deadKey = `${entity.art}_DEAD`;

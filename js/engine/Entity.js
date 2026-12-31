@@ -51,6 +51,8 @@ export class Entity {
     this.name     = null;
     this.job      = null;
     this.post     = null;      // { building, slot }
+    this.calling  = null;      // type it has become, such as a soldier
+    this.served   = 0;         // ticks spent in a job that trains
     this.workDone = 0;         // ticks spent on the current piece of work
     this.indoors  = null;      // building it is inside: unseen and untouchable
     this.maturity = 1;         // 0 newborn, 1 adult
@@ -94,6 +96,13 @@ export class Entity {
     this.blood    = def.blood === undefined ? BLOOD_RED : def.blood;
     this.wounds   = 0;
     this.hurtFrom = 0;   // direction blood flies: 1 right, -1 left, 0 either
+
+    // Acts: things it stops to perform now and then, each with its own animation.
+    // [{ name, ticks, weight, move }]: move is px per tick, forward, mid-act
+    this.acts    = def.acts ?? null;
+    this.actGap  = def.actGap ?? [240, 600];   // ticks between acts, at random
+    this.act     = null;      // { def, ticks }: the one under way
+    this.nextAct = this.acts ? this._actPause() : 0;
 
     // Moods
     this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
@@ -147,6 +156,38 @@ export class Entity {
     this.blood      = this.isChild ? null : def.blood === undefined ? BLOOD_RED : def.blood;
   }
 
+  // Take up a new calling: the body and habits of another type, while staying the
+  // same person. Wounds carry over in proportion.
+  become(type, def) {
+    const health = this.currentHP / this.maxHP;
+    this.calling    = type;
+    this.QP         = [...(def.QP ?? [])];
+    this.maxHP      = def.maxHP ?? def.initHP ?? 2;
+    this.currentHP  = this.maxHP * health;
+    this.corpseHP   = def.corpseHP ?? this.maxHP;
+    this.width      = def.width;
+    this.height     = def.height;
+    this.sight      = def.sight ?? 1;
+    this.rowSight   = def.rowSight ?? 0;
+    this.speed      = def.speed ?? 1;
+    this.rowSpeed   = def.rowSpeed ?? 0;
+    this.damage     = def.damage ?? 1;
+    this.carryLimit = def.carryLimit ?? CARRY_LIMIT;
+    this.moodSwing  = def.moodSwing ?? MOOD_SWING;
+    this.panics     = def.panics ?? false;
+    this.panic      = 0;
+    this.act        = null;
+    this.acts       = def.acts ?? null;
+    this.actGap     = def.actGap ?? this.actGap;
+    this.nextAct    = 60;      // shows off the new trade at once
+    this.priorities = [...(def.priorities ?? [])];
+    this.spriteScale    = def.spriteScale ?? 1;
+    this.attackCooldown = def.attackCooldown ?? TIMING.ATTACK_COOLDOWN;
+    this.skin = { art: type, names: this.skin?.names };
+    this.drop();
+    this.lookAgain();
+  }
+
   // Name of its sprite sheet
   get art() { return (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
 
@@ -191,6 +232,41 @@ export class Entity {
     if (priorityName === PRIORITIES.SURVIVAL) return (1 - this.currentHP / this.maxHP) * this.moodSwing;
     if (priorityName === PRIORITIES.FOOD)     return this.hunger * this.moodSwing;
     return 0;
+  }
+
+  _actPause() {
+    const [min, max] = this.actGap;
+    return Math.round(min + Math.random() * (max - min));
+  }
+
+  // One tick of performing, for a creature with nothing more pressing to do.
+  perform() {
+    if (!this.act) {
+      if (--this.nextAct > 0) return;
+      let roll  = Math.random() * this.acts.reduce((sum, a) => sum + (a.weight ?? 1), 0);
+      const def = this.acts.find(a => (roll -= a.weight ?? 1) < 0) ?? this.acts[0];
+      this.act  = { def, ticks: 0 };
+      this.actCount++;
+    }
+    const { def } = this.act;
+    if (++this.act.ticks > def.ticks) {
+      this.stopAct();
+      return;
+    }
+    this.entState = ENTITY_STATES.ACT;
+    const done = this.act.ticks / def.ticks;
+    if (def.move && done > 0.2 && done < 0.6) {
+      const right = this.direction === DIRECTIONS.WEST;
+      if (!this.isAt(right ? 'right' : 'left')) this.x += (right ? 1 : -1) * def.move * rowScale(this.layerIndex);
+    }
+  }
+
+  // Finished, or interrupted
+  stopAct() {
+    if (!this.act) return;
+    this.act      = null;
+    this.nextAct  = this._actPause();
+    if (this.entState === ENTITY_STATES.ACT) this.entState = ENTITY_STATES.WALK;
   }
 
   // Per-tick timers for a living entity
@@ -301,6 +377,7 @@ export class Entity {
       return;
     }
     this.currentHP -= amount;
+    this.stopAct();
     if (this.carrying && Math.random() < DROP_CHANCE) this.drop();
     if (src) {
       this.meal = null;
