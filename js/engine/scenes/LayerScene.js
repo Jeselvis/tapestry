@@ -1,4 +1,4 @@
-import { SCREEN, LAYERS, PALETTE, DIRECTIONS, ENTITY_STATES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
+import { SCREEN, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
@@ -6,10 +6,12 @@ import { EventSystem } from '../EventSystem.js';
 import { GoreSystem } from '../GoreSystem.js';
 import { VillageSystem } from '../VillageSystem.js';
 import { PoxSystem } from '../PoxSystem.js';
-import { PANEL_TOP } from './VillagePanel.js';
+import { SkyFigure } from '../SkyFigure.js';
+import { KingFigure } from '../KingFigure.js';
 import { ProjectileSystem, throwStats } from '../ProjectileSystem.js';
 
 const SICKLY     = 0xb4c98a;   // tint for the poxy with no poxy art of their own
+const VENOMOUS   = 0xa6d67e;   // and for the poisoned
 const DAY_MS     = 90000;
 const CLICK_SLOP = 10;   // px around a villager that still counts as a click on them
 
@@ -24,6 +26,7 @@ export class LayerScene extends Phaser.Scene {
     this.tickDebt    = 0;   // ms of game time not yet simulated
     this.projectiles = [];
     this.ambientTimers = [];
+    this.nextWanderer  = null;   // ticks until monsters next wander in
   }
 
   create() {
@@ -38,6 +41,7 @@ export class LayerScene extends Phaser.Scene {
     this.pox = cfg.pox ? new PoxSystem(this, cfg.pox) : null;
     this._populateLayers(cfg.startingSpawns ?? []);
     if (cfg.village) this._buildVillage(cfg.village);
+    this.sky = new SkyFigure(this);
     this._wireEvents();
 
     this.scene.launch('HUDScene', {
@@ -50,12 +54,30 @@ export class LayerScene extends Phaser.Scene {
   // Logic runs in fixed ticks so game speed does not depend on frame rate.
   // Sprites are placed once per drawn frame.
   update(_time, delta) {
+    if (this.village?.fallen) {
+      this._fallDown(delta);
+      return;
+    }
     this.tickDebt = Math.min(this.tickDebt + delta, TICK_MS * MAX_TICKS_PER_FRAME);
     while (this.tickDebt >= TICK_MS) {
       this.tickDebt -= TICK_MS;
       this._tick();
     }
-    this._render();
+    this._render(delta);
+  }
+
+  // 0 at dawn, 1 at the end of the day
+  get timeOfDay() { return this.dayTimer / DAY_MS; }
+
+  // The world stands still while the tower comes down
+  _fallDown(delta) {
+    this.village.placing = null;
+    this.village.select(null);
+    this.sky.react('weep', { weight: 9 });
+    this._render(delta);
+    if (this.defeated || !this.king.fall(delta)) return;
+    this.defeated = true;
+    this.scene.get('HUDScene').showDefeat();
   }
 
   _tick() {
@@ -69,7 +91,9 @@ export class LayerScene extends Phaser.Scene {
     this.kingdom.onTick(dayFraction);
     this.eventSystem.tick(dayFraction);
     this._tickAmbientSpawns();
+    this._tickWanderers();
     this.village?.tick();
+    this.sky.tick();
 
     const cfg = this.registry.get('config');
     for (const layer of this.layers) {
@@ -85,6 +109,7 @@ export class LayerScene extends Phaser.Scene {
     for (const { projectile, entity } of hits) {
       entity.takeDamage(projectile.damage, projectile.owner);
       if (projectile.poxy) this.pox?.expose(entity);
+      if (projectile.ale) this._soak(entity);
     }
 
     ProjectileSystem.tick(this.projectiles, this.layers);
@@ -99,13 +124,16 @@ export class LayerScene extends Phaser.Scene {
     });
   }
 
-  _render() {
+  _render(delta = 0) {
+    this.sky.render(this.timeOfDay, delta);
     for (const layer of this.layers) {
       for (const ent of layer.entities) {
         if (!ent.sprite) continue;
         this._placeSprite(ent);
         // Dismembered: its pieces stand in for it
-        if (ent.dismembered || ent.indoors) ent.sprite.setVisible(false);
+        // A staggering drunk is drawn with a stein already in hand
+        const inArt = ent.s_type === 'STEIN' && ent.carrier?.isDrunk && this.anims.exists(`${ent.carrier.art}_STAGGERING`);
+        if (ent.dismembered || ent.indoors || inArt) ent.sprite.setVisible(false);
         else if (!ent.sprite.visible) ent.sprite.setVisible(true);
 
         const flipped = ent.direction === DIRECTIONS.EAST;
@@ -117,10 +145,12 @@ export class LayerScene extends Phaser.Scene {
           ent.sprite.setAlpha(0.25 + 0.5 * Math.max(0, ent.decayTicks / ent.corpseTicks));
         }
 
-        // Change of looks: caught the pox, or got over it
-        if (ent.poxy !== ent.shownPox) {
-          ent.shownPox = ent.poxy;
-          if (ent.poxy && !ent.skin?.poxArt) ent.sprite.setTint?.(SICKLY);
+        // Change of looks: caught the pox, was poisoned, or got over it
+        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom) {
+          ent.shownPox   = ent.poxy;
+          ent.shownVenom = ent.poisoned;
+          if (ent.poisoned) ent.sprite.setTint?.(VENOMOUS);
+          else if (ent.poxy && !ent.skin?.poxArt) ent.sprite.setTint?.(SICKLY);
           else ent.sprite.clearTint?.();
           if (ent.sprite.anims && this.textures.exists(ent.art)) {
             ent.sprite.setTexture(ent.art);
@@ -129,6 +159,10 @@ export class LayerScene extends Phaser.Scene {
         }
 
         // Play on state change, and again for every hit or bite
+        if (ent.isDrunk !== ent.shownDrunk) {
+          ent.shownDrunk = ent.isDrunk;
+          ent.shownState = null;
+        }
         if (ent.entState !== ent.shownState || ent.actCount !== ent.shownAct) {
           ent.shownState = ent.entState;
           ent.shownAct   = ent.actCount;
@@ -147,6 +181,16 @@ export class LayerScene extends Phaser.Scene {
       const x = Phaser.Math.Between(80, SCREEN.WIDTH - 80);
       this.spawnAt(type, safeLayer, x);
     }
+  }
+
+  // Walks in from just off either side of the screen
+  enterFromEdge(type, layerIndex, side = Math.random() < 0.5 ? -1 : 1) {
+    const ent = this.spawnAt(type, Math.max(LAYERS.GAMEPLAY_START, layerIndex), 0);
+    if (!ent) return null;
+    // Art can be wider than the body, so leave as much room again
+    ent.x         = side < 0 ? -ent.drawnWidth * 2 : SCREEN.WIDTH + ent.drawnWidth;
+    ent.direction = side < 0 ? DIRECTIONS.WEST : DIRECTIONS.EAST;
+    return ent;
   }
 
   // Spawn a projectile from a source entity aimed at a target entity or x position.
@@ -178,6 +222,7 @@ export class LayerScene extends Phaser.Scene {
       spriteScale: obj.spriteScale,
     };
     const proj = this._launch(obj.s_type, def, ent, target);
+    proj.ale = objDef.ale ?? false;
     if (objDef.sturdy) proj.lands = obj.s_type;
     return proj;
   }
@@ -204,38 +249,85 @@ export class LayerScene extends Phaser.Scene {
     return best;
   }
 
+  // Put up a building, free of charge
+  raiseBuilding(type, layerIndex, x) {
+    const def      = this.village.cfg.buildings[type];
+    const row      = this.layers[layerIndex];
+    const depth    = rowDepth(layerIndex) - 0.02;   // behind everyone on its row, in front of the row behind
+    const building = this.village.addBuilding(type, layerIndex, x);
+    building.sprite = this._drawBuilding(type, def, layerIndex, x).setDepth(depth);
+    building.plots.forEach((plot, i) => this._plantPlot(building, plot, i));
+    if (def.seat && this.village.seat.building === building) this.king = new KingFigure(this, this.village, building);
+    if (def.sails && this.textures.exists(def.sails.art)) {
+      building.sails = this.add.image(x + building.drawnWidth / 2, row.groundY - def.sails.height * row.scale, def.sails.art)
+        .setScale(row.scale * (def.spriteScale ?? 1)).setDepth(depth + 0.001);
+    }
+    this.add.text(x + building.drawnWidth / 2, row.groundY + 2, building.label, {
+      fontFamily: '"IM Fell English", serif', fontSize: '12px', color: '#4a3509',
+    }).setOrigin(0.5, 0).setDepth(depth);
+    return building;
+  }
+
   // ------------------------------------------------------------------ private
+
+  _drawBuilding(type, def, layerIndex, x) {
+    const { groundY, scale } = this.layers[layerIndex];
+    const key = type.toLowerCase();
+    return this.textures.exists(key)
+      ? this.add.image(x, groundY, key).setOrigin(0, 1).setScale(scale * (def.spriteScale ?? 1))
+      : this._drawPlaceholder(type, x, groundY, def, scale, def.color);
+  }
+
+  // The row whose ground is nearest the pointer
+  _aimPlacement(pointer) {
+    let row = LAYERS.GAMEPLAY_START;
+    for (let i = row; i < this.layers.length; i++) {
+      if (Math.abs(this.layers[i].groundY - pointer.y) < Math.abs(this.layers[row].groundY - pointer.y)) row = i;
+    }
+    return this.village.tryPlacement(row, pointer.x);
+  }
+
+  // A see-through building under the pointer: red where it cannot go
+  _renderGhost() {
+    const { village } = this;
+    const pointer = this.input.activePointer;
+    const spot    = village.placing && pointer.x < SCREEN.WIDTH ? this._aimPlacement(pointer) : null;
+    const key     = spot && `${village.placing} ${spot.layerIndex}`;
+    if (key !== this.ghostKey) {
+      this.ghost?.destroy();
+      this.ghostKey = key;
+      this.ghost    = spot && this._drawBuilding(village.placing, village.cfg.buildings[village.placing], spot.layerIndex, spot.x)
+        .setDepth(rowDepth(LAYERS.COUNT)).setAlpha(0.65);
+    }
+    if (!spot) return;
+    this.ghost.setX(spot.x);
+    const color = spot.problem ? 0xff6a5a : 0xffffff;
+    if (this.ghost.setTint) this.ghost.setTint(color);
+    else this.ghost.setFillStyle(spot.problem ? PALETTE.bloodRed : village.cfg.buildings[village.placing].color);
+  }
 
   _buildVillage(cfg) {
     const { entityDefs } = this.registry.get('config');
     this.village = new VillageSystem(this, { ...cfg, villagerDef: entityDefs[cfg.villagerType] });
-    for (const { type, layer, x } of cfg.startingBuildings ?? []) {
-      const def      = cfg.buildings[type];
-      const row      = this.layers[layer];
-      const building = this.village.addBuilding(type, layer, x);
-      const key      = type.toLowerCase();
-      building.sprite = this.textures.exists(key)
-        ? this.add.image(x, row.groundY, key).setOrigin(0, 1).setScale(row.scale * (def.spriteScale ?? 1))
-        : this._drawPlaceholder(type, x, row.groundY, def, row.scale, def.color);
-      // Behind everyone on its row, in front of the row behind
-      building.sprite.setDepth(rowDepth(layer) - 0.02);
-      building.plots.forEach((plot, i) => this._plantPlot(building, plot, i));
-      if (def.sails && this.textures.exists(def.sails.art)) {
-        building.sails = this.add.image(x + building.drawnWidth / 2, row.groundY - def.sails.height * row.scale, def.sails.art)
-          .setScale(row.scale * (def.spriteScale ?? 1)).setDepth(rowDepth(layer) - 0.019);
-      }
-      this.add.text(x + building.drawnWidth / 2, row.groundY + 2, building.label, {
-        fontFamily: '"IM Fell English", serif', fontSize: '12px', color: '#4a3509',
-      }).setOrigin(0.5, 0).setDepth(rowDepth(layer) - 0.02);
-    }
+    for (const { type, layer, x } of cfg.startingBuildings ?? []) this.raiseBuilding(type, layer, x);
 
     this.villageMarks = this.add.graphics().setDepth(rowDepth(LAYERS.COUNT));
     this.nameTag = this.add.text(0, 0, '', {
       fontFamily: '"IM Fell English", serif', fontSize: '14px', color: '#1a0f07',
     }).setOrigin(0.5, 1).setDepth(rowDepth(LAYERS.COUNT));
 
+    this.input.mouse?.disableContextMenu();
+    this.input.keyboard?.on('keydown-ESC', () => { this.village.placing = null; });
     this.input.on('pointerdown', pointer => {
-      if (pointer.y < PANEL_TOP) this.village.select(this.villagerAt(pointer.x, pointer.y), pointer.x, pointer.y);
+      if (this.village.placing) {
+        if (pointer.rightButtonDown()) this.village.placing = null;
+        else if (pointer.x < SCREEN.WIDTH) {
+          this._aimPlacement(pointer);
+          this.village.confirmPlacement();
+        }
+        return;
+      }
+      if (pointer.x < SCREEN.WIDTH) this.village.select(this.villagerAt(pointer.x, pointer.y), pointer.x, pointer.y);
     });
     this.village.tick();   // founders arrive
   }
@@ -287,6 +379,8 @@ export class LayerScene extends Phaser.Scene {
   // Job colors, work progress, and the selected villager's name
   _renderVillage() {
     this._renderCrops();
+    this._renderGhost();
+    this.king?.render();
     const g = this.villageMarks.clear();
     for (const building of this.village.buildings) {
       if (building.sails) {
@@ -326,6 +420,18 @@ export class LayerScene extends Phaser.Scene {
     this.nameTag.setVisible(!!this.village.selected);
   }
 
+  // Hit by a full stein: drunk on the spot
+  _soak(ent) {
+    ent.pints += ALE.SOAKED;
+    this.gore.foam(ent);
+    if (!this.textures.exists('ale_splash')) return;
+    const { groundY, scale } = this.layers[ent.layerIndex];
+    const splash = this.add.image(ent.x + ent.drawnWidth / 2, groundY - ent.height * scale * 0.6, 'ale_splash')
+      .setDepth(rowDepth(ent.layerIndex) + 0.45).setScale(scale * 0.15);
+    this.tweens.add({ targets: splash, scale: scale * 0.5, duration: 160, ease: 'Back.Out' });
+    this.tweens.add({ targets: splash, alpha: 0, delay: 260, duration: 260, onComplete: () => splash.destroy() });
+  }
+
   _launch(defName, def, sourceEntity, target, dLayer) {
     const proj = ProjectileSystem.spawn(defName, def, sourceEntity, target, dLayer);
     this._createProjectileSprite(proj, def);
@@ -344,6 +450,35 @@ export class LayerScene extends Phaser.Scene {
         .filter(e => e.s_type === rule.type && (e.isAlive || e.e_type === 'SmartObj')).length;
       if (count < rule.max) this.spawnEntity(rule.type, Phaser.Utils.Array.GetRandom(rule.layers));
     });
+  }
+
+  // config.wanderers: { first, every: [min, max], pairChance, max, layers, types }
+  _tickWanderers() {
+    const cfg = this.registry.get('config').wanderers;
+    if (!cfg) return;
+    this.nextWanderer = (this.nextWanderer ?? cfg.first) - 1;
+    if (this.nextWanderer > 0) return;
+    this.nextWanderer = Phaser.Math.Between(...cfg.every);
+
+    const kinds = cfg.types.map(t => t.type);
+    const about = this.layers.flatMap(l => l.entities).filter(e => e.isAlive && kinds.includes(e.s_type)).length;
+    const count = Math.min(cfg.max - about, Math.random() < cfg.pairChance ? 2 : 1);
+    if (count <= 0) return;
+
+    const day    = this.kingdom.get('day');
+    const ready  = cfg.types.filter(t => day >= (t.fromDay ?? 1));
+    let roll     = Math.random() * ready.reduce((sum, t) => sum + t.weight, 0);
+    const { type, pairs, omen } = ready.find(t => (roll -= t.weight) < 0) ?? ready[0];
+    const row    = Phaser.Utils.Array.GetRandom(cfg.layers);
+    if (omen) {
+      this.sky.sendComet();
+      this.sky.react('horror', { ticks: 300, weight: 2 });
+    }
+    const side   = Math.random() < 0.5 ? -1 : 1;
+    for (let i = 0; i < (pairs ? count : 1); i++) {
+      const ent = this.enterFromEdge(type, row, side);
+      if (ent) ent.x += side * i * ent.drawnWidth * 1.5;
+    }
   }
 
   _removeGone() {
@@ -378,11 +513,18 @@ export class LayerScene extends Phaser.Scene {
     const t     = host.rowProgress ?? 0;
     const scale = from.scale + (to.scale - from.scale) * t;
     const y     = from.groundY + (to.groundY - from.groundY) * t;
-    const lift  = ent.carrier ? host.height * scale * 0.5 : 0;
+    // Fliers bob in the air, and come down to eat, or to die
+    if (host.hover && host === ent) {
+      const aloft = ent.isAlive && ent.entState !== ENTITY_STATES.EAT;
+      const goal  = aloft ? ent.hover * (1 + 0.18 * Math.sin(this.time.now / 240 + ent.thinkStagger)) : 0;
+      ent.air     = (ent.air ?? goal) + (goal - (ent.air ?? goal)) * 0.12;
+    }
+    const lift  = (ent.carrier ? host.height * scale * 0.5 : 0) + (host.air ?? 0) * scale;
 
     // Creature art is centred on the body; everything else starts at x
     const centring = ent.sprite.originX * ent.width * scale;
     ent.sprite.setPosition(ent.x + centring, y - lift);
+    if (ent.isDrunk || ent.sprite.angle) ent.sprite.setAngle(ent.isDrunk && ent.isAlive ? 7 * Math.sin(ent.reel) : 0);
     ent.sprite.setScale(scale * (ent.size ?? 1) * (ent.spriteScale ?? 1));
     const row   = host.layerIndex + (host.rowDir ?? 0) * t;
     // Carried objects sit just in front of their carrier
@@ -393,13 +535,6 @@ export class LayerScene extends Phaser.Scene {
     const sky = this.add.rectangle(0, 0, SCREEN.WIDTH, SCREEN.HEIGHT, PALETTE.parchment).setOrigin(0, 0);
     sky.setDepth(0);
 
-    if (this.textures.exists('sun_moon')) {
-      const hour    = new Date().getHours();
-      const sunMoon = this.add.image(SCREEN.WIDTH / 2, LAYERS.HUD_OFFSET + 60, 'sun_moon');
-      sunMoon.setAngle(hour * 15);
-      sunMoon.setDepth(1);
-    }
-
     if (this.textures.exists('bg_flat')) {
       const bg      = this.add.image(0, LAYERS.HUD_OFFSET, 'bg_flat').setOrigin(0, 0);
       const bgFrame = this.textures.get('bg_flat').getSourceImage();
@@ -409,6 +544,12 @@ export class LayerScene extends Phaser.Scene {
   }
 
   _buildLayers() {
+    // Embroidered margin along the foot of the cloth. The nearest row stands on it,
+    // so whoever walks there overlaps the picture.
+    if (this.textures.exists('border')) {
+      this.add.image(0, SCREEN.HEIGHT, 'border').setOrigin(0, 1).setScale(0.5).setDepth(0.7);
+    }
+
     for (let d = 0; d < LAYERS.COUNT; d++) {
       const scale   = rowScale(d);
       const posY    = LAYERS.HUD_OFFSET + scale * LAYERS.ROW_HEIGHT * d;
@@ -425,7 +566,7 @@ export class LayerScene extends Phaser.Scene {
 
   _wireEvents() {
     this.eventSystem.onSpawn(({ type, layer, count }) => {
-      this.spawnEntity(type, layer, count);
+      for (let i = 0; i < count; i++) this.enterFromEdge(type, layer);
     });
   }
 
@@ -522,7 +663,9 @@ export class LayerScene extends Phaser.Scene {
       return;
     }
 
-    if (this.anims.exists(animKey)) {
+    if (state === ENTITY_STATES.WALK && entity.isDrunk && this.anims.exists(`${entity.art}_STAGGERING`)) {
+      sprite.play(`${entity.art}_STAGGERING`, true);
+    } else if (this.anims.exists(animKey)) {
       sprite.play(animKey, true);
     } else if (state === ENTITY_STATES.EAT && this.anims.exists(`${entity.art}_${ENTITY_STATES.ATTACK}`)) {
       // No EATING frames: reuse the attack animation

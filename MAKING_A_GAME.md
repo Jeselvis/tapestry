@@ -29,7 +29,6 @@ export const GAME_CONFIG = {
   assets: {
     base:       '/public/res',          // root for entity sprites
     background: '/public/my-bg.png',    // horizon image (optional)
-    sunMoon:    '/public/sun_moon.png', // rotating disc (optional)
   },
 
   atlasEntities: ['TROLL'],   // packed with pack-entity.js
@@ -122,6 +121,7 @@ smartObjDefs: {
 | `GRUDGE` | hunt whoever last hurt it, for up to 1800 ticks |
 | `THROW` | hurl the carried object at the nearest living non-ally |
 | `PROTECT` | charge and attack nearest living IS_DANGEROUS |
+| `SIEGE` | attack the king's tower, if near enough to notice it (see §3g) |
 | `WANDER` | (reserved, no behaviour yet) |
 
 Priorities are tried from highest score down. If one applies to nothing in view, the next is tried.
@@ -157,6 +157,10 @@ All optional, set on an entity def:
 | `rowSpeed: 0.02` | can change rows, at this many rows per tick; needs `rowSight` to notice other rows |
 | `panics: true` | sprints away when `SURVIVAL` triggers, and frightens nearby allies on its row that also panic |
 | `gluttony: { every: 3, max: 1.8 }` | grows bigger, tougher and slower every 3 bites, up to 1.8× size |
+| `hitAndRun: 80` | after each hit, flees for this many ticks, then turns back |
+| `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
+| `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
+| `hover: 24` | drawn flying this high; lands to eat |
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
 | `color: 0x7a1a1a` | placeholder colour when there is no art |
 | `spriteScale: 0.5` | size of one art pixel in the game; draw at 2× and set 0.5 for finer detail |
@@ -182,7 +186,13 @@ Optional. Leave `village` out of the config and none of this runs.
 - `crop` on a building makes its workers grow things, each on their own plot, instead of using `workTicks`: `sowTicks`, `growTicks` (while tended), `reapTicks`, and `untended` (growth speed with nobody there, 0 to 1). Nothing can be reaped until fully grown. It is drawn with images `<art>_1` to `<art>_<stages>`; the last is shown only when ripe. `plants` is how many per plot, `height` their full height.
 - Hungry creatures with `IS_CROP` in their `diet` and a `FOOD` priority raid crops until they ripen. Each bite costs a fifth of full growth; eaten to the ground, a plot must be sown again.
 - `DEFEND` priority: the first bite raises an alarm. A healthy villager fights for their own field, so score it above `SURVIVAL`; anyone else with `DEFEND` comes from any row. Creatures tagged with anything in `village.dread` are never opposed.
-- `village.startingBuildings`: `{ type, layer, x }`. Creatures and projectiles ignore buildings.
+- `cost: { wood: 20, stone: 5 }` on a building puts it on the Build scroll. The king picks one, then clicks the ground; buildings on the same row may not overlap. Without any `cost`, there is no Build button.
+- `seat: { hp, repair: { cost, hp } }` on a building makes it the king's tower. Enemies with a `SIEGE` priority attack it when it is within their `sight` (either side) and `rowSight`; the first blow calls everyone with `DEFEND`. If it falls, the game is over. `repair` adds a "Mend tower" line to the Build scroll. Only one building may have a seat.
+- The king on the tower is drawn with images `king_body`, `king_arm`, `king_flag` and the poses `king_gloat` (births), `king_grief` (deaths), and `king_up`, `king_wave`, `king_fury`, `king_cower` (under attack). His arm points at the spot being built on, or the selected villager, and he speaks the village news. Call `scene.village.feel('gloat')` or `'grief'` to make him react to something else.
+- `yields: { GRAIN: { beer: 6 } }` on a store says what goods turn into there, passed to `onDeliver` as `store.yields`. When several stores accept the same goods and one yields `beer`, each villager picks where to take a load, by what the village lacks, distance and taste.
+- `village.ale: { drunkards, morale, dry, evening }` turns on drinking, once a building yields beer. Villagers with a `DRINK` priority drink at `evening` (0 to 1 through the day): `morale` gained per pint, `dry` lost for each one still thirsty at dawn. `drunkards` is the share of newcomers who always choose beer; heavy drinkers join them, and two dry days cure it. The order scroll gains "To the mill!", which drunkards obey for one day.
+- Beer is measured in `ent.pints`. From 0.5, a creature stops fleeing, and a villager attacks enemies that come close; from 2.5 it reels, works at half speed and misses a third of its blows (`ALE` in constants.js). `ale: true` on an object soaks whoever it is thrown at. Optional animations: `STAGGERING` and `DRINKING`. Carriers of a `STEIN` sip it, then drop it.
+- `village.startingBuildings`: `{ type, layer, x }`, free. Creatures and projectiles ignore buildings.
 - Anything a villager carries goes to the nearest store, where `onDeliver` decides its worth. Until then it counts for nothing: a carrier cannot strike, only throw; each blow has a 50% chance (`DROP_CHANCE`) of knocking the load loose; and dying drops it, for anyone to pick up. `sturdy: true` on an object means it survives being thrown. Without a store it goes to the screen edge.
 - `family: { couple, ticks, food }` on a building with two `slots` makes it a home: one villager from each name group in `couple` meets at the door (`doorAt`, 0 to 1 across), and after `ticks` inside with no enemy near, a child is born for `food`. `houses` on buildings adds up to the population that births can reach.
 - `village.childhood`: `ticks` to grow up, a newborn's share of adult `size`, `hp`, `damage` and `speed`, and `morale` per birth. Children take no jobs. While small, those with a `HIDE` priority run into the nearest home when an enemy is near. A child that dies just disappears.
@@ -190,7 +200,7 @@ Optional. Leave `village` out of the config and none of this runs.
 
 - `village.names`: lists of names, keyed by whatever a skin's `names` says (`men`, `women`). Use `any` if the villager has no skins.
 
-Clicking a villager, or their name in the bottom panel, unrolls a scroll listing the jobs. Its art is `scroll_top`, `scroll_body` and `scroll_bottom` in `staticImages`; without them it is drawn plain.
+Clicking a villager, or their name in the panel on the right, unrolls a scroll listing the jobs. Its art is `scroll_top`, `scroll_body` and `scroll_bottom` in `staticImages`; without them it is drawn plain.
 
 A `WORKING` animation is optional.
 
@@ -220,6 +230,18 @@ ambientSpawns: [
 ```
 
 ---
+
+### 3m. The border row
+
+Rows 2 to 7 are playable. Row 7 is nearer than the picture: it stands on the embroidered border along the bottom (`border` in `staticImages`), slightly larger than life, and overlaps the rows behind. Creatures can walk there like any other row, and buildings can be placed there.
+
+### 3l. The sky
+
+Sun and moon ride a wheel behind the hills, once round per day, the moon up for the second half. Each has four faces, images `sky_sun_<mood>` and `sky_moon_<mood>`: `calm`, `laugh`, `horror`, `weep`. Call `scene.sky.react('horror', { ticks, weight, x })` from any handler to make them react; a heavier `weight` interrupts a lighter one, and the moon looks towards `x`. `scene.sky.sendComet()` sends a comet across; `omen: true` on a wanderer type does it when one arrives. Scenery images: `sky_hills`, `sky_cloud_1`, `sky_cloud_2`, `sky_star`, `sky_comet`. Without the art, only the sky's color changes.
+
+### 3k. Wanderers
+
+`wanderers` in `GAME_CONFIG` brings monsters in from off screen: `{ first, every: [min, max], pairChance, max, layers, types: [{ type, weight, fromDay, pairs }] }`, times in ticks (5400 to a day). One comes at a time, or `pairChance` of two for types with `pairs`; nobody new arrives while `max` of those types are alive. Event spawns also walk in from the edge.
 
 ## 4. Starting spawns
 
@@ -492,7 +514,7 @@ Projectiles fly along their own row when the target is on it, or diagonally acro
 ```js
 projectileDefs: {
   ARROW: {
-    speed:   6,       // px per tick on the front row, fewer on distant rows
+    speed:   6,       // px per tick on row 6, fewer on distant rows
     damage:  1,
     width:   18,
     height:  4,
@@ -533,7 +555,7 @@ To let an entity target other rows, set `rowSight` on its def. Give it a long `s
 ARCHER: {
   e_type: 'Entity', QP: ['IS_FRIENDLY'],
   width: 30, height: 50, initHP: 3,
-  sight: 15,      // 450 px on the front row, fewer on distant rows
+  sight: 15,      // 450 px on row 6, fewer on distant rows
   rowSight: 2,    // two rows up and down
   attackCooldown: 60,
   priorities: [{ name: 'RANGED', score: 5 }],

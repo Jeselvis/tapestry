@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
+import { ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
 export const AISystem = {
 
@@ -15,7 +15,7 @@ export const AISystem = {
 
     const scan = (row, others) => {
       const scale       = rowScale(row);
-      const rowDistance = Math.abs(row - entity.layerIndex) * LAYERS.ROW_HEIGHT;
+      const rowDistance = Math.abs(row - entity.layerIndex) * LAYERS.ROW_REACH;
       for (const other of others) {
         const width = other.width * scale;
         if (other.x > endX || other.x + width < startX) continue;
@@ -43,6 +43,8 @@ export const AISystem = {
   villageGoal(name, ent, scene) {
     if (name === PRIORITIES.WORK)   return [scene?.village?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.HIDE)   return [scene?.village?.shelterFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.DRINK)  return [scene?.village?.ale?.tapFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
   },
@@ -143,16 +145,17 @@ export const AISystem = {
 
     const inView = AISystem.getTargetsInView(ent, entities, scene);
     const acted  = AISystem.decide(ent, inView, config, scene);
-    if (!acted && [ENTITY_STATES.ATTACK, ENTITY_STATES.EAT, ENTITY_STATES.WORK].includes(ent.entState)) {
+    if (!acted && [ENTITY_STATES.ATTACK, ENTITY_STATES.EAT, ENTITY_STATES.WORK, ENTITY_STATES.DRINK].includes(ent.entState)) {
       ent.entState = ENTITY_STATES.WALK;
     }
   },
 
   // Carried object reaches a store, or leaves the screen
-  deliver(ent, config, scene) {
+  deliver(ent, config, scene, store = null) {
     const obj = ent.drop();
     obj.hp = 0;
-    config.onDeliver({ ent, obj, scene });
+    config.onDeliver({ ent, obj, scene, store });
+    if (store) scene.village.ale?.delivered(ent, store);
   },
 
   spreadPanic(ent, rowEntities) {
@@ -229,6 +232,11 @@ export const AISystem = {
     switch (name) {
       case PRIORITIES.SURVIVAL:
         if (!sameRow || !target.isAlive || ent.isAlly(target)) return false;
+        if (ent.isTipsy) {
+          // Beer turns the timid into fools, if the enemy is close enough
+          if (!ent.panics || Math.abs(target.x - ent.x) > ALE.BRAVE * rowScale(ent.layerIndex)) return false;
+          return AISystem.chaseAndStrike(ent, target, touching);
+        }
         ent.turnAway(target);
         ent.entState = ENTITY_STATES.WALK;
         ent.startPanic();
@@ -285,13 +293,23 @@ export const AISystem = {
         if (!scene?.village?.isRaiding(target)) return false;
         return AISystem.chaseAndStrike(ent, target, touching);
 
+      case PRIORITIES.DRINK:
+        if (scene?.village?.ale?.tapFor(ent) !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        scene.village.ale.drink(ent);
+        return true;
+
+      case PRIORITIES.SIEGE:
+        if (scene?.village?.siegeFor(ent) !== target) return false;
+        return AISystem.chaseAndStrike(ent, target, touching);
+
       case PRIORITIES.WORK:
         if (scene?.village?.goalFor(ent) !== target) return false;
         if (!touching) return AISystem.approach(ent, target);
         if (!ent.carrying) scene.village.work(ent);
         else if (config.onDeliver) {
-          scene.village.storeFor(ent.carrying, ent.x).bustle = 1;
-          AISystem.deliver(ent, config, scene);
+          target.building.bustle = 1;
+          AISystem.deliver(ent, config, scene, target.building);
         }
         return true;
 

@@ -39,6 +39,8 @@ export class GoreSystem {
         this.splash(ent, 26);
         this.pools.push({ ent, ticks: 0 });
         this.gibs.dismember(ent);
+        // Heaven enjoys a monster coming apart
+        if (ent.dismembered && ent.faction !== 'village') this.scene.sky?.react('laugh', { ticks: 150, x: ent.x });
       } else {
         this.splash(ent, ent.isAlive ? Math.min(16, 5 + fresh * 3) : 4);
       }
@@ -59,6 +61,15 @@ export class GoreSystem {
         row: ent.layerIndex,
         color: ent.blood,
       });
+    }
+  }
+
+  // Beer rather than blood
+  foam(ent) {
+    if (this.amount <= 0) return;
+    const { x, drawnWidth, height, layerIndex, hurtFrom } = ent;
+    for (const blood of [0xd9a441, 0xf6efdc]) {
+      this.splash({ x, drawnWidth, height, layerIndex, hurtFrom, blood, isAlive: true }, 7);
     }
   }
 

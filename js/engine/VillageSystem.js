@@ -1,7 +1,9 @@
-import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, SCREEN, rowScale } from './constants.js';
+import { AleSystem } from './AleSystem.js';
+import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
 
 const SPOT_WIDTH = 10;
 const MAX_NOTICES = 20;
+const BUILD_GAP  = 4;    // px between neighbours on a row, and at the screen edge
 
 // One worker's share of a field. Looks enough like an entity to be seen and eaten
 // by creatures with IS_CROP in their diet, until it is ripe.
@@ -38,6 +40,43 @@ export class Plot {
   }
 }
 
+// What enemies strike at when they attack the king's tower. Looks enough like an
+// entity to be chased and hit.
+export class Seat {
+  constructor(building, { hp, repair }, faction) {
+    this.id            = 'SEAT';
+    this.e_type        = 'Seat';
+    this.building      = building;
+    this.layerIndex    = building.layerIndex;
+    this.x             = building.x;
+    this.width         = building.width;
+    this.faction       = faction;
+    this.isBetweenRows = false;
+    this.poxImmune     = true;
+    this.QP            = [];
+    this.hp            = hp;
+    this.maxHP         = hp;
+    this.repair        = repair ?? null;   // { cost, hp }
+    this.sinceHit      = Infinity;         // ticks
+    this.hitFrom       = 1;                // side of the last blow: 1 right, -1 left
+    this.onStruck      = null;
+  }
+
+  get drawnWidth() { return this.width * rowScale(this.layerIndex); }
+  get isAlive()    { return this.hp > 0; }
+  get underAttack() { return this.sinceHit < SIEGE_ALARM; }
+
+  takeDamage(amount = 1, src = null) {
+    if (!this.isAlive) return;
+    this.hp       = Math.max(0, this.hp - amount);
+    this.sinceHit = 0;
+    if (src) {
+      this.hitFrom = src.x + src.drawnWidth / 2 < this.x + this.drawnWidth / 2 ? -1 : 1;
+      this.onStruck?.(src);
+    }
+  }
+}
+
 // A fixed place on a row. Not part of a row's entities, so creatures and
 // projectiles ignore it.
 export class Building {
@@ -45,6 +84,8 @@ export class Building {
     this.type       = type;
     this.label      = def.label ?? type;
     this.stores     = def.stores ?? false;
+    this.yields     = def.yields ?? null;    // what goods turn into here: { GRAIN: { beer: 6 } }
+    this.tap        = !!def.yields && Object.values(def.yields).some(y => y.beer);
     this.accepts    = def.accepts ?? null;   // only these goods; null is anything unclaimed
     this.layerIndex = layerIndex;
     this.x          = x;
@@ -89,7 +130,13 @@ export class VillageSystem {
     this.jobs      = cfg.jobs ?? {};
     this.buildings = [];
     this.villagers = [];
+    this.placing   = null;   // building type the king is choosing a spot for
+    this.placement = null;   // { layerIndex, x, problem } under the pointer
+    this.seat      = null;   // the king's tower, if there is one
+    this.mood      = null;   // { name, ticks }: how the king takes the latest news
+    this.pondering = false;  // the king is looking over the Build scroll
     this.raids     = new Map();   // raider -> { building, ticks }
+    this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
     this.notices   = [];     // newest last: { text, id }
@@ -107,7 +154,58 @@ export class VillageSystem {
     const building = new Building(type, this.cfg.buildings[type], layerIndex, x);
     for (const plot of building.plots) plot.onBitten = raider => this._alarm(building, raider);
     this.buildings.push(building);
+    const { seat } = this.cfg.buildings[type];
+    if (seat && !this.seat) {
+      this.seat = new Seat(building, seat, this.cfg.villagerDef.faction);
+      this.seat.onStruck = raider => {
+        this._alarm(building, raider);
+        this.scene.sky?.react('horror', { ticks: 120, weight: 4, x: building.x });
+      };
+    }
     return building;
+  }
+
+  // ------------------------------------------------------------------ building
+
+  forSale() {
+    return Object.keys(this.cfg.buildings).filter(type => this.cfg.buildings[type].cost);
+  }
+
+  canAfford(type) {
+    return this.scene.kingdom.canAfford(this.cfg.buildings[type].cost);
+  }
+
+  // Where the building being placed would stand if centred on px, and what is
+  // wrong with that, if anything
+  tryPlacement(layerIndex, px) {
+    const width = this.cfg.buildings[this.placing].width * rowScale(layerIndex);
+    const x     = Math.max(BUILD_GAP, Math.min(SCREEN.WIDTH - BUILD_GAP - width, px - width / 2));
+    const blocker = this.buildings.find(b => b.layerIndex === layerIndex
+      && x < b.x + b.drawnWidth + BUILD_GAP && x + width + BUILD_GAP > b.x);
+    const problem = !this.canAfford(this.placing) ? 'We cannot afford it.'
+      : blocker ? `The ${blocker.label.toLowerCase()} is in the way.`
+      : null;
+    this.placement = { layerIndex, x, problem };
+    return this.placement;
+  }
+
+  // Pay for the building and raise it at the last placement tried
+  confirmPlacement() {
+    const type = this.placing;
+    if (!type || !this.placement || this.placement.problem) return false;
+    if (!this.scene.kingdom.spend(this.cfg.buildings[type].cost)) return false;
+    const { layerIndex, x } = this.placement;
+    this.scene.raiseBuilding(type, layerIndex, x);
+    this.placing   = null;
+    this.placement = null;
+    this.notify(`A new ${this.cfg.buildings[type].label.toLowerCase()} stands.`);
+    return true;
+  }
+
+  placingHint() {
+    if (!this.placing) return null;
+    const label = this.cfg.buildings[this.placing].label.toLowerCase();
+    return this.placement?.problem ?? `Click the ground to build a ${label}. Right-click or Esc to cancel.`;
   }
 
   // Select a villager, remembering where on screen they were picked. Null clears.
@@ -134,7 +232,7 @@ export class VillageSystem {
     if (jobName && !this.freeSlots(jobName, ent)) return false;
     this._leavePost(ent);
     if (jobName) {
-      const distance = b => Math.abs(b.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_HEIGHT;
+      const distance = b => Math.abs(b.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
       const building = this._workplaces(jobName)
         .filter(b => b.workers.some((_, i) => this._admits(b, i, ent)))
         // A hovel where someone is already waiting comes first
@@ -152,6 +250,7 @@ export class VillageSystem {
   // What the villager is doing, in words
   describe(ent) {
     if (ent.indoors)                               return ent.isChild ? 'Hiding in the hovel' : 'Behind closed doors';
+    if (ent.poisoned)                              return 'Poisoned! Needs a beer';
     if (ent.scared > 0 || ent.panic > 0)           return 'Fleeing!';
     if (ent.focus?.name === PRIORITIES.DEFEND)     return `Defending the ${ent.post?.building.crop?.label ?? 'field'}!`;
     if (ent.entState === ENTITY_STATES.ATTACK)     return 'Fighting';
@@ -162,8 +261,11 @@ export class VillageSystem {
       return growth === null ? `Sowing ${crop.label}` : growth < 1 ? `Tending the ${crop.label}` : `Harvesting ${crop.label}`;
     }
     if (ent.entState === ENTITY_STATES.WORK)       return `Working at the ${ent.post?.building.label.toLowerCase()}`;
+    if (ent.entState === ENTITY_STATES.DRINK)      return 'Drinking at the brewhouse';
+    if (ent.carrying?.s_type === 'STEIN')          return 'Nursing an ale';
+    if (ent.isDrunk && !ent.carrying)              return 'Blind drunk';
     if (ent.carrying) {
-      const store = this.storeFor(ent.carrying);
+      const store = this.storeFor(ent.carrying, ent.x, ent);
       return `Carrying ${ent.carrying.s_type.toLowerCase()}${store ? ` to the ${store.label.toLowerCase()}` : ''}`;
     }
     if (ent.isChild)                               return 'A child, too young for work';
@@ -178,17 +280,20 @@ export class VillageSystem {
   goalFor(ent) {
     if (!ent.villager) return null;
     if (ent.carrying) {
-      return this.storeFor(ent.carrying, ent.x)?.door ?? null;
+      if (ent.carrying.s_type === 'STEIN') return null;   // no hurry
+      return this.storeFor(ent.carrying, ent.x, ent)?.door ?? null;
     }
     return ent.post ? ent.post.building.spots[ent.post.slot] : null;
   }
 
   // Where goods belong: the nearest building that asks for them by name, or
-  // failing that the nearest one that takes anything
-  storeFor(obj, x = obj.x) {
+  // failing that the nearest one that takes anything. A carrier with a choice of
+  // ways to use the goods makes up their own mind.
+  storeFor(obj, x = obj.x, ent = null) {
     const stores = this.buildings.filter(b => b.stores);
     const asking = stores.filter(b => b.accepts?.includes(obj.s_type));
     const usable = asking.length ? asking : stores.filter(b => !b.accepts);
+    if (this.ale && ent?.villager && usable.some(b => b.tap)) return this.ale.choose(ent, usable);
     return usable.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0] ?? null;
   }
 
@@ -212,6 +317,7 @@ export class VillageSystem {
       return;
     }
     ent.entState = ENTITY_STATES.WORK;
+    if (ent.isDrunk && this._clock % 2) return;   // half speed
     if (plot?.isGrowing) {
       const { crop } = ent.post.building;
       plot.grow((1 - crop.untended) / crop.growTicks);
@@ -239,7 +345,7 @@ export class VillageSystem {
   // The door a frightened child runs to
   shelterFor(ent) {
     if (!ent.scared || !ent.isChild) return null;
-    const distance = b => Math.abs(b.door.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_HEIGHT;
+    const distance = b => Math.abs(b.door.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
     return this.buildings.filter(b => b.houses).sort((a, b) => distance(a) - distance(b))[0]?.door ?? null;
   }
 
@@ -268,10 +374,41 @@ export class VillageSystem {
     for (const [raider, { building }] of this.raids) {
       if (!raider.isAlive || this._isDreaded(raider) || ent.isAlly(raider)) continue;
       if (ent.villager && ent.post?.building !== building) continue;
-      const distance = Math.abs(raider.x - ent.x) + Math.abs(raider.layerIndex - ent.layerIndex) * LAYERS.ROW_HEIGHT;
+      const distance = Math.abs(raider.x - ent.x) + Math.abs(raider.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
       if (distance < near) [best, near] = [raider, distance];
     }
     return best;
+  }
+
+  // ------------------------------------------------------------------ the king
+
+  // The tower has fallen, and the kingdom with it
+  get fallen() { return !!this.seat && !this.seat.isAlive; }
+
+  // The tower, if this one is an enemy near enough to notice it
+  siegeFor(ent) {
+    const { seat } = this;
+    if (!seat?.isAlive || seat.faction === ent.faction) return null;
+    if (Math.abs(seat.layerIndex - ent.layerIndex) > ent.rowSight) return null;
+    const gap = Math.max(seat.x - (ent.x + ent.drawnWidth), ent.x - (seat.x + seat.drawnWidth));
+    return gap <= ent.sight * ent.drawnWidth ? seat : null;
+  }
+
+  canRepair() {
+    const { seat } = this;
+    return !!seat?.repair && seat.isAlive && seat.hp < seat.maxHP && this.scene.kingdom.canAfford(seat.repair.cost);
+  }
+
+  repairSeat() {
+    const { seat } = this;
+    if (!this.canRepair() || !this.scene.kingdom.spend(seat.repair.cost)) return false;
+    seat.hp = Math.min(seat.maxHP, seat.hp + seat.repair.hp);
+    return true;
+  }
+
+  // The king reacts to news for a while
+  feel(name, ticks = 180) {
+    this.mood = { name, ticks };
   }
 
   // ------------------------------------------------------------------ people
@@ -279,6 +416,8 @@ export class VillageSystem {
   tick() {
     const { kingdom, layers } = this.scene;
     this._clock++;
+    if (this.seat) this.seat.sinceHit++;
+    if (this.mood && --this.mood.ticks <= 0) this.mood = null;
     const ordered = Math.round(kingdom.get('population')) - this._counted;
 
     for (const ent of this.villagers) if (!ent.isAlive) this._bury(ent);
@@ -296,6 +435,12 @@ export class VillageSystem {
 
     for (const building of this.buildings) if (building.family) this._keepHouse(building);
     for (const ent of this.villagers) if (ent.isChild) this._raise(ent);
+
+    this.ale?.tick(this.scene.timeOfDay);
+    for (const ent of this.villagers) {
+      if (ent.poisoned && !ent.poisonTold) this.notify(`${ent.name} is poisoned! Beer is the only cure.`);
+      ent.poisonTold = ent.poisoned;
+    }
 
     // Crops creep up on their own; tending them is much faster
     for (const { crop, plots } of this.buildings) {
@@ -371,6 +516,8 @@ export class VillageSystem {
     child.age  = 0;
     this._growUp(child);
     this._welcome(child, name => `${name} is born to ${parents[0].name} and ${parents[1].name}!`);
+    this.feel('gloat');
+    this.scene.sky?.react('laugh', { ticks: 260, weight: 3, x: child.x });
     this.scene.kingdom.delta('morale', this.cfg.childhood.morale ?? 0);
   }
 
@@ -412,13 +559,15 @@ export class VillageSystem {
     return raider.QP.some(tag => this.cfg.dread?.includes(tag));
   }
 
-  // First bite of a raid: tell the king, and put heart into the field's farmers
+  // First bite of a raid, or blow at the tower: raise the alarm, and put heart into
+  // the field's farmers
   _alarm(building, raider) {
     const fresh = !this.raids.has(raider);
     this.raids.set(raider, { building, ticks: RAID.ALARM });
     if (!fresh) return;
     const kind = raider.s_type.toLowerCase();
-    this.notify(`${/^[aeiou]/.test(kind) ? 'An' : 'A'} ${kind} is eating the ${building.crop.label}!`);
+    const deed = building.crop ? `eating the ${building.crop.label}` : 'attacking my tower';
+    this.notify(`${/^[aeiou]/.test(kind) ? 'An' : 'A'} ${kind} is ${deed}!`);
     if (this._isDreaded(raider)) return;
     for (const farmer of building.workers) {
       if (!farmer || farmer.currentHP <= farmer.maxHP / 2) continue;
@@ -438,6 +587,7 @@ export class VillageSystem {
   _welcome(ent, news = name => `${name} has joined the village.`) {
     ent.name = this._names[ent.skin?.names ?? 'any']?.pop() ?? `Stranger ${this.villagers.length + 1}`;
     this.villagers.push(ent);
+    this.ale?.arrive(ent);
     if (this._founded) this.notify(news(ent.name));
   }
 
@@ -471,6 +621,8 @@ export class VillageSystem {
       : killer ? `${title} was slain by ${/^[aeiou]/.test(killer) ? 'an' : 'a'} ${killer}.`
       : `${title} has died.`);
     this._leavePost(ent);
+    this.feel('grief');
+    this.scene.sky?.react('weep', { ticks: 260, weight: 3, x: ent.x });
     if (this.selected === ent) this.select(null);
     this.scene.kingdom.delta('morale', -(this.cfg.deathMorale ?? 0));
   }

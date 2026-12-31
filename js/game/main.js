@@ -6,7 +6,7 @@ import { SCREEN, PALETTE } from '../engine/constants.js';
 
 const game = new Phaser.Game({
   type:            Phaser.AUTO,
-  width:           SCREEN.WIDTH,
+  width:           SCREEN.WIDTH + (GAME_CONFIG.village ? SCREEN.PANEL : 0),
   height:          SCREEN.HEIGHT,
   backgroundColor: PALETTE.parchment,
   parent:          document.body,

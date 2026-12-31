@@ -1,6 +1,6 @@
 import { SCREEN, PALETTE } from '../constants.js';
 
-const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7 };
+const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7, STAGGERING: 5, DRINKING: 2.5 };
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -40,7 +40,6 @@ export class BootScene extends Phaser.Scene {
 
     // Environment images
     if (cfg.assets.background) this.load.image('bg_flat',  cfg.assets.background);
-    if (cfg.assets.sunMoon)    this.load.image('sun_moon', cfg.assets.sunMoon);
 
     // Static world-object images
     for (const { key, path } of (cfg.staticImages ?? [])) {
@@ -54,10 +53,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   _buildLoadingScreen(title) {
-    const cx = SCREEN.WIDTH  / 2;
+    const cx = this.scale.width / 2;
     const cy = SCREEN.HEIGHT / 2;
 
-    this.add.rectangle(0, 0, SCREEN.WIDTH, SCREEN.HEIGHT, PALETTE.ink).setOrigin(0, 0);
+    this.add.rectangle(0, 0, this.scale.width, SCREEN.HEIGHT, PALETTE.ink).setOrigin(0, 0);
 
     this.add.text(cx, cy - 40, title, {
       fontFamily: 'Cinzel, serif',

@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT, RAID, DROP_CHANCE } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT, ALE, VENOM, RAID, DROP_CHANCE } from './constants.js';
 
 const BLOOD_RED = 0xb02418;
 
@@ -56,6 +56,35 @@ export class Entity {
     this.maturity = 1;         // 0 newborn, 1 adult
     this.scared   = 0;         // ticks a child will keep hiding
 
+    // Beer, managed by AleSystem. Anyone can be drunk, but only villagers drink.
+    this.pints      = 0;       // still in the blood
+    this.reel       = 0;       // phase of a drunken stagger
+    this.thirst     = 0;       // pints wanted
+    this.swigs      = 0;       // ticks spent on the current one
+    this.today      = 0;       // pints since morning
+    this.habit      = 0;
+    this.dryDays    = 0;
+    this.fondness   = 0;
+    this.drunkard   = false;
+    this.knownDrunk = false;   // the king has noticed
+    this.badBrews   = 0;
+    this.millOrder  = 0;       // ticks left of the king's order to use the mill
+    this.errand     = null;    // { load, store }: where they decided to take it
+
+    // Venom: `venomous` is what each of its bites adds to the victim's `venom`
+    this.venomous = def.venomous ?? 0;
+    this.venom    = 0;
+    this.poisoned = false;
+    this.venomTicks = 0;
+
+    // Hit and run: flees for this many ticks after each hit, then turns back
+    this.hitAndRun = def.hitAndRun ?? 0;
+    this.flitIn    = 0;        // ticks until it breaks away
+    this.flitting  = false;
+    this.fleeFrom  = null;
+    this.dodge     = def.dodge ?? 0;   // chance that a blow misses it
+    this.hover     = def.hover ?? 0;   // px above the ground when flying
+
     // Thinking: first look is immediate, then staggered so creatures take turns
     this.focus        = null;  // { name, target }: priority being acted on
     this.thinkTimer   = 0;
@@ -96,6 +125,9 @@ export class Entity {
     this.corpseHP       = def.corpseHP ?? this.maxHP;
   }
 
+  get isTipsy() { return this.pints >= ALE.TIPSY; }
+  get isDrunk() { return this.pints >= ALE.DRUNK; }
+
   get isChild() { return this.maturity < 1; }
 
   // Set how grown up it is: { size, hp, damage, speed } are a newborn's share of
@@ -135,7 +167,9 @@ export class Entity {
   // Horizontal px per tick, signed. Zero unless walking.
   get velocity() {
     if (this.entState !== ENTITY_STATES.WALK) return 0;
-    return this.direction === DIRECTIONS.WEST ? this.drawnPace : -this.drawnPace;
+    // Drunks lurch: a few quick steps on, one back
+    const pace = this.isDrunk ? this.drawnPace * (0.65 + 0.9 * Math.sin(this.reel)) : this.drawnPace;
+    return this.direction === DIRECTIONS.WEST ? pace : -pace;
   }
 
   get isAlive() {
@@ -164,8 +198,41 @@ export class Entity {
     if (this.cooldown > 0) this.cooldown--;
     if (this.panic > 0) this.panic--;
     if (this.calm > 0) this.calm--;
+    if (this.venom > 0) this._festers();
+    if (this.hitAndRun) this._flit();
+    if (this.pints > 0) {
+      this.pints = Math.max(0, this.pints - 1 / ALE.SOBER);
+      this.reel += 0.07;
+    }
     this.hunger = Math.min(1, this.hunger + 1 / this.hungerTicks);
     if (this.memory.ticks !== undefined && --this.memory.ticks <= 0) this.memory = {};
+  }
+
+  _festers() {
+    this.venom = Math.max(0, this.venom - 1 / VENOM.FADE);
+    if (this.venom >= VENOM.DEADLY) this.poisoned = true;
+    if (this.venom < VENOM.SAFE)    this.poisoned = false;
+    if (!this.poisoned || ++this.venomTicks % VENOM.EVERY !== 0) return;
+    this.takeDamage(VENOM.HURT);
+    if (this.currentHP <= 0) this.causeOfDeath = 'venom';
+  }
+
+  cureVenom() {
+    this.venom    = 0;
+    this.poisoned = false;
+  }
+
+  // Break away once the blow has been seen to land, and come round again
+  _flit() {
+    if (this.flitIn > 0 && --this.flitIn === 0) {
+      this.panic    = this.hitAndRun;
+      this.flitting = true;
+      this.entState = ENTITY_STATES.WALK;
+      this.turnAway(this.fleeFrom);
+    } else if (this.flitting && this.panic === 0) {
+      this.flitting  = false;
+      this.direction = this.direction === DIRECTIONS.WEST ? DIRECTIONS.EAST : DIRECTIONS.WEST;
+    }
   }
 
   // Drop the current focus and look for targets on the next tick
@@ -179,7 +246,7 @@ export class Entity {
   }
 
   startPanic(ticks = TIMING.PANIC) {
-    if (!this.panics || this.calm > 0 || this.panic >= ticks) return false;
+    if (!this.panics || this.isTipsy || this.calm > 0 || this.panic >= ticks) return false;
     this.panic    = ticks;
     this.meal     = null;
     this.entState = ENTITY_STATES.WALK;
@@ -277,8 +344,15 @@ export class Entity {
   // Cooldown-limited hit. Returns true if damage landed.
   strike(target, amount = this.damage) {
     if (!this.tryAct()) return false;
+    if (this.isDrunk && Math.random() < ALE.MISS) return false;
+    if (target.dodge && Math.random() < target.dodge) return false;
     target.takeDamage(amount, this);
     this.struck = target;
+    if (this.venomous && target.venom !== undefined) target.venom += this.venomous;
+    if (this.hitAndRun) {
+      this.flitIn   = 30;
+      this.fleeFrom = target;
+    }
     if (target.entState === ENTITY_STATES.DYING && this.eatsCorpses) this.meal = target;
     return true;
   }

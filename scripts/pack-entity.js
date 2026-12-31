@@ -29,7 +29,7 @@ import { fileURLToPath } from 'url';
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT  = path.resolve(__dir, '..');
 
-const ALL_STATES = ['IDLE', 'WALKING', 'ATTACKING', 'EATING', 'WORKING', 'DYING', 'DEAD'];
+const ALL_STATES = ['IDLE', 'WALKING', 'ATTACKING', 'EATING', 'WORKING', 'STAGGERING', 'DRINKING', 'DYING', 'DEAD'];
 const PAD = 2;  // pixel gap between frames
 
 // --- args ------------------------------------------------------------------

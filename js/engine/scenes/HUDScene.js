@@ -194,8 +194,25 @@ export class HUDScene extends Phaser.Scene {
     });
   }
 
+  // The tower has fallen. The only way on is a fresh start.
+  showDefeat() {
+    const days  = this.kingdom.get('day');
+    const folk  = Math.floor(this.kingdom.get('population'));
+    this._showScroll({
+      label:       'The Tower Has Fallen',
+      description: `The king is buried under his own battlements after ${days} ${days === 1 ? 'day' : 'days'} of rule. `
+        + `${folk || 'No'} ${folk === 1 ? 'soul remains' : 'souls remain'} in the village. They do not seem very upset.`,
+      choices:     [{ label: 'Begin again' }],
+      onChoose:    () => window.location.reload(),
+    });
+  }
+
   _resolveChoice(index) {
     if (!this._activeEvent) return;
+    if (this._activeEvent.onChoose) {
+      this._activeEvent.onChoose(index);
+      return;
+    }
     this.eventSystem.resolveChoice(this._activeEvent.id, index);
     this._hideScroll();
   }

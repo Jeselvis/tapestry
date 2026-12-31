@@ -72,7 +72,7 @@ const EVENT_DEFS = [
     description: 'Strange music drifts from the forest. Satyrs are luring your peasants away.',
     weight: 8,
     trigger: (k) => k.get('day') > 4,
-    spawn: [{ type: 'SATYR', layer: 3, count: 3 }],
+    spawn: [{ type: 'SATYR', layer: 3, count: 2 }],
     choices: [
       { label: 'Dispatch guards',      cost: { gold: 10 }, outcome: 'satyrs_driven_off' },
       { label: 'Burn the forest edge', cost: { wood: 15 }, outcome: 'forest_cleared'    },
@@ -159,14 +159,14 @@ const RISE_CHANCE  = 0.2;
 const SKULL_CHANCE = 0.5;
 
 // Villagers bring loot home; anyone else steals it
-function onDeliver({ ent, obj, scene }) {
+function onDeliver({ ent, obj, scene, store }) {
   const sign = ent.faction === 'village' ? 1 : -1;
   if (obj.s_type === 'GRAIN' && sign < 0) {
     // It never reached the mill, so it was never counted: only the sheaf is lost
     scene.village?.notify(`A ${ent.s_type.toLowerCase()} made off with a sheaf of wheat!`);
     return;
   }
-  for (const [res, amount] of Object.entries(LOOT[obj.s_type] ?? {})) {
+  for (const [res, amount] of Object.entries(store?.yields?.[obj.s_type] ?? LOOT[obj.s_type] ?? {})) {
     scene.kingdom.delta(res, sign * amount);
   }
 }
@@ -177,6 +177,7 @@ function onCorpseDecay({ ent, scene }) {
   scene.kingdom.delta('morale', -2);
   if (ent.faction === 'village' && Math.random() < RISE_CHANCE) {
     scene.spawnAt('UNDEAD', ent.layerIndex, ent.x);
+    scene.sky?.react('horror', { ticks: 300, weight: 3, x: ent.x });
     if (ent.name) scene.village?.notify(`${ent.name} has risen from the dead!`);
   } else if (Math.random() < SKULL_CHANCE) {
     scene.spawnAt('SKULL', ent.layerIndex, ent.x);
@@ -214,24 +215,13 @@ export const GAME_CONFIG = {
   assets: {
     base:       '/public/res',
     background: '/public/background-flat.png',
-    sunMoon:    '/public/sun_and_moon.png',
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
-  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN'],
-
-  // Entities still using individual frame files
-  frameSheet: {
-    WYVERN: {
-      IDLE:      Array.from({ length: 17 }, (_, i) => `WYVERN_IDLE_${String(i).padStart(2,'0')}.png`),
-      WALKING:   Array.from({ length: 17 }, (_, i) => `WYVERN_WALKING_${String(i).padStart(2,'0')}.png`),
-      ATTACKING: Array.from({ length: 17 }, (_, i) => `WYVERN_ATTACKING_${String(i).padStart(2,'0')}.png`),
-      DYING:     Array.from({ length: 17 }, (_, i) => `WYVERN_DYING_${String(i).padStart(2,'0')}.png`),
-    },
-  },
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN'],
 
   // Passive world objects loaded as single images
   staticImages: [
@@ -240,7 +230,22 @@ export const GAME_CONFIG = {
     { key: 'ore',   path: '/public/res/ore.png'   },
     { key: 'mill',       path: '/public/res/mill.png',       smooth: true },
     { key: 'mill_sails', path: '/public/res/mill_sails.png', smooth: true },
+    { key: 'tower',      path: '/public/res/tower.png',      smooth: true },
+    ...['flag', 'body', 'arm', 'gloat', 'grief', 'up', 'wave', 'fury', 'cower'].map(part => (
+      { key: `king_${part}`, path: `/public/res/king/${part}.png`, smooth: true }
+    )),
+    ...['sun', 'moon'].flatMap(who => ['calm', 'laugh', 'horror', 'weep'].map(mood => (
+      { key: `sky_${who}_${mood}`, path: `/public/res/sky/${who}_${mood}.png`, smooth: true }
+    ))),
+    ...['hills', 'cloud_1', 'cloud_2', 'star', 'comet'].map(part => (
+      { key: `sky_${part}`, path: `/public/res/sky/${part}.png`, smooth: true }
+    )),
+    { key: 'border', path: '/public/res/border.png', smooth: true },
     { key: 'storehouse', path: '/public/res/storehouse.png', smooth: true },
+    { key: 'brewhouse',  path: '/public/res/brewhouse.png',  smooth: true },
+    { key: 'stein',      path: '/public/res/stein.png',      smooth: true },
+    { key: 'mug',        path: '/public/res/mug.png',        smooth: true },
+    { key: 'ale_splash', path: '/public/res/ale_splash.png', smooth: true },
     { key: 'hovel',      path: '/public/res/hovel.png',      smooth: true },
     { key: 'field',   path: '/public/res/field.png',   smooth: true },
     { key: 'grain',   path: '/public/res/grain.png',   smooth: true },
@@ -278,21 +283,49 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.AGGRESSION, score: 5 },
         { name: PRIORITIES.SURVIVAL,   score: 3 },
         { name: PRIORITIES.FOOD,       score: 2 },
+        { name: PRIORITIES.SIEGE,      score: 1.5 },
         { name: PRIORITIES.GREED,      score: 1 },
       ],
     },
+    // A pest: darts in, nips, flits off, steals what it can. One nip is nothing;
+    // three close together are poison.
     WYVERN: {
       e_type: 'Entity',
-      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
-      color: 0x4a5c2a,
-      initHP: 3, maxHP: 3,
-      height: 54, width: 81,
-      sight: 3, speed: 1.6,
-      rowSight: 1, rowSpeed: 0.02,
+      QP: [QP.IS_DANGEROUS],
+      color: 0x7f8f55,
+      initHP: 2, maxHP: 2,
+      height: 40, width: 40,
+      spriteScale: 0.5,
+      hover: 24, dodge: 0.6,    // hard to swat out of the air
+      damage: 0.25, venomous: 1, hitAndRun: 80,
+      attackCooldown: 40,
+      sight: 6.5, speed: 1.5,
+      carryLimit: 30,
+      rowSight: 2, rowSpeed: 0.025,
       diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
-      gluttony: { every: 3, max: 1.8 },
       priorities: [
-        { name: PRIORITIES.GRUDGE,     score: 5 },
+        { name: PRIORITIES.GREED,      score: 6 },
+        { name: PRIORITIES.AGGRESSION, score: 5 },
+        { name: PRIORITIES.FOOD,       score: 3 },
+        { name: PRIORITIES.SURVIVAL,   score: 2 },
+      ],
+    },
+    // Half-grown and mostly a nuisance to the wheat
+    SATYRLING: {
+      e_type: 'Entity',
+      skins: [{ art: 'SATYR' }],
+      QP: [QP.IS_DANGEROUS],
+      color: 0x7a1a1a,
+      initHP: 1, maxHP: 1,
+      height: 38, width: 22,
+      spriteScale: 0.21,
+      damage: 0.5,
+      attackCooldown: 34,
+      sight: 9, speed: 1.2,
+      rowSight: 1, rowSpeed: 0.015,
+      diet: [QP.IS_EDIBLE, QP.IS_CORPSE, QP.IS_CROP],
+      priorities: [
+        { name: 'LURED',               score: 9 },
         { name: PRIORITIES.FOOD,       score: 4 },
         { name: PRIORITIES.AGGRESSION, score: 3 },
         { name: PRIORITIES.SURVIVAL,   score: 2 },
@@ -317,6 +350,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.FOOD,       score: 4 },
         { name: PRIORITIES.AGGRESSION, score: 3 },
         { name: PRIORITIES.SURVIVAL,   score: 2 },
+        { name: PRIORITIES.SIEGE,      score: 1.5 },
         { name: PRIORITIES.GREED,      score: 1 },
       ],
     },
@@ -381,6 +415,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 7 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
         { name: PRIORITIES.SHUN,       score: 4.5 },
+        { name: PRIORITIES.DRINK,      score: 4.2 },
         { name: PRIORITIES.WORK,       score: 4 },
         { name: PRIORITIES.GREED,      score: 3 },
         { name: PRIORITIES.FOOD,       score: 2 },
@@ -451,31 +486,43 @@ export const GAME_CONFIG = {
     PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       hp: 2, height: 25, width: 25 },
     ORE:        { e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 25, width: 25 },
     PEOPLEROCKS:{ e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 44, width: 64 },
+    STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
+    MUG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
     GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
   },
 
   // Entities present at game start — engine spawns these in _populateLayers
   startingSpawns: [
-    { type: 'SATYR',   layer: 2, x: 180 },
-    { type: 'SATYR',   layer: 3, x: 650 },
-    { type: 'WYVERN',  layer: 2, x: 900 },
-    { type: 'GRIFFIN', layer: 3, x: 300 },
     { type: 'ORE',     layer: 2, x: 500 },
     { type: 'PLANT',   layer: 2, x: 1050 },
     { type: 'ORE',     layer: 3, x: 1000 },
     { type: 'GUARD',   layer: 5, x: 700 },
     { type: 'BARD',    layer: 6, x: 600 },
-    { type: 'SOLDIER', layer: 6, x: 250 },
+    { type: 'SOLDIER', layer: 7, x: 250 },
     { type: 'SOLDIER', layer: 4, x: 800 },
   ],
+
+  // Monsters that wander in from off screen now and then: mostly small ones, alone or
+  // in pairs, and once in a while something worse.
+  // Times are in ticks, 5400 to a day. No more come while `max` are about.
+  wanderers: {
+    first: 3600, every: [4500, 8100], pairChance: 0.3, max: 2,
+    layers: [2, 3, 4, 5, 7],
+    types: [
+      { type: 'SATYRLING', weight: 6, pairs: true },
+      { type: 'WYVERN',    weight: 4, pairs: true },
+      { type: 'SATYR',     weight: 2,   fromDay: 2 },
+      { type: 'GRIFFIN',   weight: 0.6, fromDay: 5, omen: true },   // a comet foretells it
+    ],
+  },
 
   // Restocked over time: checks once per `every` ticks, never above `max` on screen
   ambientSpawns: [
     { type: 'ORE',         layers: [2, 3, 4, 5], every: 900,  max: 4 },
-    { type: 'PLANT',       layers: [3, 4, 5, 6], every: 1200, max: 3 },
-    { type: 'PEOPLEROCKS', layers: [4, 5, 6],    every: 2400, max: 1 },
+    { type: 'PLANT',       layers: [3, 4, 5, 6, 7], every: 1200, max: 3 },
+    { type: 'PEOPLEROCKS', layers: [5, 6, 7],    every: 2400, max: 1 },
     { type: 'GUARD',       layers: [4, 5],       every: 3600, max: 2 },
-    { type: 'BARD',        layers: [5, 6],       every: 5400, max: 1 },
+    { type: 'BARD',        layers: [5, 6, 7],    every: 5400, max: 1 },
   ],
 
   // Spreads by touch: from the sick, their corpses and their loose limbs
@@ -498,30 +545,44 @@ export const GAME_CONFIG = {
     },
     // A newborn's share of adult stats. Three days to grow up.
     childhood: { ticks: 16200, size: 0.5, hp: 0.5, damage: 0.25, speed: 0.75, morale: 3 },
+    // Needs a building that yields beer. They drink at `evening`, 0 to 1 through the day.
+    ale: { drunkards: 0.12, morale: 0.3, dry: 0.4, evening: 0.6 },
     dread: ['IS_SNAIL'],        // nobody defends the fields against these
     jobs: {
       FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN' },
       PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
     },
     buildings: {
+      // The king lives here. If it falls, the game is over.
+      TOWER: {
+        label: "King's tower", color: 0xb9a888, width: 90, height: 173, spriteScale: 0.5,
+        seat: { hp: 80, repair: { cost: { stone: 5 }, hp: 20 } },
+      },
       FIELD: {
         label: 'Field', color: 0xb59a52, width: 220, height: 14, slots: 3, spriteScale: 0.5,
+        cost: { wood: 10 },
         // Sown, tended until ripe, then reaped. Untended wheat grows at a quarter speed.
         crop: {
           label: 'wheat', art: 'wheat', stages: 4, plants: 5, height: 50, color: 0x7a8f3a,
           sowTicks: 150, growTicks: 1500, reapTicks: 150, untended: 0.25,
         },
       },
-      STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true },
+      STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true,
+                    cost: { wood: 30, stone: 10 } },
       MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
-                    sails: { art: 'mill_sails', height: 105 } },
+                    sails: { art: 'mill_sails', height: 105 }, cost: { wood: 40, stone: 20 } },
+      // Farmers choose between this and the mill
+      BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
+                    yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 } },
       HOVEL: {
         label: 'Hovel', color: 0xd8c49a, width: 95, height: 80, spriteScale: 0.5, slots: 2, doorAt: 0.42, houses: 4,
+        cost: { wood: 20, stone: 5 },
         // A man and a woman, half a day undisturbed, and enough food make a child
         family: { couple: ['men', 'women'], ticks: 2700, food: 10 },
       },
     },
     startingBuildings: [
+      { type: 'TOWER',      layer: 3, x: 575 },
       { type: 'STOREHOUSE', layer: 4, x: 555 },
       { type: 'MILL',       layer: 4, x: 740 },
       { type: 'HOVEL',      layer: 3, x: 90 },
@@ -538,6 +599,7 @@ export const GAME_CONFIG = {
     defaults: {
       gold:       100,
       food:       40,
+      beer:       0,
       wood:       50,
       stone:      30,
       population: 12,
@@ -546,10 +608,11 @@ export const GAME_CONFIG = {
       day:        1,
     },
     rates: { foodPerFolk: 1, starvation: 2 },   // per day
-    resources: ['gold', 'food', 'wood', 'stone', 'population', 'morale', 'day'],
+    resources: ['gold', 'food', 'beer', 'wood', 'stone', 'population', 'morale', 'day'],
     labels: {
       gold:       'GOLD',
       food:       'FOOD',
+      beer:       'BEER',
       wood:       'WOOD',
       stone:      'STONE',
       population: 'FOLK',

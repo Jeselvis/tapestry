@@ -500,7 +500,7 @@
         "h": 180
       }
     },
-    "PEASANTMAN_DYING_00": {
+    "PEASANTMAN_STAGGERING_00": {
       "frame": {
         "x": 0,
         "y": 728,
@@ -520,7 +520,7 @@
         "h": 180
       }
     },
-    "PEASANTMAN_DYING_01": {
+    "PEASANTMAN_STAGGERING_01": {
       "frame": {
         "x": 200,
         "y": 728,
@@ -540,7 +540,7 @@
         "h": 180
       }
     },
-    "PEASANTMAN_DYING_02": {
+    "PEASANTMAN_STAGGERING_02": {
       "frame": {
         "x": 400,
         "y": 728,
@@ -560,7 +560,7 @@
         "h": 180
       }
     },
-    "PEASANTMAN_DYING_03": {
+    "PEASANTMAN_STAGGERING_03": {
       "frame": {
         "x": 600,
         "y": 728,
@@ -580,10 +580,170 @@
         "h": 180
       }
     },
+    "PEASANTMAN_DRINKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DRINKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DRINKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DRINKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 910,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 1092,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DYING_01": {
+      "frame": {
+        "x": 200,
+        "y": 1092,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DYING_02": {
+      "frame": {
+        "x": 400,
+        "y": 1092,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PEASANTMAN_DYING_03": {
+      "frame": {
+        "x": 600,
+        "y": 1092,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
     "PEASANTMAN_DYING_04": {
       "frame": {
         "x": 800,
-        "y": 728,
+        "y": 1092,
         "w": 198,
         "h": 180
       },
@@ -603,7 +763,7 @@
     "PEASANTMAN_DYING_05": {
       "frame": {
         "x": 1000,
-        "y": 728,
+        "y": 1092,
         "w": 198,
         "h": 180
       },
@@ -623,7 +783,7 @@
     "PEASANTMAN_DYING_06": {
       "frame": {
         "x": 1200,
-        "y": 728,
+        "y": 1092,
         "w": 198,
         "h": 180
       },
@@ -643,7 +803,7 @@
     "PEASANTMAN_DYING_07": {
       "frame": {
         "x": 1400,
-        "y": 728,
+        "y": 1092,
         "w": 198,
         "h": 180
       },
@@ -666,7 +826,7 @@
     "image": "PEASANTMAN.png",
     "size": {
       "w": 2048,
-      "h": 1024
+      "h": 2048
     },
     "scale": "1"
   }

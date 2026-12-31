@@ -1,0 +1,513 @@
+{
+  "frames": {
+    "WYVERN_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_01": {
+      "frame": {
+        "x": 178,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_02": {
+      "frame": {
+        "x": 356,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_03": {
+      "frame": {
+        "x": 534,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_04": {
+      "frame": {
+        "x": 712,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_05": {
+      "frame": {
+        "x": 890,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_06": {
+      "frame": {
+        "x": 1068,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_WALKING_07": {
+      "frame": {
+        "x": 1246,
+        "y": 138,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_01": {
+      "frame": {
+        "x": 178,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_02": {
+      "frame": {
+        "x": 356,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_03": {
+      "frame": {
+        "x": 534,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_04": {
+      "frame": {
+        "x": 712,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_05": {
+      "frame": {
+        "x": 890,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_06": {
+      "frame": {
+        "x": 1068,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_ATTACKING_07": {
+      "frame": {
+        "x": 1246,
+        "y": 276,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_01": {
+      "frame": {
+        "x": 178,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_02": {
+      "frame": {
+        "x": 356,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_03": {
+      "frame": {
+        "x": 534,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_04": {
+      "frame": {
+        "x": 712,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_05": {
+      "frame": {
+        "x": 890,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_06": {
+      "frame": {
+        "x": 1068,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    },
+    "WYVERN_DYING_07": {
+      "frame": {
+        "x": 1246,
+        "y": 414,
+        "w": 176,
+        "h": 136
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 136
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "WYVERN.png",
+    "size": {
+      "w": 2048,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

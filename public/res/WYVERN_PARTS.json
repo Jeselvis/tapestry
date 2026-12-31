@@ -1,0 +1,223 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 94
+   }
+  },
+  "WING": {
+   "frame": {
+    "x": 98,
+    "y": 0,
+    "w": 69,
+    "h": 55
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 69,
+    "h": 55
+   },
+   "sourceSize": {
+    "w": 69,
+    "h": 55
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 169,
+    "y": 0,
+    "w": 49,
+    "h": 39
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 39
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 39
+   }
+  },
+  "TAIL": {
+   "frame": {
+    "x": 220,
+    "y": 0,
+    "w": 41,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 41,
+    "h": 36
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 263,
+    "y": 0,
+    "w": 63,
+    "h": 33
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 63,
+    "h": 33
+   },
+   "sourceSize": {
+    "w": 63,
+    "h": 33
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 328,
+    "y": 0,
+    "w": 28,
+    "h": 25
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 28,
+    "h": 25
+   },
+   "sourceSize": {
+    "w": 28,
+    "h": 25
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 358,
+    "y": 0,
+    "w": 20,
+    "h": 25
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 25
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 25
+   }
+  }
+ },
+ "parts": {
+  "HEAD": {
+   "x": 36.6,
+   "h": 63.0,
+   "jx": -9.6,
+   "jy": 12.2,
+   "bites": 2
+  },
+  "WING": {
+   "x": -13.4,
+   "h": 66.4,
+   "jx": 27.7,
+   "jy": 23.9,
+   "bites": 2
+  },
+  "TAIL": {
+   "x": -40.8,
+   "h": 45.4,
+   "jx": 16.3,
+   "jy": 12.2,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": 16.4,
+   "h": 13.0,
+   "jx": -8.9,
+   "jy": -9.3,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -4.4,
+   "h": 12.9,
+   "jx": -2.3,
+   "jy": -9.8,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": 3.3,
+   "h": 37.1,
+   "jx": 23.6,
+   "jy": -12.4,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": -13.2,
+   "h": 47.0,
+   "jx": 40.1,
+   "jy": -2.6,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "burst": {
+   "weight": 35,
+   "drops": "TORSO",
+   "flies": [
+    "HEAD",
+    "WING",
+    "TAIL",
+    "LEG_A",
+    "LEG_B"
+   ]
+  }
+ },
+ "meta": {
+  "image": "WYVERN_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

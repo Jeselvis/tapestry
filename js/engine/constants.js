@@ -1,8 +1,10 @@
-export const SCREEN = { WIDTH: 1200, HEIGHT: 720 };
+// The map. The village panel is added to the right of it, not taken out of it.
+export const SCREEN = { WIDTH: 1200, HEIGHT: 780, PANEL: 200 };
 
 export const LAYERS = {
-  COUNT:          7,
-  ROW_HEIGHT:     80,
+  COUNT:          8,     // the last row walks along the border, in front of the picture
+  ROW_HEIGHT:     81,    // px on screen, before perspective
+  ROW_REACH:      80,    // how far apart rows count as being, when judging distance
   HUD_OFFSET:     58,
   BASE_SCALE:     0.4,
   SCALE_STEP:     0.1,
@@ -27,6 +29,7 @@ export const ENTITY_STATES = {
   ATTACK:   'ATTACKING',
   EAT:      'EATING',
   WORK:     'WORKING',
+  DRINK:    'DRINKING',
   DYING:    'DYING',
   DEAD:     'DEAD',
 };
@@ -67,6 +70,15 @@ export const TIMING = {
 // side of a square with the same area: ore 25, a leg about 20, a boulder 53.
 export const CARRY_LIMIT = 56;
 
+// Beer, in pints. TIPSY creatures know no fear; DRUNK ones reel, work slowly and miss
+// some of their blows. Each pint takes SOBER ticks to wear off. Dutch courage only
+// reaches as far as BRAVE px at full scale.
+export const ALE = { TIPSY: 0.5, DRUNK: 2.5, SOBER: 1200, MISS: 0.35, BRAVE: 130, SOAKED: 3 };
+
+// Venom builds up bite by bite and wears off at 1 per FADE ticks. At DEADLY it takes
+// hold, costing HURT hp every EVERY ticks until it falls below SAFE. Beer cures it.
+export const VENOM = { DEADLY: 3, SAFE: 2, FADE: 1200, HURT: 0.5, EVERY: 240 };
+
 export const PANIC = { RADIUS: 200, SPREAD_LOSS: 30, SPEED: 1.6 };
 
 // How near a sick ally may come before SHUN reacts, in px at full scale
@@ -84,6 +96,9 @@ export const DROP_CHANCE = 0.5;
 // a child who sees one that close bolts for shelter and stays SCARED for a while.
 export const FAMILY = { THREAT: 200, SCARED: 300 };
 
+// The king keeps up his alarm for this many ticks after the last blow to his tower
+export const SIEGE_ALARM = 120;
+
 export const RAID = { BITE: 0.2, ALARM: 600, APPETITE: 0.3 };
 
 export const PRIORITIES = {
@@ -97,6 +112,8 @@ export const PRIORITIES = {
   WORK:       'WORK',
   DEFEND:     'DEFEND',
   HIDE:       'HIDE',
+  SIEGE:      'SIEGE',
+  DRINK:      'DRINK',
   SHUN:       'SHUN',
   WANDER:     'WANDER',
 };
