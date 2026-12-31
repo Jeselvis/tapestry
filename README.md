@@ -11,6 +11,9 @@ Inspired by the Bayeux Tapestry and the opening animation of *Upstart Crow*.
 You are the king, and not a nice one. From your tower you order peasants about, buy buildings, and try to keep everyone fed while things wander in from the edge of the cloth to eat them.
 
 - **Give orders.** Click a villager, or their name on the right, and pick a job from the scroll.
+- **Leave them to it.** People get better at a job the longer they do it, and wear stars to show it. Give them a new one and they start over.
+- **Mind their mood.** High morale makes people work faster and draws settlers. Low morale makes them slack, then leave.
+- **Use the stocks.** Half a day of flying turnips cheers everyone up, sobers drunkards and cures the lovesick.
 - **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit.
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
 - **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.

@@ -256,6 +256,9 @@ export const GAME_CONFIG = {
     { key: 'quarry',     path: '/public/res/quarry.png',     smooth: true },
     { key: 'log',        path: '/public/res/log.png',        smooth: true },
     { key: 'stone',      path: '/public/res/stone.png',      smooth: true },
+    ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier'].map(who => (
+      { key: `stocks${who}`, path: `/public/res/stocks${who}.png`, smooth: true }
+    )),
     { key: 'field',   path: '/public/res/field.png',   smooth: true },
     { key: 'grain',   path: '/public/res/grain.png',   smooth: true },
     { key: 'wheat_1', path: '/public/res/wheat_1.png', smooth: true },
@@ -424,7 +427,10 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 7 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
         { name: PRIORITIES.SHUN,       score: 4.5 },
+        { name: PRIORITIES.SERVE,      score: 4.7 },   // the condemned
+        { name: PRIORITIES.LEAVE,      score: 4.6 },   // the fed up
         { name: PRIORITIES.DRINK,      score: 4.2 },
+        { name: PRIORITIES.JEER,       score: 4.15 },
         { name: PRIORITIES.FOLLOW,     score: 4.1 },   // the besotted
         { name: PRIORITIES.WORK,       score: 4 },
         { name: PRIORITIES.GREED,      score: 3 },
@@ -450,6 +456,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
         { name: PRIORITIES.SHUN,       score: 3 },
         { name: PRIORITIES.SURVIVAL,   score: 1 },
@@ -474,6 +481,7 @@ export const GAME_CONFIG = {
       ],
       priorities: [
         { name: 'PERFORM',           score: 20 },
+        { name: PRIORITIES.SERVE,    score: 5 },
         { name: PRIORITIES.DRINK,    score: 4 },
         { name: PRIORITIES.SURVIVAL, score: 1 },
       ],
@@ -544,17 +552,21 @@ export const GAME_CONFIG = {
     childhood: { ticks: 16200, size: 0.5, hp: 0.5, damage: 0.25, speed: 0.75, morale: 3 },
     // Needs a building that yields beer. They drink at `evening`, 0 to 1 through the day.
     ale: { drunkards: 0.12, morale: 0.3, dry: 0.4, evening: 0.6 },
+    // Working pace at morale 0 and 100. Below `low` people leave; above `high`, if there
+    // are beds, they come. `leave` and `arrive` are how many a day.
+    spirits: { slow: 0.6, quick: 1.3, low: 25, high: 75, leave: 1, arrive: 0.5 },
     dread: ['IS_SNAIL'],        // nobody defends the fields against these
     jobs: {
-      FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN' },
-      WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900 },
-      QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200 },
+      FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN', training: { ticks: 21600, pace: 1.6 } },   // four days to master
+      WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900, training: { ticks: 21600, pace: 1.6 } },
+      QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200, training: { ticks: 21600, pace: 1.6 } },
       PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
       // For life: a soldier never farms again, but still eats, drinks and counts as folk
       SOLDIER: { label: 'Soldier', color: 0xa8452f, becomes: 'SOLDIER', only: 'men', forLife: true,
-                 training: { ticks: 27000, damage: 2 } },   // five days to double their blows
+                 training: { ticks: 27000, damage: 2, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },   // five days to double their blows
       // Lifts spirits while performing, and brings satyrs from far and wide. Also for life.
       BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience',
+                 training: { ticks: 21600, cheer: 1.6 },
                  // Now and then someone watching is smitten, and will not work until she is over him
                  fans: { who: 'women', chance: 0.15, max: 3, complaint: 'Why is nobody in the FIELDS?!' } },
     },
@@ -583,6 +595,9 @@ export const GAME_CONFIG = {
       // Farmers choose between this and the mill
       BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
                     yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 } },
+      // Half a day of turnips. Sobers up drunkards and cures the besotted.
+      STOCKS:     { label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5, cost: { wood: 10 },
+                    holds: { ticks: 2700, pelt: 0.25, most: 4 } },
       HOVEL: {
         label: 'Hovel', color: 0xd8c49a, width: 95, height: 80, spriteScale: 0.5, slots: 2, doorAt: 0.42, houses: 4,
         cost: { wood: 20, stone: 5 },

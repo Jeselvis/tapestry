@@ -17,6 +17,7 @@ export class Projectile {
     this.height        = def.height  ?? 4;
     this.ownerId       = ownerId;
     this.owner         = null;
+    this.mark          = null;   // if set, it passes by everyone else
     this.dead          = false;
     this.sprite        = null;
   }
@@ -123,6 +124,7 @@ export const ProjectileSystem = {
       if (!layer) continue;
 
       for (const ent of layer.entities) {
+        if (proj.mark && proj.mark !== ent) continue;
         if (ent.id === proj.ownerId || ent.carrier || ent.isLitter || ent.indoors) continue;
         if (ent.entState === ENTITY_STATES.DEAD || ent.entState === ENTITY_STATES.DYING) continue;
 

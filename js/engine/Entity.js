@@ -114,6 +114,14 @@ export class Entity {
     this.wary     = 0;       // ticks before she can fall for anyone again
     this.trailing = false;
 
+    // Crime and despair (see StocksSystem and SpiritSystem)
+    this.sentence = null;    // { building, ticks, raised }
+    this.locked   = false;
+    this.jeerWait = 0;
+    this.jeering  = 0;
+    this.leaving  = null;    // the edge they are walking out to
+    this.departed = false;
+
     // Moods
     this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
     this.hungerTicks = def.hungerTicks ?? TIMING.HUNGER;
@@ -229,6 +237,7 @@ export class Entity {
 
   // Corpse fully eaten or decayed: the scene removes it.
   get isGone() {
+    if (this.departed) return true;
     return this.entState === ENTITY_STATES.DEAD && (this.decayTicks <= 0 || this.corpseHP <= 0);
   }
 

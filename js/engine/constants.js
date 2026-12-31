@@ -60,8 +60,9 @@ export const MAX_TICKS_PER_FRAME = 5;
 // chase and strike every tick.
 export const THINK_EVERY = 6;
 
-// What the king calls someone in training, by share of it done
-export const RANKS = [[1, 'veteran'], [0.4, 'seasoned'], [0, 'recruit']];
+// What people are called as they learn a job: the last one once they have mastered it.
+// Their place in the list is how many stars they wear. A job's training can name its own.
+export const RANKS = ['novice', 'skilled', 'expert', 'master'];
 
 // Defaults in ticks. Override per entity def.
 export const TIMING = {
@@ -87,6 +88,11 @@ export const ALE = { TIPSY: 0.5, DRUNK: 2.5, SOBER: 1200, MISS: 0.35, BRAVE: 130
 // The rest are ticks: FADE apart to forget him, WARY of falling again, SCOLDED back to
 // work, FAINT for one swoon, and WOE when he dies.
 export const FANS = { REACH: 260, GAP: 22, SLACK: 26, FADE: 5400, WARY: 5400, SCOLDED: 2700, FAINT: 150, WOE: 900 };
+
+// The stocks. REACH is how near people must pass (px at full scale) to stop and throw
+// something, WAIT the ticks before they do it again, JEER how long they enjoy it. After
+// NIGHT (0 to 1 through the day) an admirer frees him with chance RESCUE per tick.
+export const STOCKS = { REACH: 220, WAIT: 900, JEER: 55, NIGHT: 0.8, RESCUE: 1 / 700, ROW_SPEED: 0.015 };
 
 // Venom builds up bite by bite and wears off at 1 per FADE ticks. At DEADLY it takes
 // hold, costing HURT hp every EVERY ticks until it falls below SAFE. Beer cures it.
@@ -128,6 +134,9 @@ export const PRIORITIES = {
   SIEGE:      'SIEGE',
   DRINK:      'DRINK',
   FOLLOW:     'FOLLOW',
+  SERVE:      'SERVE',
+  JEER:       'JEER',
+  LEAVE:      'LEAVE',
   SHUN:       'SHUN',
   WANDER:     'WANDER',
 };

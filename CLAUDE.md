@@ -30,6 +30,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `Entity.js` | creatures and objects: moving, striking, eating, carrying, moods |
 | `VillageSystem.js` | villagers, jobs, buildings, crops, families, king's tower |
 | `AleSystem.js`, `PoxSystem.js`, `FanSystem.js` | beer and drunkards; disease; the bard's admirers |
+| `StocksSystem.js`, `SpiritSystem.js` | prisoners and turnips; what morale does |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
@@ -68,6 +69,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Monsters are mostly small, wander in from off screen, and are never placed at the start.
 - Wheat counts for nothing until it is delivered. Its carrier chooses mill or brewhouse, and can throw but not strike.
 - Drunkards are not labeled until the king works out who they are.
+- Skill belongs to the job, not the person: changing jobs starts it over. Children never go in the stocks, and pelting does no harm.
 
 ## Git
 

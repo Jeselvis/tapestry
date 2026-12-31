@@ -1,5 +1,7 @@
 import { AleSystem } from './AleSystem.js';
 import { FanSystem } from './FanSystem.js';
+import { SpiritSystem } from './SpiritSystem.js';
+import { StocksSystem } from './StocksSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
 
 const DAY_TICKS  = 5400;
@@ -101,6 +103,8 @@ export class Building {
     this.spots      = this.workers.map((_, i) => (this.family ? this.door : this._spot((i + 0.5) / this.workers.length)));
     this.settled    = 0;      // ticks a couple has been inside undisturbed
     this.houses     = def.houses ?? 0;
+    this.holds      = def.holds ?? null;     // stocks: { ticks, pelt, most }
+    this.prisoner   = null;
     this.bustle     = 0;      // 1 just after a delivery, fading to 0
     // A crop gives each worker a plot
     this.crop       = def.crop ?? null;
@@ -140,6 +144,8 @@ export class VillageSystem {
     this.raids     = new Map();   // raider -> { building, ticks }
     this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
+    this.stocks    = new StocksSystem(this);
+    this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
     this.notices   = [];     // newest last: { text, id }
@@ -265,6 +271,9 @@ export class VillageSystem {
     if (ent.focus?.name === PRIORITIES.DEFEND)     return ent.calling ? 'Answering the alarm!' : `Defending the ${ent.post?.building.crop?.label ?? 'field'}!`;
     if (ent.entState === ENTITY_STATES.ATTACK)     return 'Fighting';
     if (ent.entState === ENTITY_STATES.EAT)        return 'Eating';
+    if (ent.leaving)                               return 'Leaving for good';
+    const justice = this.stocks.describe(ent);
+    if (justice)                                   return justice;
     const devotion = this.fans?.describe(ent);
     if (devotion)                                  return devotion;
     if (ent.entState === ENTITY_STATES.WORK && this._plotOf(ent)) {
@@ -283,15 +292,33 @@ export class VillageSystem {
     if (ent.isChild)                               return 'A child, too young for work';
     if (ent.focus?.name === 'WORK')                return ent.post?.building.family ? 'At the hovel, waiting' : 'Walking to work';
     if (ent.act)                                   return ent.act.def.label ?? 'Performing';
-    if (this.rankOf(ent))                          return `On watch, ${this.rankOf(ent)}`;
+    if (ent.calling && this.rankOf(ent) && !this.jobs[ent.job].idle) return `On watch, ${this.rankOf(ent)}`;
     if (this.jobs[ent.job]?.idle)                  return this.jobs[ent.job].idle;
     return ent.job ? 'Distracted' : 'Idle, picking up loot';
+  }
+
+  // How much of their job someone has mastered, 0 to 1
+  skillOf(ent) {
+    const training = this.jobs[ent.job]?.training;
+    return training ? Math.min(1, ent.served / training.ticks) : 0;
+  }
+
+  // Skill in whole steps, worn as stars
+  starsOf(ent) {
+    const ranks = this.jobs[ent.job]?.training?.ranks ?? RANKS;
+    return Math.floor(this.skillOf(ent) * (ranks.length - 1) + 1e-9);
   }
 
   // Standing in a job that trains, or null
   rankOf(ent) {
     const training = this.jobs[ent.job]?.training;
-    return training ? RANKS.find(([share]) => ent.served / training.ticks >= share)[1] : null;
+    return training ? (training.ranks ?? RANKS)[this.starsOf(ent)] : null;
+  }
+
+  // What practice makes of one of the job's figures: its own value for a beginner,
+  // `training[key]` times that for a master
+  _practised(ent, key) {
+    return 1 + ((this.jobs[ent.job]?.training?.[key] ?? 1) - 1) * this.skillOf(ent);
   }
 
   // ------------------------------------------------------------------ work
@@ -339,12 +366,13 @@ export class VillageSystem {
     }
     ent.entState = ENTITY_STATES.WORK;
     if (ent.isDrunk && this._clock % 2) return;   // half speed
+    const pace = (this.spirits?.pace ?? 1) * this._practised(ent, 'pace');
     if (plot?.isGrowing) {
       const { crop } = ent.post.building;
-      plot.grow((1 - crop.untended) / crop.growTicks);
+      plot.grow(pace * (1 - crop.untended) / crop.growTicks);
       return;
     }
-    if (++ent.workDone < this._taskTicks(ent)) return;
+    if ((ent.workDone += pace) < this._taskTicks(ent)) return;
     ent.workDone = 0;
     if (plot) {
       const sowing = plot.growth === null;
@@ -462,9 +490,10 @@ export class VillageSystem {
     for (const ent of this.villagers) if (this.jobs[ent.job]?.training) this._train(ent);
     // One performer lifts the village. A second is just noise.
     const star = this.villagers.find(e => e.act && this.jobs[e.job]?.cheer);
-    if (star) kingdom.delta('morale', this.jobs[star.job].cheer / DAY_TICKS);
+    if (star) kingdom.delta('morale', this.jobs[star.job].cheer * this._practised(star, 'cheer') / DAY_TICKS);
 
     this.fans?.tick();
+    this.stocks.tick(this.scene.timeOfDay);
     this.ale?.tick(this.scene.timeOfDay);
     for (const ent of this.villagers) {
       if (ent.poisoned && !ent.poisonTold) this.notify(`${ent.name} is poisoned! Beer is the only cure.`);
@@ -481,6 +510,14 @@ export class VillageSystem {
 
     this._counted = this.villagers.length;
     if (kingdom.get('population') !== this._counted) kingdom.set('population', this._counted);
+    this.spirits?.tick();
+  }
+
+  // No longer one of us, though alive and well
+  dismiss(ent) {
+    this._leavePost(ent);
+    this.villagers = this.villagers.filter(e => e !== ent);
+    if (this.selected === ent) this.select(null);
   }
 
   notify(text) {
@@ -611,6 +648,7 @@ export class VillageSystem {
     ent.job      = null;
     ent.indoors  = null;
     ent.workDone = 0;
+    ent.served   = 0;      // whatever they knew of the old job is lost
   }
 
   _welcome(ent, news = name => `${name} has joined the village.`) {
@@ -632,14 +670,16 @@ export class VillageSystem {
     }
   }
 
-  // Time served makes for harder blows, up to a limit
+  // Practice makes perfect, up to a limit. Nobody learns in the stocks, or in love.
   _train(ent) {
     const { ticks, damage } = this.jobs[ent.job].training;
-    if (ent.served >= ticks) return;
+    if (ent.served >= ticks || ent.sentence || ent.idol) return;
     ent.served++;
-    const { damage: green = 1 } = this.scene.registry.get('config').entityDefs[ent.calling ?? ent.s_type];
-    ent.damage = green + (damage - green) * ent.served / ticks;
-    if (ent.served === ticks) this.notify(`${ent.name} is a veteran now.`);
+    if (damage) {
+      const { damage: green = 1 } = this.scene.registry.get('config').entityDefs[ent.calling ?? ent.s_type];
+      ent.damage = green + (damage - green) * this.skillOf(ent);
+    }
+    if (ent.served === ticks) this.notify(`${ent.name} is a ${this.rankOf(ent)} ${this.jobs[ent.job].label.toLowerCase()} now.`);
   }
 
   // Put some of the founders to work

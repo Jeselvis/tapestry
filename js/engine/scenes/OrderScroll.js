@@ -1,13 +1,15 @@
 import { StitchedScroll } from './StitchedScroll.js';
 
-const ORDER = 'ORDER';
+const ORDER  = 'ORDER';
+const STOCKS = 'STOCKS';
 
 // Unrolls beside the selected villager, listing the jobs they can be given, and the
 // king's order: wheat to the mill rather than the brewhouse or, for someone trailing
 // after a performer, back to work.
 export class OrderScroll extends StitchedScroll {
   constructor(scene, village, bottomEdge) {
-    super(scene, bottomEdge, [null, ...Object.keys(village.jobs), ...(village.ale || village.fans ? [ORDER] : [])]);
+    super(scene, bottomEdge, [null, ...Object.keys(village.jobs), ...(village.ale || village.fans ? [ORDER] : []),
+      ...(Object.values(village.cfg.buildings).some(b => b.holds) ? [STOCKS] : [])]);
     this.village  = village;
     this.shownFor = null;    // selection the scroll is open for
   }
@@ -27,6 +29,13 @@ export class OrderScroll extends StitchedScroll {
     return !ent.isChild && !ent.calling;
   }
 
+  _justice(ent) {
+    const { stocks } = this.village;
+    if (ent.sentence) return { text: ent.locked ? 'Let them out' : 'Pardon', held: true, open: true };
+    const why = ent.isChild ? null : !stocks.all.length ? 'none built' : !stocks.free.length ? 'in use' : null;
+    return { text: why ? `Stocks, ${why}` : 'To the stocks!', held: false, open: stocks.canSentence(ent) };
+  }
+
   heading() {
     const { selected } = this.village;
     return { title: selected.knownDrunk ? `${selected.name}, drunkard` : selected.name, status: this.village.describe(selected) };
@@ -34,6 +43,7 @@ export class OrderScroll extends StitchedScroll {
 
   entry(job) {
     const { selected } = this.village;
+    if (job === STOCKS) return this._justice(selected);
     if (job === ORDER && (selected.idol || !this.village.ale)) return { text: 'Back to work!', held: selected.scolded > 0, open: !!selected.idol };
     if (job === ORDER) return { text: 'To the mill!', held: selected.millOrder > 0, open: this._hauls(selected) };
     const held = selected.job === job;
@@ -47,6 +57,14 @@ export class OrderScroll extends StitchedScroll {
 
   choose(job) {
     const { selected } = this.village;
+    if (selected && job === STOCKS) {
+      if (!this.entry(STOCKS).open) return;
+      const { stocks } = this.village;
+      if (selected.sentence) stocks.release(selected);
+      else stocks.sentence(selected);
+      this.village.select(null);
+      return;
+    }
     if (selected && job === ORDER) {
       if (!this.entry(ORDER).open) return;
       if (selected.idol) this.village.fans.scold(selected);

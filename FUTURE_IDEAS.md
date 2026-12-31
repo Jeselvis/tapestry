@@ -48,17 +48,15 @@ Like the pox, but slower, and their pieces fall off as they beg.
 
 Possible shape: a leper wanders in from off stage with a bell and a bowl, and follows villagers about asking for food. Now and then a finger, an ear or an arm drops off mid-plea, and he carries on regardless. People shun him as they do the poxy. Feeding him costs food but lifts morale; driving him off is free and does the opposite. The pieces he leaves can be eaten, thrown, or pass the disease on. A villager who catches it loses pieces over days, working slower with each one.
 
-## Priest and stocks
+## Priest
 
-A priest who raises morale and hates the bard, and stocks to put people in.
+Being built: the stocks, church and grave art are ready, and his portrait is in `art/PRIEST/`.
 
-Possible shape, the priest: a job for grown men, for life, working from a church. He preaches there, which lifts morale but stops work while people listen. He also buries the dead, so they neither rot nor rise. He cannot bear the bard: if they meet, he drops everything to denounce him, and the bard plays louder. His sermons cure groupies and drunkards. If it goes on too long he demands the king put the bard in the stocks.
+A job for grown men, for life, working from a church. He preaches, which lifts morale and cures groupies and drunkards, but stops work while people listen. He buries the dead, so they neither rot nor rise.
 
-Possible shape, the stocks: a cheap building. The king sends anyone there for half a day from their scroll. Passers-by stop to throw turnips, mugs and severed heads, which lifts morale. A drunkard comes out sober and a groupie comes out cured, but the prisoner does no work, and monsters can reach him. Locking up the bard delights the priest and breaks his groupies' hearts: they weep beside him, or try to let him out.
+He hates the bard: when they meet he drops everything to denounce him, and the bard plays louder. In time he demands the king put the bard in the stocks.
 
-## Morale that matters
-
-Morale barely does anything yet: it only decides whether two events can happen. High morale could speed up work and draw settlers. Low morale could mean slacking, then people leaving. At zero, a mob marches on the tower.
+When the stocks are empty he may also order in anyone he catches sinning, for a quarter day, about once a day: drunkenness, swooning, gluttony, sloth, handling severed heads, or "excessive lute". Finding no sin, he invents one. The king can pardon them, but then the priest sulks and stops preaching. Never children, and soldiers only when no monster is about.
 
 ## Smaller things, not decided
 
@@ -66,4 +64,5 @@ Morale barely does anything yet: it only decides whether two events can happen. 
 - **More beer trouble:** hangovers, punch-ups, and satyrs who come for the brewhouse.
 - **An empty village:** everyone can die without the game ending, as long as the tower stands.
 - **Seasons and taxes:** a winter to survive, and a reason to hoard.
+- **A mob:** at zero morale, the people march on the tower with pitchforks.
 - **Undead rising:** they appear on the spot instead of climbing out of the ground.

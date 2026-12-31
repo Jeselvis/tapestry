@@ -58,12 +58,15 @@ export class VillagePanel {
       this._show(chip, !!ent);
       if (!ent) return;
       const job = village.jobs[ent.job];
-      chip.text.setText(job ? `${ent.name}, ${job.label.toLowerCase()}` : ent.isChild ? `${ent.name}, child` : ent.name);
+      const stars = '★'.repeat(village.starsOf(ent));
+      chip.text.setText(job ? `${ent.name}, ${job.label.toLowerCase()}${stars && ` ${stars}`}` : ent.isChild ? `${ent.name}, child` : ent.name);
       chip.text.setColor(ent.panic > 0 ? '#e08060' : job ? '#c8a84b' : '#f3eadb');
       chip.rect.setFillStyle(ent === chosen ? PALETTE.sepia : PALETTE.darkSepia);
     });
 
-    this.hint.setText(village.placingHint() ?? 'Click a villager to give them a job.');
+    const skill = chosen && village.starsOf(chosen) && !village.jobs[chosen.job].forLife
+      ? `${chosen.name} is ${village.rankOf(chosen) === 'expert' ? 'an' : 'a'} ${village.rankOf(chosen)} ${village.jobs[chosen.job].label.toLowerCase()}. A new job means starting over.` : null;
+    this.hint.setText(village.placingHint() ?? skill ?? 'Click a villager to give them a job.');
     this.scroll.update(delta);
     if (this.sells) {
       this.build.text.setText(village.placing ? 'Cancel' : 'Build');

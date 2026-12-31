@@ -1,4 +1,4 @@
-import { SCREEN, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, PRIORITIES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
+import { SCREEN, STITCH, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, PRIORITIES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
@@ -107,6 +107,10 @@ export class LayerScene extends Phaser.Scene {
 
     const hits = ProjectileSystem.checkHits(this.projectiles, this.layers);
     for (const { projectile, entity } of hits) {
+      if (projectile.mark) {
+        this.village.stocks.pelted(entity);
+        continue;
+      }
       entity.takeDamage(projectile.damage, projectile.owner);
       if (projectile.poxy) this.pox?.expose(entity);
       if (projectile.ale) this._soak(entity);
@@ -133,7 +137,7 @@ export class LayerScene extends Phaser.Scene {
         // Dismembered: its pieces stand in for it
         // A staggering drunk is drawn with a stein already in hand
         const inArt = ent.s_type === 'STEIN' && ent.carrier?.isDrunk && this.anims.exists(`${ent.carrier.art}_STAGGERING`);
-        if (ent.dismembered || ent.indoors || inArt) ent.sprite.setVisible(false);
+        if (ent.dismembered || ent.indoors || inArt || this._drawnInStocks(ent)) ent.sprite.setVisible(false);
         else if (!ent.sprite.visible) ent.sprite.setVisible(true);
 
         const flipped = ent.direction === DIRECTIONS.EAST;
@@ -226,6 +230,14 @@ export class LayerScene extends Phaser.Scene {
     proj.ale = objDef.ale ?? false;
     if (objDef.sturdy) proj.lands = obj.s_type;
     return proj;
+  }
+
+  // Throw something harmless at someone in the stocks: what they hold, or a turnip
+  toss(ent, target, carried) {
+    const proj = carried
+      ? this.throwCarried(ent, target)
+      : this._launch('TURNIP', { speed: 5, width: 14, height: 18, texture: 'plant', spriteScale: 0.32 }, ent, target);
+    proj.mark = target;
   }
 
   // Spawn any entity or SmartObj type at an exact spot.
@@ -378,6 +390,40 @@ export class LayerScene extends Phaser.Scene {
   }
 
   // Job colors, work progress, and the selected villager's name
+  // Little stitched stars over someone's head: how good they are at their job
+  _drawStars(g, x, y, count, scale) {
+    const r = 4.5 * scale;
+    for (let i = 0; i < count; i++) {
+      const cx = x + (i - (count - 1) / 2) * r * 2.3;
+      const points = Array.from({ length: 10 }, (_, k) => {
+        const reach = k % 2 ? r * 0.45 : r;
+        const angle = -Math.PI / 2 + k * Math.PI / 5;
+        return { x: cx + reach * Math.cos(angle), y: y + reach * Math.sin(angle) };
+      });
+      g.fillStyle(STITCH.ochre, 1).fillPoints(points, true);
+      g.lineStyle(1, STITCH.navy, 1).strokePoints(points, true);
+    }
+  }
+
+  // The image of this one locked up, if there is any
+  _stocksArt(ent) {
+    const key = `${ent.sentence?.building.type}_${ent.skin?.art ?? ent.s_type}`.toLowerCase();
+    return this.textures.exists(key) ? key : null;
+  }
+
+  _drawnInStocks(ent) {
+    return ent.locked && !!this._stocksArt(ent);
+  }
+
+  _renderStocks(building) {
+    const { sprite, prisoner, type } = building;
+    if (!sprite.setTexture) return;
+    const key = (prisoner?.locked && this._stocksArt(prisoner)) || type.toLowerCase();
+    if (sprite.texture.key !== key) sprite.setTexture(key);
+    if (prisoner?.locked && prisoner.poxy) sprite.setTint(SICKLY);
+    else sprite.clearTint();
+  }
+
   _renderVillage() {
     this._renderCrops();
     this._renderGhost();
@@ -390,6 +436,7 @@ export class LayerScene extends Phaser.Scene {
         building.bustle = Math.max(0, building.bustle - 0.005);
       }
       if (building.family) this._shake(building);
+      if (building.holds) this._renderStocks(building);
       if (building.settled > 0) {
         const { groundY, scale } = this.layers[building.layerIndex];
         const top = groundY - building.height * scale - 8;
@@ -413,9 +460,10 @@ export class LayerScene extends Phaser.Scene {
         g.fillStyle(PALETTE.ink, 0.35).fillRect(ent.x, top - 8, w, 4);
         g.fillStyle(PALETTE.mossGreen, 1).fillRect(ent.x, top - 8, w * this.village.progress(ent), 4);
       }
+      if (!ent.locked) this._drawStars(g, ent.x + w / 2, top - 14 * scale, this.village.starsOf(ent), scale);
       if (ent === this.village.selected) {
         g.lineStyle(2, PALETTE.bloodRed, 1).strokeRect(ent.x - 3, top - 3, w + 6, ent.height * scale + 6);
-        this.nameTag.setPosition(ent.x + w / 2, top - 10).setText(ent.name);
+        this.nameTag.setPosition(ent.x + w / 2, top - (this.village.starsOf(ent) ? 20 * scale : 10)).setText(ent.name);
       }
     }
     this.nameTag.setVisible(!!this.village.selected);

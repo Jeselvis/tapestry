@@ -48,6 +48,9 @@ export const AISystem = {
     if (name === PRIORITIES.HIDE)   return [scene?.village?.shelterFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DRINK)  return [scene?.village?.ale?.tapFor(ent)].filter(Boolean);
     if (name === PRIORITIES.FOLLOW) return [scene?.village?.fans?.goalFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.SERVE)  return [scene?.village?.stocks.goalFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.JEER)   return [scene?.village?.stocks.targetFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.LEAVE)  return [ent.leaving].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
@@ -92,6 +95,12 @@ export const AISystem = {
       if (ent.indoors) continue;   // the village decides when they come out
 
       ent.tickTimers();
+      if (ent.locked) {
+        ent.stopAct?.();
+        ent.panic    = 0;
+        ent.entState = ENTITY_STATES.IDLE;
+        continue;
+      }
       ent.advanceRow();
 
       // Stand by a fresh kill until it is a corpse, unless hurt or frightened
@@ -311,6 +320,23 @@ export const AISystem = {
       case PRIORITIES.FOLLOW:
         if (!target || scene?.village?.fans?.goalFor(ent) !== target) return false;
         return scene.village.fans.follow(ent, target, () => AISystem.approach(ent, target));
+
+      case PRIORITIES.SERVE:
+        if (!target || scene?.village?.stocks.goalFor(ent) !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        scene.village.stocks.lock(ent);
+        return true;
+
+      case PRIORITIES.JEER:
+        if (!target || scene?.village?.stocks.targetFor(ent) !== target) return false;
+        scene.village.stocks.jeer(ent, target);
+        return true;
+
+      case PRIORITIES.LEAVE:
+        if (!target || ent.leaving !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        scene.village.spirits.depart(ent);
+        return true;
 
       case PRIORITIES.SIEGE:
         if (scene?.village?.siegeFor(ent) !== target) return false;

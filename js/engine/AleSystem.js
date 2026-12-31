@@ -104,6 +104,14 @@ export class AleSystem {
     else if (stein) stein.hp = 0;
   }
 
+  // A spell in the stocks sobers anyone up. Says so if there was need.
+  reform(ent) {
+    const needed = ent.isDrunk || ent.drunkard;
+    ent.pints = ent.thirst = ent.habit = ent.badBrews = 0;
+    ent.drunkard = ent.knownDrunk = false;
+    return needed ? 'sober' : null;
+  }
+
   // ------------------------------------------------------------------ private
 
   _thirst(ent, pints) {

@@ -45,6 +45,7 @@ export class FanSystem {
     ent.trailing = !this._beside(ent, target, ent.trailing ? gap : gap + FANS.SLACK);
     if (ent.trailing) return approach();
 
+    if (target.locked) return this._stand(ent, target, ENTITY_STATES.WEEP);
     const { act } = target;
     if (act?.def.swoon && ent.swoonedAt !== act) {
       ent.swoonedAt = act;
@@ -66,7 +67,16 @@ export class FanSystem {
     if (ent.entState === ENTITY_STATES.SWOON) return 'Swooning!';
     if (ent.entState === ENTITY_STATES.CHEER) return `Cheering for ${ent.idol?.name}`;
     if (ent.focus?.name !== 'FOLLOW')         return null;
-    return ent.woe > 0 ? `Weeping for ${ent.mourns.name}` : `Trailing after ${ent.idol?.name}`;
+    return ent.woe > 0 || ent.idol?.locked ? `Weeping for ${(ent.mourns ?? ent.idol).name}` : `Trailing after ${ent.idol?.name}`;
+  }
+
+  // A spell in the stocks clears the head. Says so if there was anything to clear.
+  reform(ent) {
+    if (!ent.idol) return null;
+    const { name } = ent.idol;
+    ent.wary = FANS.WARY;
+    this._forget(ent);
+    return `over ${name}`;
   }
 
   // ------------------------------------------------------------------ private
