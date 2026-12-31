@@ -1,3 +1,4 @@
+import { AISystem } from './AISystem.js';
 import { ENTITY_STATES, FANS, rowScale } from './constants.js';
 
 // Admirers. A performer whose job has `fans` may win over someone watching, who then
@@ -33,27 +34,27 @@ export class FanSystem {
   // One tick of devotion. `approach` walks toward the target.
   follow(ent, target, approach) {
     if (ent.woe > 0) {
-      if (!this._beside(ent, target, FANS.GAP)) return approach();
-      return this._stand(ent, target, ENTITY_STATES.WEEP);
+      if (!AISystem.beside(ent, target, FANS.GAP)) return approach();
+      return AISystem.stand(ent, target, ENTITY_STATES.WEEP);
     }
-    if (ent.faint > 0) return this._stand(ent, target, ENTITY_STATES.SWOON);
+    if (ent.faint > 0) return AISystem.stand(ent, target, ENTITY_STATES.SWOON);
 
     // Each keeps her own distance, so they do not stand on one another. Once settled,
     // she lets the idol drift a little before setting off again.
     const place = this.village.villagers.filter(e => e.idol === target).indexOf(ent);
     const gap   = FANS.GAP * (1 + Math.max(0, place));
-    ent.trailing = !this._beside(ent, target, ent.trailing ? gap : gap + FANS.SLACK);
+    ent.trailing = !AISystem.beside(ent, target, ent.trailing ? gap : gap + FANS.SLACK);
     if (ent.trailing) return approach();
 
-    if (target.locked) return this._stand(ent, target, ENTITY_STATES.WEEP);
+    if (target.locked) return AISystem.stand(ent, target, ENTITY_STATES.WEEP);
     const { act } = target;
     if (act?.def.swoon && ent.swoonedAt !== act) {
       ent.swoonedAt = act;
       ent.faint     = FANS.FAINT;
       ent.actCount++;            // starts the animation over
-      return this._stand(ent, target, ENTITY_STATES.SWOON);
+      return AISystem.stand(ent, target, ENTITY_STATES.SWOON);
     }
-    return this._stand(ent, target, act ? ENTITY_STATES.CHEER : ENTITY_STATES.IDLE);
+    return AISystem.stand(ent, target, act ? ENTITY_STATES.CHEER : ENTITY_STATES.IDLE);
   }
 
   // The king orders her back to work. She obeys, for a while.
@@ -135,19 +136,5 @@ export class FanSystem {
     ent.faint    = 0;
     ent.trailing = false;
     ent.lookAgain();
-  }
-
-  // Settled on the same row, with no more than `gap` px of ground between them
-  _beside(ent, target, gap) {
-    if (ent.layerIndex !== target.layerIndex || ent.isBetweenRows) return false;
-    const apart = Math.max(target.x - (ent.x + ent.drawnWidth), ent.x - (target.x + target.drawnWidth));
-    return apart <= gap * rowScale(ent.layerIndex);
-  }
-
-  _stand(ent, target, state) {
-    ent.face(target);
-    ent.entState = state;
-    ent.holdX    = true;
-    return true;
   }
 }

@@ -48,16 +48,6 @@ Like the pox, but slower, and their pieces fall off as they beg.
 
 Possible shape: a leper wanders in from off stage with a bell and a bowl, and follows villagers about asking for food. Now and then a finger, an ear or an arm drops off mid-plea, and he carries on regardless. People shun him as they do the poxy. Feeding him costs food but lifts morale; driving him off is free and does the opposite. The pieces he leaves can be eaten, thrown, or pass the disease on. A villager who catches it loses pieces over days, working slower with each one.
 
-## Priest
-
-Being built: the stocks, church and grave art are ready, and his portrait is in `art/PRIEST/`.
-
-A job for grown men, for life, working from a church. He preaches, which lifts morale and cures groupies and drunkards, but stops work while people listen. He buries the dead, so they neither rot nor rise.
-
-He hates the bard: when they meet he drops everything to denounce him, and the bard plays louder. In time he demands the king put the bard in the stocks.
-
-When the stocks are empty he may also order in anyone he catches sinning, for a quarter day, about once a day: drunkenness, swooning, gluttony, sloth, handling severed heads, or "excessive lute". Finding no sin, he invents one. The king can pardon them, but then the priest sulks and stops preaching. Never children, and soldiers only when no monster is about.
-
 ## Smaller things, not decided
 
 - **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.

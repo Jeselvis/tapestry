@@ -1,7 +1,7 @@
 import { ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
 // States that last only while something is being acted on
-const BUSY = ['ATTACK', 'EAT', 'WORK', 'DRINK', 'CHEER', 'SWOON', 'WEEP'].map(s => ENTITY_STATES[s]);
+const BUSY = ['ATTACK', 'EAT', 'WORK', 'DRINK', 'CHEER', 'SWOON', 'WEEP', 'PREACH', 'DENOUNCE'].map(s => ENTITY_STATES[s]);
 
 export const AISystem = {
 
@@ -50,6 +50,8 @@ export const AISystem = {
     if (name === PRIORITIES.FOLLOW) return [scene?.village?.fans?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SERVE)  return [scene?.village?.stocks.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.JEER)   return [scene?.village?.stocks.targetFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.DUTY)   return [scene?.village?.clergy?.goalFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.LISTEN) return [scene?.village?.clergy?.sermonFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LEAVE)  return [ent.leaving].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
@@ -199,6 +201,21 @@ export const AISystem = {
     return true;
   },
 
+  // Settled on the target's row, with no more than `gap` px of ground between them
+  beside(ent, target, gap) {
+    if (ent.layerIndex !== target.layerIndex || ent.isBetweenRows) return false;
+    const apart = Math.max(target.x - (ent.x + ent.drawnWidth), ent.x - (target.x + target.drawnWidth));
+    return apart <= gap * rowScale(ent.layerIndex);
+  },
+
+  // Stay put, facing the target
+  stand(ent, target, state) {
+    ent.face(target);
+    ent.entState = state;
+    ent.holdX    = true;
+    return true;
+  },
+
   // Get out of someone's way: step onto a neighbouring row while still walking,
   // or turn back if the entity cannot change rows.
   sidestep(ent, target) {
@@ -331,6 +348,14 @@ export const AISystem = {
         if (!target || scene?.village?.stocks.targetFor(ent) !== target) return false;
         scene.village.stocks.jeer(ent, target);
         return true;
+
+      case PRIORITIES.DUTY:
+        if (!target || scene?.village?.clergy?.goalFor(ent) !== target) return false;
+        return scene.village.clergy.act(ent, target, () => AISystem.approach(ent, target));
+
+      case PRIORITIES.LISTEN:
+        if (!target || scene?.village?.clergy?.sermonFor(ent) !== target) return false;
+        return scene.village.clergy.listen(ent, target, () => AISystem.approach(ent, target));
 
       case PRIORITIES.LEAVE:
         if (!target || ent.leaving !== target) return false;

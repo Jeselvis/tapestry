@@ -33,6 +33,8 @@ export const ENTITY_STATES = {
   CHEER:    'CHEERING',
   SWOON:    'SWOONING',
   WEEP:     'WEEPING',
+  PREACH:   'PREACHING',
+  DENOUNCE: 'DENOUNCING',
   ACT:      'ACTING',    // performing one of its `acts`
   DYING:    'DYING',
   DEAD:     'DEAD',
@@ -94,6 +96,16 @@ export const FANS = { REACH: 260, GAP: 22, SLACK: 26, FADE: 5400, WARY: 5400, SC
 // NIGHT (0 to 1 through the day) an admirer frees him with chance RESCUE per tick.
 export const STOCKS = { REACH: 220, WAIT: 900, JEER: 55, NIGHT: 0.8, RESCUE: 1 / 700, ROW_SPEED: 0.015 };
 
+// The priest. REACH is how far he sees sin and is heard, GAP how close he stands (px at
+// full scale). LASTS is how many ticks each duty takes once he gets there, PATIENCE when
+// he gives up on it. SAVES is the chance a sermon cures each sinner listening, TEMPER
+// how many times he denounces his enemy before making demands, FEUD the ticks between.
+export const CLERGY = {
+  REACH: 300, GAP: 26, PATIENCE: 2400, SAVES: 0.5, TEMPER: 3, FEUD: 1500, PARDON: 2, PINTS: 4,
+  LASTS: { preach: 780, bury: 300, accuse: 150, denounce: 320 },
+  SENTENCE: 1350, GRAVE: 10800,
+};
+
 // Venom builds up bite by bite and wears off at 1 per FADE ticks. At DEADLY it takes
 // hold, costing HURT hp every EVERY ticks until it falls below SAFE. Beer cures it.
 export const VENOM = { DEADLY: 3, SAFE: 2, FADE: 1200, HURT: 0.5, EVERY: 240 };
@@ -137,6 +149,8 @@ export const PRIORITIES = {
   SERVE:      'SERVE',
   JEER:       'JEER',
   LEAVE:      'LEAVE',
+  DUTY:       'DUTY',
+  LISTEN:     'LISTEN',
   SHUN:       'SHUN',
   WANDER:     'WANDER',
 };

@@ -1,4 +1,5 @@
 import { AleSystem } from './AleSystem.js';
+import { ClergySystem } from './ClergySystem.js';
 import { FanSystem } from './FanSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
@@ -145,6 +146,7 @@ export class VillageSystem {
     this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
     this.stocks    = new StocksSystem(this);
+    this.clergy    = Object.values(this.jobs).some(j => j.clergy) ? new ClergySystem(this) : null;
     this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
@@ -229,8 +231,15 @@ export class VillageSystem {
   freeSlots(jobName, ent = null) {
     if (ent?.isChild || (ent && this.jobs[ent.job]?.forLife)) return 0;
     const { becomes, only } = this.jobs[jobName];
+    if (becomes && this.lacks(jobName)) return 0;
     if (becomes) return !only || !ent?.skin?.names || ent.skin.names === only ? Infinity : 0;
     return this._workplaces(jobName).reduce((n, b) => n + b.workers.filter((_, i) => this._admits(b, i, ent)).length, 0);
+  }
+
+  // Some jobs `need` a building, one each. True if there is none to spare.
+  lacks(jobName) {
+    const { needs } = this.jobs[jobName];
+    return !!needs && this.buildings.filter(b => b.type === needs).length <= this.villagers.filter(e => e.job === jobName).length;
   }
 
   // Villagers the hovels have beds for
@@ -274,6 +283,8 @@ export class VillageSystem {
     if (ent.leaving)                               return 'Leaving for good';
     const justice = this.stocks.describe(ent);
     if (justice)                                   return justice;
+    const holy = this.clergy?.describe(ent);
+    if (holy)                                      return holy;
     const devotion = this.fans?.describe(ent);
     if (devotion)                                  return devotion;
     if (ent.entState === ENTITY_STATES.WORK && this._plotOf(ent)) {
@@ -317,7 +328,7 @@ export class VillageSystem {
 
   // What practice makes of one of the job's figures: its own value for a beginner,
   // `training[key]` times that for a master
-  _practised(ent, key) {
+  practised(ent, key) {
     return 1 + ((this.jobs[ent.job]?.training?.[key] ?? 1) - 1) * this.skillOf(ent);
   }
 
@@ -366,7 +377,7 @@ export class VillageSystem {
     }
     ent.entState = ENTITY_STATES.WORK;
     if (ent.isDrunk && this._clock % 2) return;   // half speed
-    const pace = (this.spirits?.pace ?? 1) * this._practised(ent, 'pace');
+    const pace = (this.spirits?.pace ?? 1) * this.practised(ent, 'pace');
     if (plot?.isGrowing) {
       const { crop } = ent.post.building;
       plot.grow(pace * (1 - crop.untended) / crop.growTicks);
@@ -490,10 +501,11 @@ export class VillageSystem {
     for (const ent of this.villagers) if (this.jobs[ent.job]?.training) this._train(ent);
     // One performer lifts the village. A second is just noise.
     const star = this.villagers.find(e => e.act && this.jobs[e.job]?.cheer);
-    if (star) kingdom.delta('morale', this.jobs[star.job].cheer * this._practised(star, 'cheer') / DAY_TICKS);
+    if (star) kingdom.delta('morale', this.jobs[star.job].cheer * this.practised(star, 'cheer') / DAY_TICKS);
 
     this.fans?.tick();
     this.stocks.tick(this.scene.timeOfDay);
+    this.clergy?.tick();
     this.ale?.tick(this.scene.timeOfDay);
     for (const ent of this.villagers) {
       if (ent.poisoned && !ent.poisonTold) this.notify(`${ent.name} is poisoned! Beer is the only cure.`);

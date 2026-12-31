@@ -50,7 +50,9 @@ export class OrderScroll extends StitchedScroll {
     const { forLife, only } = this.village.jobs[job] ?? {};
     if (this.village.jobs[selected.job]?.forLife && !held) return { text: job ? this.village.jobs[job].label : 'No job', held, open: false };
     const free = job ? this.village.freeSlots(job, selected) : 1;
-    const room = forLife && free ? 'for life' : only && !free ? `${only} only` : free ? `${free} free` : 'full';
+    const { needs } = this.village.jobs[job] ?? {};
+    const missing = needs && !free && this.village.lacks(job) && `no ${this.village.cfg.buildings[needs].label.toLowerCase()}`;
+    const room = missing || (forLife && free ? 'for life' : only && !free ? `${only} only` : free ? `${free} free` : 'full');
     const text = job ? `${this.village.jobs[job].label}${held ? '' : `, ${room}`}` : 'No job';
     return { text, held, open: held || free > 0 };
   }
@@ -60,7 +62,10 @@ export class OrderScroll extends StitchedScroll {
     if (selected && job === STOCKS) {
       if (!this.entry(STOCKS).open) return;
       const { stocks } = this.village;
-      if (selected.sentence) stocks.release(selected);
+      if (selected.sentence) {
+        this.village.clergy?.pardoned(selected);
+        stocks.release(selected);
+      }
       else stocks.sentence(selected);
       this.village.select(null);
       return;

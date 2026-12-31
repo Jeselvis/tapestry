@@ -122,6 +122,11 @@ export class Entity {
     this.leaving  = null;    // the edge they are walking out to
     this.departed = false;
 
+    // Holy orders (see ClergySystem)
+    this.duty  = null;       // { kind, target, ticks, begun }
+    this.waits = null;       // ticks until each duty comes round again
+    this.sulk  = 0;
+
     // Moods
     this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
     this.hungerTicks = def.hungerTicks ?? TIMING.HUNGER;
@@ -281,6 +286,14 @@ export class Entity {
   }
 
   // Finished, or interrupted
+  // Launch straight into the act marked `defiant`, if there is one
+  provoke() {
+    const def = this.isAlive && !this.sentence && this.acts?.find(a => a.defiant);
+    if (!def) return;
+    this.act = { def, ticks: 0 };
+    this.actCount++;
+  }
+
   stopAct() {
     if (!this.act) return;
     this.act      = null;

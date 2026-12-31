@@ -222,10 +222,10 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
-  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD'],
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
 
   // Passive world objects loaded as single images
   staticImages: [
@@ -256,9 +256,11 @@ export const GAME_CONFIG = {
     { key: 'quarry',     path: '/public/res/quarry.png',     smooth: true },
     { key: 'log',        path: '/public/res/log.png',        smooth: true },
     { key: 'stone',      path: '/public/res/stone.png',      smooth: true },
-    ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier'].map(who => (
+    ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier', '_priest'].map(who => (
       { key: `stocks${who}`, path: `/public/res/stocks${who}.png`, smooth: true }
     )),
+    { key: 'church', path: '/public/res/church.png', smooth: true },
+    { key: 'grave',  path: '/public/res/grave.png',  smooth: true },
     { key: 'field',   path: '/public/res/field.png',   smooth: true },
     { key: 'grain',   path: '/public/res/grain.png',   smooth: true },
     { key: 'wheat_1', path: '/public/res/wheat_1.png', smooth: true },
@@ -431,6 +433,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.LEAVE,      score: 4.6 },   // the fed up
         { name: PRIORITIES.DRINK,      score: 4.2 },
         { name: PRIORITIES.JEER,       score: 4.15 },
+        { name: PRIORITIES.LISTEN,     score: 4.12 },
         { name: PRIORITIES.FOLLOW,     score: 4.1 },   // the besotted
         { name: PRIORITIES.WORK,       score: 4 },
         { name: PRIORITIES.GREED,      score: 3 },
@@ -462,6 +465,23 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
+    PRIEST: {
+      e_type: 'Entity',
+      QP: [QP.IS_FRIENDLY],
+      color: 0x2a3a5a,
+      faction: 'village',
+      initHP: 3, maxHP: 3,
+      height: 66, width: 30,
+      spriteScale: 0.48,
+      sight: 8, speed: 0.85,     // strides: sinners do not wait
+      rowSight: 1, rowSpeed: 0.015,
+      priorities: [
+        { name: PRIORITIES.SURVIVAL, score: 5 },
+        { name: PRIORITIES.SERVE,    score: 4.7 },
+        { name: PRIORITIES.DUTY,     score: 4 },
+        { name: PRIORITIES.DRINK,    score: 3 },
+      ],
+    },
     BARD: {
       e_type: 'Entity',
       QP: [QP.IS_FRIENDLY, 'IS_LOUD'],
@@ -476,7 +496,7 @@ export const GAME_CONFIG = {
       actGap: [240, 600],
       acts: [
         { name: 'PLAYING', label: 'Singing',         ticks: 320, fps: 5,  weight: 3 },
-        { name: 'ROCKING', label: 'Rocking out!',    ticks: 270, fps: 11, weight: 2 },
+        { name: 'ROCKING', label: 'Rocking out!',    ticks: 270, fps: 11, weight: 2, defiant: true },
         { name: 'SLIDING', label: 'Showing off',     ticks: 84,  fps: 6,  weight: 1.5, once: true, move: 1.8, swoon: true },
       ],
       priorities: [
@@ -497,6 +517,7 @@ export const GAME_CONFIG = {
     STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
     MUG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
     GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
+    GRAVE:      { e_type: 'SmartObj', QP: [], color: 0x7a5a3a, spriteScale: 0.5, hp: 2, height: 32, width: 40 },
     LOG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x7a4a2c, spriteScale: 0.5, sturdy: true, hp: 2, height: 22, width: 39 },
     STONE:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
   },
@@ -569,6 +590,15 @@ export const GAME_CONFIG = {
                  training: { ticks: 21600, cheer: 1.6 },
                  // Now and then someone watching is smitten, and will not work until she is over him
                  fans: { who: 'women', chance: 0.15, max: 3, complaint: 'Why is nobody in the FIELDS?!' } },
+      // Preaches daily, buries the dead, loathes the bard, and arrests sinners when the
+      // stocks are empty: the crimes he knows, worst first
+      PRIEST:  { label: 'Priest', color: 0x2a3a5a, becomes: 'PRIEST', only: 'men', forLife: true, needs: 'CHURCH', idle: 'Looking for sin',
+                 training: { ticks: 21600, cheer: 1.6 },
+                 clergy: {
+                   cheer: 0.6, most: 4, burial: 2, grave: 'GRAVE', hates: 'BARD',
+                   crimes: { lute: 'excessive lute', drunk: 'drunkenness', swoon: 'lewd swooning', greed: 'gluttony', heads: 'handling a severed head', sloth: 'sloth' },
+                   inventions: ['humming', 'smiling on a weekday', 'an immodest elbow', 'owning a suspicious turnip', 'whistling at a cow', 'thinking'],
+                 } },
     },
     buildings: {
       // The king lives here. If it falls, the game is over.
@@ -595,6 +625,7 @@ export const GAME_CONFIG = {
       // Farmers choose between this and the mill
       BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
                     yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 } },
+      CHURCH:     { label: 'Church', color: 0xcfc4a4, width: 137, height: 129, spriteScale: 0.5, doorAt: 0.58, cost: { wood: 30, stone: 25 } },
       // Half a day of turnips. Sobers up drunkards and cures the besotted.
       STOCKS:     { label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5, cost: { wood: 10 },
                     holds: { ticks: 2700, pelt: 0.25, most: 4 } },

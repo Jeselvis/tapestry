@@ -1,0 +1,256 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 120
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 49,
+    "y": 0,
+    "w": 45,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 114
+   }
+  },
+  "LOWER": {
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 45,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 45,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 45,
+    "h": 79
+   }
+  },
+  "UPPER": {
+   "frame": {
+    "x": 143,
+    "y": 0,
+    "w": 43,
+    "h": 75
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 43,
+    "h": 75
+   },
+   "sourceSize": {
+    "w": 43,
+    "h": 75
+   }
+  },
+  "ARM": {
+   "frame": {
+    "x": 188,
+    "y": 0,
+    "w": 29,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 48
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 219,
+    "y": 0,
+    "w": 25,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 25,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 25,
+    "h": 26
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 246,
+    "y": 0,
+    "w": 24,
+    "h": 13
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 13
+   },
+   "sourceSize": {
+    "w": 24,
+    "h": 13
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 272,
+    "y": 0,
+    "w": 20,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 11
+   }
+  }
+ },
+ "parts": {
+  "HEAD": {
+   "x": 2.1,
+   "h": 124.5,
+   "jx": -0.6,
+   "jy": 9.5,
+   "bites": 2
+  },
+  "ARM": {
+   "x": -9.2,
+   "h": 86.6,
+   "jx": -1.0,
+   "jy": -20.0,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -9.0,
+   "h": 6.2,
+   "jx": 3.7,
+   "jy": -2.2,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": 13.2,
+   "h": 6.0,
+   "jx": -1.0,
+   "jy": -2.3,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": -0.7,
+   "h": 62.8,
+   "jx": 2.2,
+   "jy": -52.1,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": -0.3,
+   "h": 59.8,
+   "jx": 1.8,
+   "jy": -55.1,
+   "bites": 2
+  },
+  "LOWER": {
+   "x": 0.8,
+   "h": 39.2,
+   "jx": -0.8,
+   "jy": -33.9,
+   "bites": 2
+  },
+  "UPPER": {
+   "x": -2.3,
+   "h": 100.0,
+   "jx": 2.3,
+   "jy": 26.9,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "halve": {
+   "weight": 20,
+   "walks": "LOWER",
+   "flies": [
+    "UPPER"
+   ]
+  },
+  "burst": {
+   "weight": 30,
+   "drops": "TORSO",
+   "flies": [
+    "HEAD",
+    "ARM",
+    "LEG_B",
+    "LEG_A"
+   ]
+  }
+ },
+ "meta": {
+  "image": "PRIEST_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

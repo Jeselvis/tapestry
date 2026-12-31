@@ -127,6 +127,7 @@ smartObjDefs: {
 | `HIDE` | small children run into the nearest home (see §3g) |
 | `DRINK` | go for a beer in the evening, or when poisoned (see §3g) |
 | `FOLLOW` | trail after a performer she is besotted with, or mourn him (see §3g) |
+| `DUTY`, `LISTEN` | go about a priest's work; stop for a sermon (see §3g) |
 | `SERVE`, `JEER`, `LEAVE` | walk to the stocks; throw things at whoever is in them; walk out for good (see §3g) |
 | `SHUN` | keep clear of allies with the pox (see §3i) |
 | `WANDER` | (reserved, no behaviour yet) |
@@ -167,7 +168,7 @@ All optional, set on an entity def:
 | `hitAndRun: 80` | after each hit, flees for this many ticks, then turns back |
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
 | `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
-| `acts: [{ name, ticks, fps, weight, once, move }]` | stops now and then to perform one, picked by `weight`, playing the animation called `name`. `once` plays it a single time, `move` slides forward mid-act. Danger or a blow interrupts. `actGap: [240, 600]` sets the ticks between acts. The bard is the example |
+| `acts: [{ name, ticks, fps, weight, once, move, defiant }]` | stops now and then to perform one, picked by `weight`, playing the animation called `name`. `once` plays it a single time, `defiant` marks the one played back at a priest who denounces him. `move` slides forward mid-act. Danger or a blow interrupts. `actGap: [240, 600]` sets the ticks between acts. The bard is the example |
 | `hover: 24` | drawn flying this high; lands to eat |
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
 | `color: 0x7a1a1a` | placeholder colour when there is no art |
@@ -199,6 +200,8 @@ Optional. Leave `village` out of the config and none of this runs.
 - `seat: { hp, repair: { cost, hp } }` on a building makes it the king's tower. Enemies with a `SIEGE` priority attack it when it is within their `sight` (either side) and `rowSight`; the first blow calls everyone with `DEFEND`. If it falls, the game is over. `repair` adds a "Mend tower" line to the Build scroll. Only one building may have a seat.
 - The king on the tower is drawn with images `king_body`, `king_arm`, `king_flag` and the poses `king_gloat` (births), `king_grief` (deaths), and `king_up`, `king_wave`, `king_fury`, `king_cower` (under attack). His arm points at the spot being built on, or the selected villager, and he speaks the village news. Call `scene.village.feel('gloat')` or `'grief'` to make him react to something else.
 - `yields: { GRAIN: { beer: 6 } }` on a store says what goods turn into there, passed to `onDeliver` as `store.yields`. When several stores accept the same goods and one yields `beer`, each villager picks where to take a load, by what the village lacks, distance and taste.
+- `needs: 'CHURCH'` on a job means one such building per worker.
+- `clergy: { cheer, most, burial, grave, hates, crimes, inventions }` on a job makes a priest. Once a day he preaches at his church: `cheer` is morale per listener, up to `most`. He buries dead villagers for `burial` morale each and leaves a `grave` object. He denounces whoever holds the job he `hates`, and in time demands the stocks for them. When the stocks are empty he charges someone he can see: `crimes` names each offence (`lute`, `drunk`, `swoon`, `greed`, `heads`, `sloth`), worst first, and `inventions` are used when nobody has sinned for two days. His creature needs `DUTY` and `SERVE` priorities and `PREACHING` and `DENOUNCING` animations; villagers need `LISTEN`. Timings are `CLERGY` in `constants.js`.
 - `holds: { ticks, pelt, most }` on a building makes it the stocks. The king sends anyone but a child there from their scroll, for `ticks`. Creatures need a `SERVE` priority to go, and villagers a `JEER` one to throw things: `pelt` is the morale gained per hit, `most` the limit per prisoner. Images named `<building>_<sheet>`, such as `stocks_bard`, show who is locked in.
 - `village.spirits: { slow, quick, low, high, leave, arrive }` gives morale its effects: working pace at 0 and 100 (1 at 50), the morale below which people leave and above which they come, and how many a day. Leavers need a `LEAVE` priority.
 - `village.ale: { drunkards, morale, dry, evening }` turns on drinking, once a building yields beer. Villagers with a `DRINK` priority drink at `evening` (0 to 1 through the day): `morale` gained per pint, `dry` lost for each one still thirsty at dawn. `drunkards` is the share of newcomers who always choose beer; heavy drinkers join them, and two dry days cure it. The order scroll gains "To the mill!", which drunkards obey for one day.

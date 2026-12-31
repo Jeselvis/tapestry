@@ -31,6 +31,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `VillageSystem.js` | villagers, jobs, buildings, crops, families, king's tower |
 | `AleSystem.js`, `PoxSystem.js`, `FanSystem.js` | beer and drunkards; disease; the bard's admirers |
 | `StocksSystem.js`, `SpiritSystem.js` | prisoners and turnips; what morale does |
+| `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
@@ -70,6 +71,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Wheat counts for nothing until it is delivered. Its carrier chooses mill or brewhouse, and can throw but not strike.
 - Drunkards are not labeled until the king works out who they are.
 - Skill belongs to the job, not the person: changing jobs starts it over. Children never go in the stocks, and pelting does no harm.
+- The priest arrests only when the stocks are empty, about once a day, and leaves soldiers alone while a monster is about. The king can always pardon.
 
 ## Git
 
