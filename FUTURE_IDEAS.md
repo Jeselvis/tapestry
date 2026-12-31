@@ -48,6 +48,12 @@ Women become infatuated with the bard and trail after him, refusing to work.
 
 Possible shape: each performance has a small chance of smiting someone watching. She leaves her post, follows him from row to row and swoons at knee slides. The king notices: "Why is nobody in the FIELDS?" It wears off if he is away long enough, or at once if he dies, with much weeping. This gives the bard a real price, and a rival minstrel (see above) could steal his following.
 
+## Lepers
+
+Like the pox, but slower, and their pieces fall off as they beg.
+
+Possible shape: a leper wanders in from off stage with a bell and a bowl, and follows villagers about asking for food. Now and then a finger, an ear or an arm drops off mid-plea, and he carries on regardless. People shun him as they do the poxy. Feeding him costs food but lifts morale; driving him off is free and does the opposite. The pieces he leaves can be eaten, thrown, or pass the disease on. A villager who catches it loses pieces over days, working slower with each one.
+
 ## Smaller things, not decided
 
 - **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.
