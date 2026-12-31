@@ -97,7 +97,7 @@ export class OrderScroll {
     this.name.setText(ent.name);
     this.status.setText(this.village.describe(ent));
     for (const row of this.rows) {
-      const free = row.job ? this.village.freeSlots(row.job) : 1;
+      const free = row.job ? this.village.freeSlots(row.job, ent) : 1;
       const held = ent.job === row.job;
       const open = held || free > 0;
       row.text.setText(row.job ? `${this.village.jobs[row.job].label}${held ? '' : `, ${free || 'none'} free`}` : 'No job');

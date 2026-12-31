@@ -1,4 +1,4 @@
-import { SCREEN, PALETTE } from '../constants.js';
+import { SCREEN, LAYERS, PALETTE } from '../constants.js';
 import { OrderScroll } from './OrderScroll.js';
 
 const FONT_BODY = '"IM Fell English", serif';
@@ -9,7 +9,7 @@ const CHIP     = { W: 124, H: 26, GAP: 4, COLS: 9, ROWS: 3 };
 const NOTICE_MS = 6000;
 
 // Strip along the bottom of the screen naming everyone in the village, with news
-// just above. Selecting anyone, here or in the world, unrolls the order scroll.
+// under the resource bar. Selecting anyone, here or in the world, unrolls the order scroll.
 export class VillagePanel {
   constructor(scene, village) {
     this.scene    = scene;
@@ -30,7 +30,7 @@ export class VillagePanel {
 
     this.hint = this._text(SCREEN.WIDTH / 2, SCREEN.HEIGHT - 8, 13, '#c8a84b').setOrigin(0.5, 1)
       .setText('Click a villager to give them a job.');
-    this.news = this._text(SCREEN.WIDTH / 2, PANEL_TOP - 8, 15, '#7a1a1a').setOrigin(0.5, 1);
+    this.news = this._text(SCREEN.WIDTH / 2, LAYERS.HUD_OFFSET + 14, 15, '#7a1a1a').setOrigin(0.5, 0);
 
     this.scroll = new OrderScroll(scene, village, PANEL_TOP - 4);
   }
@@ -44,7 +44,7 @@ export class VillagePanel {
       this._show(chip, !!ent);
       if (!ent) return;
       const job = village.jobs[ent.job];
-      chip.text.setText(job ? `${ent.name}, ${job.label.toLowerCase()}` : ent.name);
+      chip.text.setText(job ? `${ent.name}, ${job.label.toLowerCase()}` : ent.isChild ? `${ent.name}, child` : ent.name);
       chip.text.setColor(ent.panic > 0 ? '#e08060' : job ? '#c8a84b' : '#f3eadb');
       chip.rect.setFillStyle(ent === chosen ? PALETTE.sepia : PALETTE.darkSepia);
     });

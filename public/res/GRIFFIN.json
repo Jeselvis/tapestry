@@ -1,0 +1,673 @@
+{
+  "frames": {
+    "GRIFFIN_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_01": {
+      "frame": {
+        "x": 302,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_02": {
+      "frame": {
+        "x": 604,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_03": {
+      "frame": {
+        "x": 906,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_04": {
+      "frame": {
+        "x": 1208,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_05": {
+      "frame": {
+        "x": 1510,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_06": {
+      "frame": {
+        "x": 1812,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_WALKING_07": {
+      "frame": {
+        "x": 2114,
+        "y": 226,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_01": {
+      "frame": {
+        "x": 302,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_02": {
+      "frame": {
+        "x": 604,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_03": {
+      "frame": {
+        "x": 906,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_04": {
+      "frame": {
+        "x": 1208,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_05": {
+      "frame": {
+        "x": 1510,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_06": {
+      "frame": {
+        "x": 1812,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_ATTACKING_07": {
+      "frame": {
+        "x": 2114,
+        "y": 452,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_00": {
+      "frame": {
+        "x": 0,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_01": {
+      "frame": {
+        "x": 302,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_02": {
+      "frame": {
+        "x": 604,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_03": {
+      "frame": {
+        "x": 906,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_04": {
+      "frame": {
+        "x": 1208,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_05": {
+      "frame": {
+        "x": 1510,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_06": {
+      "frame": {
+        "x": 1812,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_EATING_07": {
+      "frame": {
+        "x": 2114,
+        "y": 678,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_01": {
+      "frame": {
+        "x": 302,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_02": {
+      "frame": {
+        "x": 604,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_03": {
+      "frame": {
+        "x": 906,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_04": {
+      "frame": {
+        "x": 1208,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_05": {
+      "frame": {
+        "x": 1510,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_06": {
+      "frame": {
+        "x": 1812,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    },
+    "GRIFFIN_DYING_07": {
+      "frame": {
+        "x": 2114,
+        "y": 904,
+        "w": 300,
+        "h": 224
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 300,
+        "h": 224
+      },
+      "sourceSize": {
+        "w": 300,
+        "h": 224
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "GRIFFIN.png",
+    "size": {
+      "w": 4096,
+      "h": 2048
+    },
+    "scale": "1"
+  }
+}

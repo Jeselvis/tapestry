@@ -1,0 +1,340 @@
+{
+ "frames": {
+  "HEADLESS": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 199,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 199,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 199,
+    "h": 174
+   }
+  },
+  "UPPER": {
+   "frame": {
+    "x": 201,
+    "y": 0,
+    "w": 158,
+    "h": 174
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 174
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 174
+   }
+  },
+  "LOWER": {
+   "frame": {
+    "x": 361,
+    "y": 0,
+    "w": 128,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 142
+   }
+  },
+  "WING": {
+   "frame": {
+    "x": 0,
+    "y": 176,
+    "w": 106,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 110
+   }
+  },
+  "TORSO": {
+   "frame": {
+    "x": 108,
+    "y": 176,
+    "w": 164,
+    "h": 93
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 93
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 93
+   }
+  },
+  "TAIL": {
+   "frame": {
+    "x": 274,
+    "y": 176,
+    "w": 51,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 51,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 51,
+    "h": 84
+   }
+  },
+  "HEAD": {
+   "frame": {
+    "x": 327,
+    "y": 176,
+    "w": 64,
+    "h": 57
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 57
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 57
+   }
+  },
+  "LEG_C": {
+   "frame": {
+    "x": 393,
+    "y": 176,
+    "w": 40,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 56
+   }
+  },
+  "LEG_D": {
+   "frame": {
+    "x": 435,
+    "y": 176,
+    "w": 38,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 52
+   }
+  },
+  "LEG_A": {
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 41,
+    "h": 43
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 41,
+    "h": 43
+   },
+   "sourceSize": {
+    "w": 41,
+    "h": 43
+   }
+  },
+  "LEG_B": {
+   "frame": {
+    "x": 43,
+    "y": 288,
+    "w": 33,
+    "h": 41
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 33,
+    "h": 41
+   },
+   "sourceSize": {
+    "w": 33,
+    "h": 41
+   }
+  }
+ },
+ "parts": {
+  "HEAD": {
+   "x": 68.0,
+   "h": 141.0,
+   "jx": -12.9,
+   "jy": 20.9,
+   "bites": 2
+  },
+  "WING": {
+   "x": -5.5,
+   "h": 116.6,
+   "jx": 45.1,
+   "jy": 29.8,
+   "bites": 2
+  },
+  "TAIL": {
+   "x": -74.3,
+   "h": 101.0,
+   "jx": 19.8,
+   "jy": 20.4,
+   "bites": 2
+  },
+  "LEG_C": {
+   "x": 78.9,
+   "h": 25.5,
+   "jx": -12.2,
+   "jy": -20.0,
+   "bites": 2
+  },
+  "LEG_D": {
+   "x": 38.6,
+   "h": 23.6,
+   "jx": 2.3,
+   "jy": -20.2,
+   "bites": 2
+  },
+  "LEG_A": {
+   "x": -15.7,
+   "h": 22.2,
+   "jx": -8.7,
+   "jy": -14.4,
+   "bites": 2
+  },
+  "LEG_B": {
+   "x": -69.3,
+   "h": 21.5,
+   "jx": 2.1,
+   "jy": -15.1,
+   "bites": 2
+  },
+  "TORSO": {
+   "x": 3.9,
+   "h": 79.4,
+   "jx": 51.2,
+   "jy": -39.0,
+   "bites": 2
+  },
+  "HEADLESS": {
+   "x": -0.4,
+   "h": 84.4,
+   "jx": 55.5,
+   "jy": -34.0,
+   "bites": 2
+  },
+  "LOWER": {
+   "x": -36.1,
+   "h": 71.9,
+   "jx": 49.9,
+   "jy": -1.2,
+   "bites": 2
+  },
+  "UPPER": {
+   "x": 20.9,
+   "h": 84.4,
+   "jx": -7.1,
+   "jy": 11.3,
+   "bites": 2
+  }
+ },
+ "deaths": {
+  "behead": {
+   "weight": 35,
+   "stands": "HEADLESS",
+   "flies": [
+    "HEAD"
+   ]
+  },
+  "halve": {
+   "weight": 20,
+   "walks": "LOWER",
+   "flies": [
+    "UPPER"
+   ]
+  },
+  "burst": {
+   "weight": 30,
+   "drops": "TORSO",
+   "flies": [
+    "HEAD",
+    "WING",
+    "TAIL",
+    "LEG_C",
+    "LEG_D",
+    "LEG_A",
+    "LEG_B"
+   ]
+  }
+ },
+ "meta": {
+  "image": "GRIFFIN_PARTS.png",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}

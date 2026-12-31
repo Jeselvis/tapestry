@@ -144,12 +144,13 @@ const EVENT_OUTCOMES = {
 
 // ------------------------------------------------------------------ World rules
 
-// What each object is worth at the storehouse, or carried off either side of the screen
+// What each object is worth at the storehouse (grain: at the mill), or carried off
+// either side of the screen
 const LOOT = {
   ORE:         { gold: 12 },
   PEOPLEROCKS: { stone: 10 },
   PLANT:       { food: 8 },
-  GRAIN:       { food: 1 },
+  GRAIN:       { food: 2 },
   SKULL:       { morale: 1 },
   HEAD:        { morale: 2 },   // a trophy for the gatehouse
 };
@@ -160,6 +161,11 @@ const SKULL_CHANCE = 0.5;
 // Villagers bring loot home; anyone else steals it
 function onDeliver({ ent, obj, scene }) {
   const sign = ent.faction === 'village' ? 1 : -1;
+  if (obj.s_type === 'GRAIN' && sign < 0) {
+    // It never reached the mill, so it was never counted: only the sheaf is lost
+    scene.village?.notify(`A ${ent.s_type.toLowerCase()} made off with a sheaf of wheat!`);
+    return;
+  }
   for (const [res, amount] of Object.entries(LOOT[obj.s_type] ?? {})) {
     scene.kingdom.delta(res, sign * amount);
   }
@@ -212,19 +218,13 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
-  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD'],
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN'],
 
   // Entities still using individual frame files
   frameSheet: {
-    GRIFFIN: {
-      IDLE:      Array.from({ length: 25 }, (_, i) => `GRIFFIN_IDLE_${String(i).padStart(2,'0')}.png`),
-      WALKING:   Array.from({ length: 25 }, (_, i) => `GRIFFIN_WALK_${String(i).padStart(2,'0')}.png`),
-      ATTACKING: Array.from({ length: 11 }, (_, i) => `GRIFFIN_ATTACKING_${String(i).padStart(2,'0')}.png`),
-      DYING:     Array.from({ length: 11 }, (_, i) => `GRIFFIN_DYING_${String(i).padStart(2,'0')}.png`),
-    },
     WYVERN: {
       IDLE:      Array.from({ length: 17 }, (_, i) => `WYVERN_IDLE_${String(i).padStart(2,'0')}.png`),
       WALKING:   Array.from({ length: 17 }, (_, i) => `WYVERN_WALKING_${String(i).padStart(2,'0')}.png`),
@@ -238,6 +238,16 @@ export const GAME_CONFIG = {
     { key: 'skull', path: '/public/res/skull.png' },
     { key: 'plant', path: '/public/res/plant.png' },
     { key: 'ore',   path: '/public/res/ore.png'   },
+    { key: 'mill',       path: '/public/res/mill.png',       smooth: true },
+    { key: 'mill_sails', path: '/public/res/mill_sails.png', smooth: true },
+    { key: 'storehouse', path: '/public/res/storehouse.png', smooth: true },
+    { key: 'hovel',      path: '/public/res/hovel.png',      smooth: true },
+    { key: 'field',   path: '/public/res/field.png',   smooth: true },
+    { key: 'grain',   path: '/public/res/grain.png',   smooth: true },
+    { key: 'wheat_1', path: '/public/res/wheat_1.png', smooth: true },
+    { key: 'wheat_2', path: '/public/res/wheat_2.png', smooth: true },
+    { key: 'wheat_3', path: '/public/res/wheat_3.png', smooth: true },
+    { key: 'wheat_4', path: '/public/res/wheat_4.png', smooth: true },
     { key: 'scroll_top',    path: '/public/res/ui/scroll_top.png'    },
     { key: 'scroll_body',   path: '/public/res/ui/scroll_body.png'   },
     { key: 'scroll_bottom', path: '/public/res/ui/scroll_bottom.png' },
@@ -254,8 +264,10 @@ export const GAME_CONFIG = {
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
       color: 0x8a5a1c,
       initHP: 4, maxHP: 4,
-      height: 46, width: 192,
-      sight: 2, speed: 0.9,
+      height: 76, width: 84,
+      spriteScale: 0.5,
+      attackCooldown: 40,       // long enough for the whole pounce
+      sight: 4.6, speed: 0.9,
       carryLimit: 80,
       rowSight: 2, rowSpeed: 0.02,
       diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
@@ -297,7 +309,7 @@ export const GAME_CONFIG = {
       attackCooldown: 34,       // long enough for the whole club swing
       sight: 7.8, speed: 1.1,
       rowSight: 1, rowSpeed: 0.015,
-      diet: [QP.IS_EDIBLE, QP.IS_CORPSE],
+      diet: [QP.IS_EDIBLE, QP.IS_CORPSE, QP.IS_CROP],
       gluttony: { every: 3, max: 1.4 },
       priorities: [
         { name: 'LURED',               score: 9 },
@@ -338,9 +350,11 @@ export const GAME_CONFIG = {
       spriteScale: 0.5,
       attackCooldown: 34,       // long enough for the whole lunge
       sight: 4, speed: 0.15, damage: 3,
+      diet: [QP.IS_CROP],
       moodSwing: 0,
       priorities: [
         { name: PRIORITIES.AGGRESSION, score: 5 },
+        { name: PRIORITIES.FOOD,       score: 4 },
       ],
     },
     PEASANT: {
@@ -361,8 +375,10 @@ export const GAME_CONFIG = {
       rowSight: 1, rowSpeed: 0.015,
       panics: true,
       priorities: [
+        { name: PRIORITIES.HIDE,       score: 9 },     // small children only
         { name: PRIORITIES.GRUDGE,     score: 8 },
         { name: PRIORITIES.THROW,      score: 7.5 },
+        { name: PRIORITIES.DEFEND,     score: 7 },
         { name: PRIORITIES.SURVIVAL,   score: 5 },
         { name: PRIORITIES.SHUN,       score: 4.5 },
         { name: PRIORITIES.WORK,       score: 4 },
@@ -382,6 +398,7 @@ export const GAME_CONFIG = {
       priorities: [
         { name: 'SNAIL_DREAD',         score: 20 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
+        { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SURVIVAL,   score: 3 },
@@ -404,6 +421,7 @@ export const GAME_CONFIG = {
       priorities: [
         { name: 'SNAIL_DREAD',         score: 20 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
+        { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SHUN,       score: 3 },
@@ -433,7 +451,7 @@ export const GAME_CONFIG = {
     PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       hp: 2, height: 25, width: 25 },
     ORE:        { e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 25, width: 25 },
     PEOPLEROCKS:{ e_type: 'SmartObj', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   hp: 2, height: 44, width: 64 },
-    GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520,                  hp: 2, height: 20, width: 26 },
+    GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
   },
 
   // Entities present at game start — engine spawns these in _populateLayers
@@ -478,15 +496,38 @@ export const GAME_CONFIG = {
         'Aelfgyva', 'Sunniva', 'Ymma', 'Rohese', 'Beatrix', 'Judith', 'Matilda', 'Wynflaed',
       ],
     },
+    // A newborn's share of adult stats. Three days to grow up.
+    childhood: { ticks: 16200, size: 0.5, hp: 0.5, damage: 0.25, speed: 0.75, morale: 3 },
+    dread: ['IS_SNAIL'],        // nobody defends the fields against these
     jobs: {
-      FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN', workTicks: 600 },
+      FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN' },
+      PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
     },
     buildings: {
-      FIELD:      { label: 'Field',      color: 0xb59a52, width: 220, height: 14, slots: 3 },
-      STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 110, height: 95, stores: true },
+      FIELD: {
+        label: 'Field', color: 0xb59a52, width: 220, height: 14, slots: 3, spriteScale: 0.5,
+        // Sown, tended until ripe, then reaped. Untended wheat grows at a quarter speed.
+        crop: {
+          label: 'wheat', art: 'wheat', stages: 4, plants: 5, height: 50, color: 0x7a8f3a,
+          sowTicks: 150, growTicks: 1500, reapTicks: 150, untended: 0.25,
+        },
+      },
+      STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true },
+      MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
+                    sails: { art: 'mill_sails', height: 105 } },
+      HOVEL: {
+        label: 'Hovel', color: 0xd8c49a, width: 95, height: 80, spriteScale: 0.5, slots: 2, doorAt: 0.42, houses: 4,
+        // A man and a woman, half a day undisturbed, and enough food make a child
+        family: { couple: ['men', 'women'], ticks: 2700, food: 10 },
+      },
     },
     startingBuildings: [
       { type: 'STOREHOUSE', layer: 4, x: 555 },
+      { type: 'MILL',       layer: 4, x: 740 },
+      { type: 'HOVEL',      layer: 3, x: 90 },
+      { type: 'HOVEL',      layer: 3, x: 330 },
+      { type: 'HOVEL',      layer: 3, x: 910 },
+      { type: 'HOVEL',      layer: 4, x: 1050 },
       { type: 'FIELD',      layer: 5, x: 180 },
       { type: 'FIELD',      layer: 6, x: 820 },
     ],

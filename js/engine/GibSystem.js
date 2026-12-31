@@ -245,12 +245,14 @@ export class GibSystem {
     }
   }
 
-  // Falls like a plank, pivoting on its feet
+  // Falls like a plank, pivoting on its feet. Four-legged bodies are too wide to
+  // lie on their end: they roll right over, legs in the air.
   _tickTopple(b) {
     b.spin += 0.05 * b.fall + 0.35 * Math.sin(b.angle * RAD);
     b.angle += b.spin;
-    const done = Math.abs(b.angle) >= 90;
-    if (done) b.angle = 90 * b.fall;
+    const lying = b.w > b.tall ? 180 : 90;
+    const done  = Math.abs(b.angle) >= lying;
+    if (done) b.angle = lying * b.fall;
     const a = b.angle * RAD;
     b.x = b.foot + Math.sin(a) * b.tall / 2 * rowScale(b.row);
     b.h = Math.max(this._reach(b), Math.cos(a) * b.tall / 2);

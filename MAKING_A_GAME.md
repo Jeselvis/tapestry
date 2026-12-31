@@ -72,7 +72,7 @@ entityDefs: {
     sight: 1,                 // sight range = sight × width, shrinking with row scale
     rowSight: 0,              // optional: rows it can see above and below its own (default 0)
     speed: 0.8,               // true speed, same on every row (pixels = speed × WALK_SPEED × row scale)
-    diet: ['IS_EDIBLE', 'IS_CORPSE'],  // optional: tags it can eat (default ['IS_EDIBLE']); 'IS_LIVING' = anything alive that isn't an ally
+    diet: ['IS_EDIBLE', 'IS_CORPSE'],  // optional: tags it can eat (default ['IS_EDIBLE']); 'IS_LIVING' = anything alive that isn't an ally, 'IS_CROP' = growing crops
     attackCooldown: 30,       // optional: ticks between hits or bites (default 30)
     dyingTicks: 60,           // optional: ticks spent in DYING (default 60)
     corpseTicks: 900,         // optional: ticks before corpse decays (default 900, ~15s)
@@ -178,9 +178,14 @@ Optional. Leave `village` out of the config and none of this runs.
 - Mark one entity def `villager: true` and name it in `village.villagerType`. Give it a `WORK` priority, scored below `SURVIVAL` so danger interrupts work.
 - `population` always equals the number of living villagers. A death lowers it. An outcome that calls `k.delta('population', n)` brings settlers in from the edge, or takes lives.
 - `village.jobs.<NAME>`: `label`, `color` (placeholder tint), `workplace` (building type), `makes` (SmartObj type), `workTicks`.
-- `village.buildings.<NAME>`: `label`, `color`, `width`, `height`, `slots` (how many can work there), `stores: true` if goods are delivered there. An image loaded under the lowercase type name replaces the placeholder.
+- `village.buildings.<NAME>`: `label`, `color`, `width`, `height`, `slots` (how many can work there), `stores: true` if goods are delivered there. `accepts: ['GRAIN']` makes a store take only those goods, and makes it the only place villagers take them. An image loaded under the lowercase type name replaces the placeholder; `spriteScale` shrinks detailed art.
+- `crop` on a building makes its workers grow things, each on their own plot, instead of using `workTicks`: `sowTicks`, `growTicks` (while tended), `reapTicks`, and `untended` (growth speed with nobody there, 0 to 1). Nothing can be reaped until fully grown. It is drawn with images `<art>_1` to `<art>_<stages>`; the last is shown only when ripe. `plants` is how many per plot, `height` their full height.
+- Hungry creatures with `IS_CROP` in their `diet` and a `FOOD` priority raid crops until they ripen. Each bite costs a fifth of full growth; eaten to the ground, a plot must be sown again.
+- `DEFEND` priority: the first bite raises an alarm. A healthy villager fights for their own field, so score it above `SURVIVAL`; anyone else with `DEFEND` comes from any row. Creatures tagged with anything in `village.dread` are never opposed.
 - `village.startingBuildings`: `{ type, layer, x }`. Creatures and projectiles ignore buildings.
-- Anything a villager carries goes to the nearest store, where `onDeliver` decides its worth. Without a store it goes to the screen edge.
+- Anything a villager carries goes to the nearest store, where `onDeliver` decides its worth. Until then it counts for nothing: a carrier cannot strike, only throw; each blow has a 50% chance (`DROP_CHANCE`) of knocking the load loose; and dying drops it, for anyone to pick up. `sturdy: true` on an object means it survives being thrown. Without a store it goes to the screen edge.
+- `family: { couple, ticks, food }` on a building with two `slots` makes it a home: one villager from each name group in `couple` meets at the door (`doorAt`, 0 to 1 across), and after `ticks` inside with no enemy near, a child is born for `food`. `houses` on buildings adds up to the population that births can reach.
+- `village.childhood`: `ticks` to grow up, a newborn's share of adult `size`, `hp`, `damage` and `speed`, and `morale` per birth. Children take no jobs. While small, those with a `HIDE` priority run into the nearest home when an enemy is near. A child that dies just disappears.
 - `kingdom.rates`, per day: `foodPerFolk`, `goldPerFolk`, `starvation` (deaths while food is 0).
 
 - `village.names`: lists of names, keyed by whatever a skin's `names` says (`men`, `women`). Use `any` if the villager has no skins.

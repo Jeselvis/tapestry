@@ -81,6 +81,10 @@ export class BootScene extends Phaser.Scene {
   _buildAnimations() {
     const cfg = this.registry.get('config');
 
+    for (const { key, smooth } of (cfg.staticImages ?? [])) {
+      if (smooth && this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    }
+
     for (const entity of (cfg.goreParts ?? [])) {
       const key = `${entity}_PARTS`;
       if (this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);

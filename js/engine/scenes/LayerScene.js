@@ -91,6 +91,10 @@ export class LayerScene extends Phaser.Scene {
     this.projectiles = this.projectiles.filter(proj => {
       if (!proj.dead) return true;
       proj.sprite?.destroy();
+      if (proj.lands) {
+        const x = Math.max(5, Math.min(SCREEN.WIDTH - 40, proj.x));
+        this.spawnAt(proj.lands, Math.max(LAYERS.GAMEPLAY_START, proj.layerIndex), x);
+      }
       return false;
     });
   }
@@ -100,7 +104,9 @@ export class LayerScene extends Phaser.Scene {
       for (const ent of layer.entities) {
         if (!ent.sprite) continue;
         this._placeSprite(ent);
-        if (ent.dismembered) ent.sprite.setVisible(false);   // its pieces stand in for it
+        // Dismembered: its pieces stand in for it
+        if (ent.dismembered || ent.indoors) ent.sprite.setVisible(false);
+        else if (!ent.sprite.visible) ent.sprite.setVisible(true);
 
         const flipped = ent.direction === DIRECTIONS.EAST;
         // Placeholder rectangles have no flip support
@@ -154,7 +160,7 @@ export class LayerScene extends Phaser.Scene {
     return this._launch(defName, def, sourceEntity, target, dLayer);
   }
 
-  // Hurl whatever the entity carries. Objects break: they become the projectile.
+  // Hurl whatever the entity carries. Objects break, unless they are `sturdy`.
   // Severed pieces survive to be thrown again.
   throwCarried(ent, target) {
     const obj = ent.drop();
@@ -169,8 +175,11 @@ export class LayerScene extends Phaser.Scene {
       width:   obj.width,
       height:  obj.height,
       texture: obj.s_type.toLowerCase(),
+      spriteScale: obj.spriteScale,
     };
-    return this._launch(obj.s_type, def, ent, target);
+    const proj = this._launch(obj.s_type, def, ent, target);
+    if (objDef.sturdy) proj.lands = obj.s_type;
+    return proj;
   }
 
   // Spawn any entity or SmartObj type at an exact spot.
@@ -185,6 +194,7 @@ export class LayerScene extends Phaser.Scene {
   villagerAt(px, py) {
     let best = null;
     for (const ent of this.village.villagers) {
+      if (ent.indoors) continue;
       const { scale } = this.layers[ent.layerIndex];
       const bottom = ent.sprite.y;
       if (px < ent.x - CLICK_SLOP || px > ent.x + ent.width * scale + CLICK_SLOP) continue;
@@ -197,17 +207,23 @@ export class LayerScene extends Phaser.Scene {
   // ------------------------------------------------------------------ private
 
   _buildVillage(cfg) {
-    this.village = new VillageSystem(this, cfg);
+    const { entityDefs } = this.registry.get('config');
+    this.village = new VillageSystem(this, { ...cfg, villagerDef: entityDefs[cfg.villagerType] });
     for (const { type, layer, x } of cfg.startingBuildings ?? []) {
       const def      = cfg.buildings[type];
       const row      = this.layers[layer];
       const building = this.village.addBuilding(type, layer, x);
       const key      = type.toLowerCase();
       building.sprite = this.textures.exists(key)
-        ? this.add.image(x, row.groundY, key).setOrigin(0, 1).setScale(row.scale)
+        ? this.add.image(x, row.groundY, key).setOrigin(0, 1).setScale(row.scale * (def.spriteScale ?? 1))
         : this._drawPlaceholder(type, x, row.groundY, def, row.scale, def.color);
       // Behind everyone on its row, in front of the row behind
       building.sprite.setDepth(rowDepth(layer) - 0.02);
+      building.plots.forEach((plot, i) => this._plantPlot(building, plot, i));
+      if (def.sails && this.textures.exists(def.sails.art)) {
+        building.sails = this.add.image(x + building.drawnWidth / 2, row.groundY - def.sails.height * row.scale, def.sails.art)
+          .setScale(row.scale * (def.spriteScale ?? 1)).setDepth(rowDepth(layer) - 0.019);
+      }
       this.add.text(x + building.drawnWidth / 2, row.groundY + 2, building.label, {
         fontFamily: '"IM Fell English", serif', fontSize: '12px', color: '#4a3509',
       }).setOrigin(0.5, 0).setDepth(rowDepth(layer) - 0.02);
@@ -224,10 +240,70 @@ export class LayerScene extends Phaser.Scene {
     this.village.tick();   // founders arrive
   }
 
+  // Sprites for one plot's crop, spread across its share of the field
+  _plantPlot({ crop, x, drawnWidth, plots, layerIndex }, plot, index) {
+    const { groundY, scale } = this.layers[layerIndex];
+    const { plants } = crop;
+    for (let i = 0; i < plants; i++) {
+      const along  = (index + (i + 0.5) / plants) / plots.length;
+      const jitter = ((index * plants + i) * 0.618) % 1;          // fixed, uneven
+      const front  = i % 3 === 1;                                  // some stand in front of the farmer
+      const px     = x + drawnWidth * along + (jitter - 0.5) * 6;
+      const py     = groundY - (front ? 1 : 6) * scale;
+      const sprite = this.textures.exists(`${crop.art}_1`)
+        ? this.add.image(px, py, `${crop.art}_1`)
+        : this.add.rectangle(px, py, 5, 40, crop.color);
+      sprite.setOrigin(0.5, 1).setDepth(rowDepth(layerIndex) + (front ? 0.002 : -0.015)).setVisible(false);
+      plot.plants.push({ sprite, vigour: 0.85 + jitter * 0.3 });
+    }
+  }
+
+  // Crops change picture as they grow, swell in between, and sway
+  _renderCrops() {
+    const sway = this.time.now / 700;
+    for (const { crop, plots, layerIndex } of this.village.buildings) {
+      const { scale } = this.layers[layerIndex];
+      for (const { growth, plants } of plots) {
+        for (const { sprite, vigour } of plants) {
+          sprite.setVisible(growth !== null);
+          if (growth === null) continue;
+          const stage = growth >= 1 ? crop.stages : 1 + Math.floor(growth * (crop.stages - 1));
+          if (sprite.setTexture) sprite.setTexture(`${crop.art}_${stage}`);
+          sprite.setScale(crop.height * (0.2 + 0.8 * growth) * vigour * scale / sprite.height);
+          sprite.setAngle(Math.sin(sway + sprite.x * 0.03) * 2.5 * growth);
+        }
+      }
+    }
+  }
+
+  // A hovel with a couple settled in rocks on its foundations, in fits and starts
+  _shake({ sprite, settled, x, layerIndex }) {
+    const busy = settled > 0 && settled % 150 < 90;
+    const rock = busy ? Math.sin(settled * 0.55) * Math.sin((settled % 150) / 90 * Math.PI) : 0;
+    sprite.setPosition(x + rock * 2.5 * this.layers[layerIndex].scale, this.layers[layerIndex].groundY);
+    sprite.setAngle(rock * 1.2);
+  }
+
   // Job colors, work progress, and the selected villager's name
   _renderVillage() {
+    this._renderCrops();
     const g = this.villageMarks.clear();
+    for (const building of this.village.buildings) {
+      if (building.sails) {
+        // Idling in the breeze, whirling when grain comes in
+        building.sails.angle += 0.25 + building.bustle * 4;
+        building.bustle = Math.max(0, building.bustle - 0.005);
+      }
+      if (building.family) this._shake(building);
+      if (building.settled > 0) {
+        const { groundY, scale } = this.layers[building.layerIndex];
+        const top = groundY - building.height * scale - 8;
+        g.fillStyle(PALETTE.ink, 0.35).fillRect(building.x, top, building.drawnWidth, 4);
+        g.fillStyle(PALETTE.bloodRed, 1).fillRect(building.x, top, building.drawnWidth * Math.min(1, building.settled / building.family.ticks), 4);
+      }
+    }
     for (const ent of this.village.villagers) {
+      if (ent.indoors) continue;
       const { scale } = this.layers[ent.layerIndex];
       const top = ent.sprite.y - ent.height * scale;
       const w   = ent.width * scale;
@@ -240,7 +316,7 @@ export class LayerScene extends Phaser.Scene {
       }
       if (ent.entState === ENTITY_STATES.WORK && job) {
         g.fillStyle(PALETTE.ink, 0.35).fillRect(ent.x, top - 8, w, 4);
-        g.fillStyle(PALETTE.mossGreen, 1).fillRect(ent.x, top - 8, w * ent.workDone / job.workTicks, 4);
+        g.fillStyle(PALETTE.mossGreen, 1).fillRect(ent.x, top - 8, w * this.village.progress(ent), 4);
       }
       if (ent === this.village.selected) {
         g.lineStyle(2, PALETTE.bloodRed, 1).strokeRect(ent.x - 3, top - 3, w + 6, ent.height * scale + 6);
@@ -426,6 +502,7 @@ export class LayerScene extends Phaser.Scene {
     }
 
     sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
+    proj.artScale = def.spriteScale ?? 1;
     proj.sprite = sprite;
   }
 

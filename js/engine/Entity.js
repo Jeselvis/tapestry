@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT, RAID, DROP_CHANCE } from './constants.js';
 
 const BLOOD_RED = 0xb02418;
 
@@ -52,6 +52,9 @@ export class Entity {
     this.job      = null;
     this.post     = null;      // { building, slot }
     this.workDone = 0;         // ticks spent on the current piece of work
+    this.indoors  = null;      // building it is inside: unseen and untouchable
+    this.maturity = 1;         // 0 newborn, 1 adult
+    this.scared   = 0;         // ticks a child will keep hiding
 
     // Thinking: first look is immediate, then staggered so creatures take turns
     this.focus        = null;  // { name, target }: priority being acted on
@@ -91,6 +94,25 @@ export class Entity {
     this.corpseTicks    = def.corpseTicks ?? TIMING.CORPSE;
     this.decayTicks     = this.corpseTicks;
     this.corpseHP       = def.corpseHP ?? this.maxHP;
+  }
+
+  get isChild() { return this.maturity < 1; }
+
+  // Set how grown up it is: { size, hp, damage, speed } are a newborn's share of
+  // the adult's. Children do not bleed.
+  mature(maturity, def, newborn) {
+    this.maturity = Math.min(1, maturity);
+    const share = key => newborn[key] + (1 - newborn[key]) * this.maturity;
+    const maxHP = Math.max(1, Math.round((def.maxHP ?? def.initHP ?? 2) * share('hp')));
+    this.currentHP += Math.max(0, maxHP - this.maxHP);
+    this.maxHP      = maxHP;
+    this.currentHP  = Math.min(this.currentHP, maxHP);
+    this.size       = share('size');
+    this.width      = def.width  * this.size;
+    this.height     = def.height * this.size;
+    this.speed      = def.speed  * share('speed');
+    this.damage     = (def.damage ?? 1) * share('damage');
+    this.blood      = this.isChild ? null : def.blood === undefined ? BLOOD_RED : def.blood;
   }
 
   // Name of its sprite sheet
@@ -212,6 +234,7 @@ export class Entity {
       return;
     }
     this.currentHP -= amount;
+    if (this.carrying && Math.random() < DROP_CHANCE) this.drop();
     if (src) {
       this.meal = null;
       this.lookAgain();
@@ -230,6 +253,12 @@ export class Entity {
     this.currentHP = 0;
     this.entState  = ENTITY_STATES.DYING;
     this.drop();
+    if (this.isChild) {
+      // Children are simply gone: no body, no blood
+      this.entState   = ENTITY_STATES.DEAD;
+      this.QP         = [];
+      this.decayTicks = 0;
+    }
   }
 
   becomeCorpse() {
@@ -259,6 +288,7 @@ export class Entity {
   }
 
   canEat(target) {
+    if (target.QP.includes(QP.IS_CROP) && this.hunger < RAID.APPETITE) return false;
     if (target.isAlive && this.diet.includes(QP.IS_LIVING) && !this.isAlly(target)) return true;
     return this.diet.some(tag => target.QP.includes(tag));
   }
@@ -334,6 +364,7 @@ export class SmartObj {
     this.width      = def.width  ?? 30;
     this.height     = def.height ?? 30;
     this.hp         = def.hp     ?? 2;
+    this.spriteScale = def.spriteScale ?? 1;   // art pixels to game pixels
     this.carrier    = null;
     this.poxy       = false;
     this.sprite     = null;

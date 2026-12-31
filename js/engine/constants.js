@@ -35,6 +35,7 @@ export const QP = {
   IS_EDIBLE:    'IS_EDIBLE',
   IS_CORPSE:    'IS_CORPSE',
   IS_LIVING:    'IS_LIVING',   // in a diet: anything alive that is not an ally
+  IS_CROP:      'IS_CROP',     // growing, not yet ripe
   IS_CARRYABLE: 'IS_CARRYABLE',
   IS_VALUABLE:  'IS_VALUABLE',
   IS_DANGEROUS: 'IS_DANGEROUS',
@@ -74,6 +75,17 @@ export const SHUN_GAP = 35;
 // How far low HP / full hunger can raise SURVIVAL / FOOD scores
 export const MOOD_SWING = 4;
 
+// Crops lose BITE of their growth to each mouthful. Raiders are hunted for ALARM
+// ticks after their last one, and only those hungrier than APPETITE bother.
+// Chance that a blow knocks a carried object loose
+export const DROP_CHANCE = 0.5;
+
+// Family life. Enemies within THREAT px of a hovel door keep a couple from settling;
+// a child who sees one that close bolts for shelter and stays SCARED for a while.
+export const FAMILY = { THREAT: 200, SCARED: 300 };
+
+export const RAID = { BITE: 0.2, ALARM: 600, APPETITE: 0.3 };
+
 export const PRIORITIES = {
   SURVIVAL:   'SURVIVAL',
   AGGRESSION: 'AGGRESSION',
@@ -83,6 +95,8 @@ export const PRIORITIES = {
   GRUDGE:     'GRUDGE',
   THROW:      'THROW',
   WORK:       'WORK',
+  DEFEND:     'DEFEND',
+  HIDE:       'HIDE',
   SHUN:       'SHUN',
   WANDER:     'WANDER',
 };

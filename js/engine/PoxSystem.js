@@ -21,7 +21,7 @@ export class PoxSystem {
         if (ent.struck) this._blow(ent);
         if (ent.poxy && ent.isAlive) this._sicken(ent);
       }
-      const sick = entities.filter(e => e.poxy && !e.isGone && !e.carrier);
+      const sick = entities.filter(e => e.poxy && !e.isGone && !e.carrier && !e.indoors);
       if (!sick.length) continue;
       const well = entities.filter(e => this._canCatch(e));
       for (const a of sick) {
@@ -57,7 +57,7 @@ export class PoxSystem {
   // ------------------------------------------------------------------ private
 
   _canCatch(ent) {
-    return ent.isAlive && !ent.poxy && !ent.poxImmune;
+    return ent.isAlive && !ent.indoors && !ent.poxy && !ent.poxImmune;
   }
 
   _blow(ent) {

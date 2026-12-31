@@ -106,7 +106,7 @@ export const ProjectileSystem = {
       const layer = layers[proj.layerIndex];
       if (!proj.sprite || !layer) continue;
       proj.sprite.setPosition(proj.x, layer.groundY - layer.scale * 20); // hover above ground
-      proj.sprite.setScale(layer.scale);
+      proj.sprite.setScale(layer.scale * (proj.artScale ?? 1));
       proj.sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
     }
   },
@@ -123,7 +123,7 @@ export const ProjectileSystem = {
       if (!layer) continue;
 
       for (const ent of layer.entities) {
-        if (ent.id === proj.ownerId || ent.carrier || ent.isLitter) continue;
+        if (ent.id === proj.ownerId || ent.carrier || ent.isLitter || ent.indoors) continue;
         if (ent.entState === ENTITY_STATES.DEAD || ent.entState === ENTITY_STATES.DYING) continue;
 
         // Projectile sprites are centred on x; entity sprites start at x

@@ -11,6 +11,7 @@ export const AISystem = {
     const endX      = facesWest ? entity.x + viewRange : entity.x;
     const centre    = entity.x + entity.drawnWidth / 2;
     const found     = [];
+    const raids     = scene?.village && entity.diet.includes(QP.IS_CROP);
 
     const scan = (row, others) => {
       const scale       = rowScale(row);
@@ -27,17 +28,27 @@ export const AISystem = {
       const last = Math.min(scene.layers.length - 1, entity.layerIndex + entity.rowSight);
       for (let row = Math.max(0, entity.layerIndex - entity.rowSight); row <= last; row++) {
         scan(row, scene.layers[row].entities);
+        if (raids) scan(row, scene.village.cropsOn(row));
       }
     } else {
       scan(entity.layerIndex, rowEntities);
+      if (raids) scan(entity.layerIndex, scene.village.cropsOn(entity.layerIndex));
     }
 
     if (found.length > 1) found.sort((a, b) => a.distance - b.distance);
     return found.map(f => f.other);
   },
 
+  // Known, not seen: the village says where these goals are. Null for all others.
+  villageGoal(name, ent, scene) {
+    if (name === PRIORITIES.WORK)   return [scene?.village?.goalFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.HIDE)   return [scene?.village?.shelterFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
+    return null;
+  },
+
   isTargetable(other) {
-    return !other.carrier && !other.isGone && other.entState !== ENTITY_STATES.DYING;
+    return !other.carrier && !other.indoors && !other.isGone && other.entState !== ENTITY_STATES.DYING;
   },
 
   // Horizontal overlap as drawn. Says nothing about rows: see canTouch.
@@ -72,6 +83,8 @@ export const AISystem = {
         continue;
       }
 
+      if (ent.indoors) continue;   // the village decides when they come out
+
       ent.tickTimers();
       ent.advanceRow();
 
@@ -97,7 +110,9 @@ export const AISystem = {
 
       if (ent.carrying) {
         ent.carrying.x = ent.x;
-        if (config.onDeliver && (ent.isAt('left') || ent.isAt('right'))) AISystem.deliver(ent, config, scene);
+        const atEdge = ent.isAt('left') || ent.isAt('right');
+        // Villagers with somewhere to take it never lose it over the edge
+        if (config.onDeliver && atEdge && !(ent.villager && scene?.village?.storeFor(ent.carrying))) AISystem.deliver(ent, config, scene);
       }
 
       // Panic: just run, and frighten allies nearby
@@ -145,7 +160,7 @@ export const AISystem = {
     if (ticks <= 0) return;
     const radius = PANIC.RADIUS * rowScale(ent.layerIndex);
     for (const other of rowEntities) {
-      if (other === ent || !other.isAlive || !ent.isAlly(other)) continue;
+      if (other === ent || !other.isAlive || other.indoors || !ent.isAlly(other)) continue;
       if (Math.abs(other.x - ent.x) > radius || other.panic > 0) continue;
       if (other.startPanic(ticks)) other.direction = ent.direction;
     }
@@ -188,9 +203,7 @@ export const AISystem = {
   // The first pair that applies wins. Returns false if nothing applied.
   decide(ent, targets, config = {}, scene = null) {
     for (const priority of ent.sortedPriorities()) {
-      // Work is known, not seen: the village says where to go
-      const goal    = priority.name === PRIORITIES.WORK && scene?.village?.goalFor(ent);
-      const options = priority.name === PRIORITIES.WORK ? (goal ? [goal] : []) : targets;
+      const options = AISystem.villageGoal(priority.name, ent, scene) ?? targets;
       for (const target of options) {
         if (AISystem.runPriority(priority.name, ent, target, config, scene)) {
           ent.focus = { name: priority.name, target };
@@ -258,15 +271,28 @@ export const AISystem = {
         return true;
 
       case PRIORITIES.GREED:
-        if (!ent.canPickUp(target)) return false;
+        if (!ent.canPickUp(target) || scene?.village?.leavesToHaulers(ent, target)) return false;
         if (!touching) return AISystem.approach(ent, target);
         return ent.pickUp(target);
+
+      case PRIORITIES.HIDE:
+        if (scene?.village?.shelterFor(ent) !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        scene.village.hide(ent, target);
+        return true;
+
+      case PRIORITIES.DEFEND:
+        if (!scene?.village?.isRaiding(target)) return false;
+        return AISystem.chaseAndStrike(ent, target, touching);
 
       case PRIORITIES.WORK:
         if (scene?.village?.goalFor(ent) !== target) return false;
         if (!touching) return AISystem.approach(ent, target);
         if (!ent.carrying) scene.village.work(ent);
-        else if (config.onDeliver) AISystem.deliver(ent, config, scene);
+        else if (config.onDeliver) {
+          scene.village.storeFor(ent.carrying, ent.x).bustle = 1;
+          AISystem.deliver(ent, config, scene);
+        }
         return true;
 
       default:
@@ -274,8 +300,10 @@ export const AISystem = {
     }
   },
 
-  // Returns false if the target cannot be reached.
+  // Returns false if the target cannot be reached, or the attacker's hands are full:
+  // a loaded creature can only THROW.
   chaseAndStrike(ent, target, touching) {
+    if (ent.carrying) return false;
     if (!touching) return AISystem.approach(ent, target);
     ent.face(target);
     ent.entState = ENTITY_STATES.ATTACK;
