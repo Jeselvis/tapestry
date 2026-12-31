@@ -151,9 +151,14 @@ const LOOT = {
   PEOPLEROCKS: { stone: 10 },
   PLANT:       { food: 8 },
   GRAIN:       { food: 2 },
+  LOG:         { wood: 4 },
+  STONE:       { stone: 3 },
   SKULL:       { morale: 1 },
   HEAD:        { morale: 2 },   // a trophy for the gatehouse
 };
+
+// Made by the village, and counted only once delivered: a thief costs nothing but the load
+const HARVEST = { GRAIN: 'a sheaf of wheat', LOG: 'a log', STONE: 'a block of stone' };
 
 const RISE_CHANCE  = 0.2;
 const SKULL_CHANCE = 0.5;
@@ -161,9 +166,8 @@ const SKULL_CHANCE = 0.5;
 // Villagers bring loot home; anyone else steals it
 function onDeliver({ ent, obj, scene, store }) {
   const sign = ent.faction === 'village' ? 1 : -1;
-  if (obj.s_type === 'GRAIN' && sign < 0) {
-    // It never reached the mill, so it was never counted: only the sheaf is lost
-    scene.village?.notify(`A ${ent.s_type.toLowerCase()} made off with a sheaf of wheat!`);
+  if (HARVEST[obj.s_type] && sign < 0) {
+    scene.village?.notify(`A ${ent.s_type.toLowerCase()} made off with ${HARVEST[obj.s_type]}!`);
     return;
   }
   for (const [res, amount] of Object.entries(store?.yields?.[obj.s_type] ?? LOOT[obj.s_type] ?? {})) {
@@ -248,6 +252,10 @@ export const GAME_CONFIG = {
     { key: 'mug',        path: '/public/res/mug.png',        smooth: true },
     { key: 'ale_splash', path: '/public/res/ale_splash.png', smooth: true },
     { key: 'hovel',      path: '/public/res/hovel.png',      smooth: true },
+    { key: 'woodlot',    path: '/public/res/woodlot.png',    smooth: true },
+    { key: 'quarry',     path: '/public/res/quarry.png',     smooth: true },
+    { key: 'log',        path: '/public/res/log.png',        smooth: true },
+    { key: 'stone',      path: '/public/res/stone.png',      smooth: true },
     { key: 'field',   path: '/public/res/field.png',   smooth: true },
     { key: 'grain',   path: '/public/res/grain.png',   smooth: true },
     { key: 'wheat_1', path: '/public/res/wheat_1.png', smooth: true },
@@ -480,6 +488,8 @@ export const GAME_CONFIG = {
     STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
     MUG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
     GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
+    LOG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x7a4a2c, spriteScale: 0.5, sturdy: true, hp: 2, height: 22, width: 39 },
+    STONE:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
   },
 
   // Entities present at game start — engine spawns these in _populateLayers
@@ -536,6 +546,8 @@ export const GAME_CONFIG = {
     dread: ['IS_SNAIL'],        // nobody defends the fields against these
     jobs: {
       FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN' },
+      WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900 },
+      QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200 },
       PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
       // For life: a soldier never farms again, but still eats, drinks and counts as folk
       SOLDIER: { label: 'Soldier', color: 0xa8452f, becomes: 'SOLDIER', only: 'men', forLife: true,
@@ -558,6 +570,9 @@ export const GAME_CONFIG = {
           sowTicks: 150, growTicks: 1500, reapTicks: 150, untended: 0.25,
         },
       },
+      // Bought with gold, so a village that runs out of wood can still recover
+      WOODLOT:    { label: 'Woodlot', color: 0x5f7a4a, width: 112, height: 120, spriteScale: 0.5, slots: 2, cost: { gold: 30 } },
+      QUARRY:     { label: 'Quarry', color: 0x7f8a8c, width: 109, height: 105, spriteScale: 0.5, slots: 2, cost: { gold: 40 } },
       STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true,
                     cost: { wood: 30, stone: 10 } },
       MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],

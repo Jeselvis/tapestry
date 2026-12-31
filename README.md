@@ -15,6 +15,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is the problem.
 - **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.
 - **Bread or beer.** Each farmer chooses between the mill and the brewhouse. Some of them always choose beer.
+- **Cut wood, quarry stone.** Buy a woodlot and a quarry with gold, then send people to work them.
 - **Build.** Buy fields, hovels, storehouses, mills and brewhouses with wood and stone. Right-click or Esc cancels.
 - **Grow the village.** Send a man and a woman to a hovel. If nothing disturbs them, they come out with a child.
 - **Mind the pox.** It spreads by touch, including from loose limbs.

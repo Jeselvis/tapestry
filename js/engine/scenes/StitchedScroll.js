@@ -91,6 +91,8 @@ export class StitchedScroll {
   _place({ x, y }) {
     this.full = HEADER + this.rows.length * this.rowHeight + 6;
     const height = ROLLER * 2 + this.full;
+    // A long list stretches the cloth
+    if (this.cloth.setCrop) this.cloth.scaleY = Math.max(ART_SCALE, (this.full + 6) / this.cloth.height);
     const right  = x + 24 + WIDTH <= SCREEN.WIDTH;
     const left   = right ? x + 24 : Math.max(0, x - 24 - WIDTH);
     this.box.setPosition(
@@ -131,7 +133,7 @@ export class StitchedScroll {
   _layOut() {
     const h = this.unrolled;
     this.cloth.setY(ROLLER - 3);
-    if (this.cloth.setCrop) this.cloth.setCrop(0, 0, this.cloth.width, (h + 6) / ART_SCALE);
+    if (this.cloth.setCrop) this.cloth.setCrop(0, 0, this.cloth.width, (h + 6) / this.cloth.scaleY);
     else this.cloth.setSize(CLOTH_W, h + 6);
     this.bottom.setY(ROLLER + h);
     this.shield.setSize(WIDTH, h + ROLLER * 2);

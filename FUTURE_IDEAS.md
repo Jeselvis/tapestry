@@ -57,7 +57,6 @@ Possible shape: a leper wanders in from off stage with a bell and a bowl, and fo
 ## Smaller things, not decided
 
 - **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.
-- **Woodcutter and quarry:** almost nothing brings in wood or stone yet, except events and stray rocks.
 - **More beer trouble:** hangovers, punch-ups, and satyrs who come for the brewhouse.
 - **An empty village:** everyone can die without the game ending, as long as the tower stands.
 - **Seasons and taxes:** a winter to survive, and a reason to hoard.
