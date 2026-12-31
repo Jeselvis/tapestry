@@ -30,6 +30,9 @@ export const ENTITY_STATES = {
   EAT:      'EATING',
   WORK:     'WORKING',
   DRINK:    'DRINKING',
+  CHEER:    'CHEERING',
+  SWOON:    'SWOONING',
+  WEEP:     'WEEPING',
   ACT:      'ACTING',    // performing one of its `acts`
   DYING:    'DYING',
   DEAD:     'DEAD',
@@ -79,6 +82,12 @@ export const CARRY_LIMIT = 56;
 // reaches as far as BRAVE px at full scale.
 export const ALE = { TIPSY: 0.5, DRUNK: 2.5, SOBER: 1200, MISS: 0.35, BRAVE: 130, SOAKED: 3 };
 
+// Admirers. REACH, GAP and SLACK are px at full scale: how far a performance carries,
+// how close a fan stands, and how far the idol may drift before she sets off again.
+// The rest are ticks: FADE apart to forget him, WARY of falling again, SCOLDED back to
+// work, FAINT for one swoon, and WOE when he dies.
+export const FANS = { REACH: 260, GAP: 22, SLACK: 26, FADE: 5400, WARY: 5400, SCOLDED: 2700, FAINT: 150, WOE: 900 };
+
 // Venom builds up bite by bite and wears off at 1 per FADE ticks. At DEADLY it takes
 // hold, costing HURT hp every EVERY ticks until it falls below SAFE. Beer cures it.
 export const VENOM = { DEADLY: 3, SAFE: 2, FADE: 1200, HURT: 0.5, EVERY: 240 };
@@ -118,6 +127,7 @@ export const PRIORITIES = {
   HIDE:       'HIDE',
   SIEGE:      'SIEGE',
   DRINK:      'DRINK',
+  FOLLOW:     'FOLLOW',
   SHUN:       'SHUN',
   WANDER:     'WANDER',
 };

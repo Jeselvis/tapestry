@@ -425,6 +425,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 5 },
         { name: PRIORITIES.SHUN,       score: 4.5 },
         { name: PRIORITIES.DRINK,      score: 4.2 },
+        { name: PRIORITIES.FOLLOW,     score: 4.1 },   // the besotted
         { name: PRIORITIES.WORK,       score: 4 },
         { name: PRIORITIES.GREED,      score: 3 },
         { name: PRIORITIES.FOOD,       score: 2 },
@@ -469,7 +470,7 @@ export const GAME_CONFIG = {
       acts: [
         { name: 'PLAYING', label: 'Singing',         ticks: 320, fps: 5,  weight: 3 },
         { name: 'ROCKING', label: 'Rocking out!',    ticks: 270, fps: 11, weight: 2 },
-        { name: 'SLIDING', label: 'Showing off',     ticks: 84,  fps: 6,  weight: 1.5, once: true, move: 1.8 },
+        { name: 'SLIDING', label: 'Showing off',     ticks: 84,  fps: 6,  weight: 1.5, once: true, move: 1.8, swoon: true },
       ],
       priorities: [
         { name: 'PERFORM',           score: 20 },
@@ -553,7 +554,9 @@ export const GAME_CONFIG = {
       SOLDIER: { label: 'Soldier', color: 0xa8452f, becomes: 'SOLDIER', only: 'men', forLife: true,
                  training: { ticks: 27000, damage: 2 } },   // five days to double their blows
       // Lifts spirits while performing, and brings satyrs from far and wide. Also for life.
-      BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience' },
+      BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience',
+                 // Now and then someone watching is smitten, and will not work until she is over him
+                 fans: { who: 'women', chance: 0.15, max: 3, complaint: 'Why is nobody in the FIELDS?!' } },
     },
     buildings: {
       // The king lives here. If it falls, the game is over.

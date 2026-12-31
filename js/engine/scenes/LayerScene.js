@@ -1,4 +1,4 @@
-import { SCREEN, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
+import { SCREEN, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, PRIORITIES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
@@ -666,11 +666,15 @@ export class LayerScene extends Phaser.Scene {
 
     if (state === ENTITY_STATES.WALK && entity.isDrunk && this.anims.exists(`${entity.art}_STAGGERING`)) {
       sprite.play(`${entity.art}_STAGGERING`, true);
+    } else if (state === ENTITY_STATES.WALK && entity.focus?.name === PRIORITIES.FOLLOW && !entity.woe && this.anims.exists(`${entity.art}_MOONING`)) {
+      sprite.play(`${entity.art}_MOONING`, true);
     } else if (this.anims.exists(animKey)) {
       sprite.play(animKey, true);
     } else if (state === ENTITY_STATES.EAT && this.anims.exists(`${entity.art}_${ENTITY_STATES.ATTACK}`)) {
       // No EATING frames: reuse the attack animation
       sprite.play(`${entity.art}_${ENTITY_STATES.ATTACK}`, true);
+    } else if ([ENTITY_STATES.CHEER, ENTITY_STATES.SWOON, ENTITY_STATES.WEEP].includes(state) && this.anims.exists(`${entity.art}_IDLE`)) {
+      sprite.play(`${entity.art}_IDLE`, true);
     }
   }
 

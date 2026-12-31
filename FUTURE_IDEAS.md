@@ -42,17 +42,23 @@ A wandering minstrel strolls in from off stage. The village bard is jealous at o
 
 Possible shape: they face each other on one row and trade acts, singing, rocking out, knee slides, each trying to top the last. A crowd gathers and stops working. The winner lifts morale; the loser storms off, or smashes his lute over the other's head. If the minstrel wins, he might offer to stay. The bard's `acts` already cover the moves.
 
-## Groupies
-
-Women become infatuated with the bard and trail after him, refusing to work.
-
-Possible shape: each performance has a small chance of smiting someone watching. She leaves her post, follows him from row to row and swoons at knee slides. The king notices: "Why is nobody in the FIELDS?" It wears off if he is away long enough, or at once if he dies, with much weeping. This gives the bard a real price, and a rival minstrel (see above) could steal his following.
-
 ## Lepers
 
 Like the pox, but slower, and their pieces fall off as they beg.
 
 Possible shape: a leper wanders in from off stage with a bell and a bowl, and follows villagers about asking for food. Now and then a finger, an ear or an arm drops off mid-plea, and he carries on regardless. People shun him as they do the poxy. Feeding him costs food but lifts morale; driving him off is free and does the opposite. The pieces he leaves can be eaten, thrown, or pass the disease on. A villager who catches it loses pieces over days, working slower with each one.
+
+## Priest and stocks
+
+A priest who raises morale and hates the bard, and stocks to put people in.
+
+Possible shape, the priest: a job for grown men, for life, working from a church. He preaches there, which lifts morale but stops work while people listen. He also buries the dead, so they neither rot nor rise. He cannot bear the bard: if they meet, he drops everything to denounce him, and the bard plays louder. His sermons cure groupies and drunkards. If it goes on too long he demands the king put the bard in the stocks.
+
+Possible shape, the stocks: a cheap building. The king sends anyone there for half a day from their scroll. Passers-by stop to throw turnips, mugs and severed heads, which lifts morale. A drunkard comes out sober and a groupie comes out cured, but the prisoner does no work, and monsters can reach him. Locking up the bard delights the priest and breaks his groupies' hearts: they weep beside him, or try to let him out.
+
+## Morale that matters
+
+Morale barely does anything yet: it only decides whether two events can happen. High morale could speed up work and draw settlers. Low morale could mean slacking, then people leaving. At zero, a mob marches on the tower.
 
 ## Smaller things, not decided
 

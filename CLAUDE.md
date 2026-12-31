@@ -29,7 +29,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `AISystem.js` | what each creature sees and which priority it acts on |
 | `Entity.js` | creatures and objects: moving, striking, eating, carrying, moods |
 | `VillageSystem.js` | villagers, jobs, buildings, crops, families, king's tower |
-| `AleSystem.js`, `PoxSystem.js` | beer and drunkards; disease |
+| `AleSystem.js`, `PoxSystem.js`, `FanSystem.js` | beer and drunkards; disease; the bard's admirers |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |

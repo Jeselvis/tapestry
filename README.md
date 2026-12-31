@@ -12,7 +12,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 
 - **Give orders.** Click a villager, or their name on the right, and pick a job from the scroll.
 - **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit.
-- **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is the problem.
+- **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
 - **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.
 - **Bread or beer.** Each farmer chooses between the mill and the brewhouse. Some of them always choose beer.
 - **Cut wood, quarry stone.** Buy a woodlot and a quarry with gold, then send people to work them.

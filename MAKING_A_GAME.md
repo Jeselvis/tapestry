@@ -126,6 +126,7 @@ smartObjDefs: {
 | `DEFEND` | answer an alarm: fight crop raiders or whoever attacks the tower (see §3g) |
 | `HIDE` | small children run into the nearest home (see §3g) |
 | `DRINK` | go for a beer in the evening, or when poisoned (see §3g) |
+| `FOLLOW` | trail after a performer she is besotted with, or mourn him (see §3g) |
 | `SHUN` | keep clear of allies with the pox (see §3i) |
 | `WANDER` | (reserved, no behaviour yet) |
 
@@ -188,7 +189,7 @@ Optional. Leave `village` out of the config and none of this runs.
 - Mark one entity def `villager: true` and name it in `village.villagerType`. Give it a `WORK` priority, scored below `SURVIVAL` so danger interrupts work.
 - `population` always equals the number of living villagers. A death lowers it. An outcome that calls `k.delta('population', n)` brings settlers in from the edge, or takes lives.
 - `village.jobs.<NAME>`: `label`, `color` (placeholder tint), `workplace` (building type), `makes` (SmartObj type), `workTicks`. The worker carries what they made to a store, and it counts for nothing until `onDeliver`. `WOODCUTTER` and its `WOODLOT` are the simplest example.
-- A job with `becomes: 'SOLDIER'` has no workplace: the villager takes on that entity def's sheet, stats and priorities, but keeps their name and still counts as folk. `only: 'men'` limits it to one name group, and `forLife: true` means they can never change job again. `training: { ticks, damage }` raises their damage per hit steadily to `damage` over that many ticks in the job. `cheer` is the morale a job brings per day of performing `acts` (§3e); only one performer counts at a time. `idle` is what the scroll says they are doing between acts. `village.founders: { SOLDIER: 2 }` starts some villagers in a job.
+- A job with `becomes: 'SOLDIER'` has no workplace: the villager takes on that entity def's sheet, stats and priorities, but keeps their name and still counts as folk. `only: 'men'` limits it to one name group, and `forLife: true` means they can never change job again. `training: { ticks, damage }` raises their damage per hit steadily to `damage` over that many ticks in the job. `cheer` is the morale a job brings per day of performing `acts` (§3e); only one performer counts at a time. `idle` is what the scroll says they are doing between acts. `fans: { who, chance, max, complaint }` lets each act win over someone from the name group `who` watching nearby (`chance` each, `max` at once). They need a `FOLLOW` priority, scored above `WORK`, and trail after the performer instead of working; an act marked `swoon: true` makes them faint. "Back to work!" on their scroll holds for half a day, and a day kept away cures them. `complaint` is what the king says when there are `max`. Distances and times are `FANS` in constants.js. `village.founders: { SOLDIER: 2 }` starts some villagers in a job.
 - `village.buildings.<NAME>`: `label`, `color`, `width`, `height`, `slots` (how many can work there), `stores: true` if goods are delivered there. `accepts: ['GRAIN']` makes a store take only those goods, and makes it the only place villagers take them. An image loaded under the lowercase type name replaces the placeholder; `spriteScale` shrinks detailed art.
 - `crop` on a building makes its workers grow things, each on their own plot, instead of using `workTicks`: `sowTicks`, `growTicks` (while tended), `reapTicks`, and `untended` (growth speed with nobody there, 0 to 1). Nothing can be reaped until fully grown. It is drawn with images `<art>_1` to `<art>_<stages>`; the last is shown only when ripe. `plants` is how many per plot, `height` their full height.
 - Hungry creatures with `IS_CROP` in their `diet` and a `FOOD` priority raid crops until they ripen. Each bite costs a fifth of full growth; eaten to the ground, a plot must be sown again.
@@ -298,6 +299,7 @@ staging/
     DYING/      frame_00.png, ...   (optional)
     WORKING/    frame_00.png, ...   (optional, villagers)
     STAGGERING/ frame_00.png, ...   (optional, drunk)
+    MOONING/  CHEERING/  SWOONING/  WEEPING/   (optional, a performer's admirers)
     DRINKING/   frame_00.png, ...   (optional)
     ANYTHING/   frame_00.png, ...   (optional, one per act; letters only)
 ```

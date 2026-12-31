@@ -1,4 +1,5 @@
 import { AleSystem } from './AleSystem.js';
+import { FanSystem } from './FanSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
 
 const DAY_TICKS  = 5400;
@@ -138,6 +139,7 @@ export class VillageSystem {
     this.pondering = false;  // the king is looking over the Build scroll
     this.raids     = new Map();   // raider -> { building, ticks }
     this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
+    this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
     this.notices   = [];     // newest last: { text, id }
@@ -263,6 +265,8 @@ export class VillageSystem {
     if (ent.focus?.name === PRIORITIES.DEFEND)     return ent.calling ? 'Answering the alarm!' : `Defending the ${ent.post?.building.crop?.label ?? 'field'}!`;
     if (ent.entState === ENTITY_STATES.ATTACK)     return 'Fighting';
     if (ent.entState === ENTITY_STATES.EAT)        return 'Eating';
+    const devotion = this.fans?.describe(ent);
+    if (devotion)                                  return devotion;
     if (ent.entState === ENTITY_STATES.WORK && this._plotOf(ent)) {
       const { crop } = ent.post.building;
       const { growth } = this._plotOf(ent);
@@ -460,6 +464,7 @@ export class VillageSystem {
     const star = this.villagers.find(e => e.act && this.jobs[e.job]?.cheer);
     if (star) kingdom.delta('morale', this.jobs[star.job].cheer / DAY_TICKS);
 
+    this.fans?.tick();
     this.ale?.tick(this.scene.timeOfDay);
     for (const ent of this.villagers) {
       if (ent.poisoned && !ent.poisonTold) this.notify(`${ent.name} is poisoned! Beer is the only cure.`);

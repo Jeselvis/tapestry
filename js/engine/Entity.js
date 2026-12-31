@@ -104,6 +104,16 @@ export class Entity {
     this.act     = null;      // { def, ticks }: the one under way
     this.nextAct = this.acts ? this._actPause() : 0;
 
+    // Devotion to a performer (see FanSystem)
+    this.idol     = null;
+    this.longing  = 0;       // ticks apart before she forgets him
+    this.scolded  = 0;       // ticks of grudging obedience left
+    this.faint    = 0;       // ticks of swoon left
+    this.woe      = 0;       // ticks of mourning left
+    this.mourns   = null;    // where the idol fell
+    this.wary     = 0;       // ticks before she can fall for anyone again
+    this.trailing = false;
+
     // Moods
     this.moodSwing   = def.moodSwing   ?? MOOD_SWING;
     this.hungerTicks = def.hungerTicks ?? TIMING.HUNGER;

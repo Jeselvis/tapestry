@@ -1,5 +1,8 @@
 import { ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
+// States that last only while something is being acted on
+const BUSY = ['ATTACK', 'EAT', 'WORK', 'DRINK', 'CHEER', 'SWOON', 'WEEP'].map(s => ENTITY_STATES[s]);
+
 export const AISystem = {
 
   // Living entities, corpses and loose objects in the sight cone, nearest first.
@@ -44,6 +47,7 @@ export const AISystem = {
     if (name === PRIORITIES.WORK)   return [scene?.village?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.HIDE)   return [scene?.village?.shelterFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DRINK)  return [scene?.village?.ale?.tapFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.FOLLOW) return [scene?.village?.fans?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
@@ -150,7 +154,7 @@ export const AISystem = {
 
     const inView = AISystem.getTargetsInView(ent, entities, scene);
     const acted  = AISystem.decide(ent, inView, config, scene);
-    if (!acted && [ENTITY_STATES.ATTACK, ENTITY_STATES.EAT, ENTITY_STATES.WORK, ENTITY_STATES.DRINK].includes(ent.entState)) {
+    if (!acted && BUSY.includes(ent.entState)) {
       ent.entState = ENTITY_STATES.WALK;
     }
   },
@@ -303,6 +307,10 @@ export const AISystem = {
         if (!touching) return AISystem.approach(ent, target);
         scene.village.ale.drink(ent);
         return true;
+
+      case PRIORITIES.FOLLOW:
+        if (!target || scene?.village?.fans?.goalFor(ent) !== target) return false;
+        return scene.village.fans.follow(ent, target, () => AISystem.approach(ent, target));
 
       case PRIORITIES.SIEGE:
         if (scene?.village?.siegeFor(ent) !== target) return false;
