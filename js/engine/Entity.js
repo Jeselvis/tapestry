@@ -615,6 +615,9 @@ export class SmartObj {
     this.burns   = def.burns ?? 1;   // 0 for what no torch can light
     this.burning = 0;
     this.spriteScale = def.spriteScale ?? 1;   // art pixels to game pixels
+    this.weight  = def.weight ?? Infinity;      // strength of wind that shifts it
+    this.called  = def.called;
+    this.prized  = def.prized ?? false;         // its loss is news
     this.carrier    = null;
     this.poxy       = false;
     this.sprite     = null;

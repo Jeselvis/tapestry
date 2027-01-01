@@ -194,7 +194,7 @@ export class GibSystem {
     b.h  += b.vh;
     b.x  += b.vx * rowScale(b.row);
     b.angle += b.spin;
-    if (b.x < 0 || b.x > SCREEN.WIDTH) {
+    if (!b.blown && (b.x < 0 || b.x > SCREEN.WIDTH)) {
       b.x  = Math.min(SCREEN.WIDTH, Math.max(0, b.x));
       b.vx *= -BOUNCE;
     }

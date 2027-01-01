@@ -306,6 +306,31 @@ ambientSpawns: [
 
 A creature with `plunder: { resource: amount }` and the `PLUNDER` priority makes for a store, takes up to that much and leaves; killing it first returns the goods. `shoots: 'ARROW'` with the `VOLLEY` priority fires that projectile at enemies in sight. `stays` sends a raider home after that many ticks, `ammo` limits the shots, and `spin` on a projectile turns it in flight. An event's `spawn` may be a function of the kingdom, to size a raid. `tint` recolors a borrowed sprite. `called: 'viking'` is the name used for it in the news, in place of its type. On an event, a spawn with `side: -1` or `1` arrives from that edge in file, and `unpaid` names the choice taken when the picked one cannot be afforded.
 
+### 3k-3. Wind
+
+`wind` in the config makes it blow every few days, from a breeze (near 0) to a gale (1). Leave it out for none. It blows one way along the rows, in gusts, from the side where the face appears.
+
+```js
+wind: {
+  first: 2.5, every: [1.5, 4], lasts: [0.3, 0.7],       // days
+  peaks:  [{ strength: 0.55, weight: 4 }, { strength: 1, weight: 1 }],   // how strong it gets, and how often
+  stages: [{ from: 0 }, { from: 0.35, says: 'The wind is getting up.' }], // one per face, mildest first; `mood` is the sun's
+  over: 'The wind has dropped.',
+  hurts: 0.5,                          // objects of this weight or more do harm
+  snuffs: 0.6,                         // blows out torches
+  hat: { type: 'CAP', from: 0.55 },    // object that comes off people's heads
+},
+```
+
+Each entry in `smartObjDefs` may have:
+
+- `weight`: the strength of wind that shifts it. Without one it never moves. Loose limbs weigh by size.
+- `called`: its name in the news. `prized: true` makes its loss news.
+
+Things in the air hit whoever is in their row, stop at walls over 40 px tall, and are gone for good past the edge. Carried things are safe. Wind also slows anyone walking into it, bends the speed of arrows, and makes fire spread faster downwind. To start one from code, call `scene.wind.blow(strength, direction)`; direction 1 blows to the right.
+
+The faces are `sky_wind_asleep`, `_puffing`, `_straining` and `_furious`.
+
 ### 3l. The sky
 
 Sun and moon ride a wheel behind the hills, once round per day, the moon up for the second half. Each has four faces, images `sky_sun_<mood>` and `sky_moon_<mood>`: `calm`, `laugh`, `horror`, `weep`. Call `scene.sky.react('horror', { ticks, weight, x })` from any handler to make them react; a heavier `weight` interrupts a lighter one, and the moon looks towards `x`. `scene.sky.sendComet()` sends a comet across; `omen: true` on a wanderer type does it when one arrives. Scenery images: `sky_hills`, `sky_cloud_1`, `sky_cloud_2`, `sky_star`, `sky_comet`. Without the art, only the sky's color changes.
@@ -733,6 +758,8 @@ js/engine/
   Vault.js              the long-weapon pole vault
   GibSystem.js          loose body parts
   GoreSystem.js         blood
+  WindSystem.js         gusts, what they shift, and who gets hit
+  WindFigure.js         the wind's face, and threads of breath
   ProjectileSystem.js   arrows and thrown things
   KingFigure.js         the king's poses
   SkyFigure.js          sun, moon, hills, comet

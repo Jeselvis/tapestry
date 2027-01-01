@@ -195,7 +195,7 @@ export class FireSystem {
     }
     for (const other of this.village.buildings) {
       const near = this._nearness(building, other);
-      if (near > 0 && Math.random() < FIRE.SPREAD * building.fire * near * this.tinder(other)) {
+      if (near > 0 && Math.random() < FIRE.SPREAD * building.fire * near * this.tinder(other) * (this.village.scene.wind?.fan(building, other) ?? 1)) {
         this.ignite(other, `The fire has spread to the ${other.label.toLowerCase()}!`);
       }
     }

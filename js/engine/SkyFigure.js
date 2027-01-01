@@ -90,7 +90,9 @@ export class SkyFigure {
       star.setScale(ART * (0.14 + 0.07 * ((i * 0.44) % 1)));
     });
     for (const cloud of this.clouds) {
-      cloud.x = (cloud.x + cloud.speed * delta / 1000) % (SCREEN.WIDTH + 240);
+      const { dir = 1, strength = 0 } = this.scene.wind ?? {};
+      const span = SCREEN.WIDTH + 240;
+      cloud.x = ((cloud.x + cloud.speed * (strength ? dir * (1 + 14 * strength) : 1) * delta / 1000) % span + span) % span;
       cloud.sprite.setX(cloud.x - 120).setAlpha(0.9 - 0.45 * night);
     }
     this.cometAge += delta;

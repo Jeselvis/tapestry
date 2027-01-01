@@ -58,7 +58,7 @@ Stitched weather that blows across the cloth and changes what the village can do
 
 - [ ] **Rain:** slanting blue threads. Wheat grows faster, and fires and torches go out.
 - [ ] **Storm:** lightning can set a building alight, and frightens animals out of the corral.
-- [ ] **Wind:** fire spreads faster downwind, arrows drift, and hats blow off (the goose is delighted).
+- [x] **Wind:** in, from a breeze to a gale, with a face in the sky. Still to do: cloth, flags and smoke that blow about, and a hat chase.
 - [ ] **Fog:** everyone sees less, so monsters and sails are close before anyone notices.
 - [ ] **Snow:** people walk slower and crops stop growing. Goes with the seasons idea below.
 - [ ] **Drought:** wheat withers and everything burns more easily.

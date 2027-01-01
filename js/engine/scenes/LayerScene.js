@@ -10,6 +10,8 @@ import { FireFigure } from '../FireFigure.js';
 import { GoreSystem } from '../GoreSystem.js';
 import { VillageSystem } from '../VillageSystem.js';
 import { PoxSystem } from '../PoxSystem.js';
+import { WindSystem } from '../WindSystem.js';
+import { WindFigure } from '../WindFigure.js';
 import { SkyFigure } from '../SkyFigure.js';
 import { KingFigure } from '../KingFigure.js';
 import { Vault } from '../Vault.js';
@@ -49,6 +51,8 @@ export class LayerScene extends Phaser.Scene {
     this._populateLayers(cfg.startingSpawns ?? []);
     if (cfg.village) this._buildVillage(cfg.village);
     this.sky = new SkyFigure(this);
+    this.wind = cfg.wind ? new WindSystem(this, cfg.wind) : null;
+    this.gale = this.wind && new WindFigure(this, this.wind);
     this.fires = this.village?.fire ? new FireFigure(this, this.village) : null;
     this.touch = TOUCH && this.village ? new TouchControls(this, this.village) : null;
     this._wireEvents();
@@ -140,6 +144,7 @@ export class LayerScene extends Phaser.Scene {
       Plunder.recover(layer.entities, this);
     }
     this._deathTosses();
+    this.wind?.tick();
     this.gore.tick();
     this._removeGone();
     this._moveBetweenRows();
@@ -170,6 +175,7 @@ export class LayerScene extends Phaser.Scene {
 
   _render(delta = 0) {
     this.sky.render(this.timeOfDay, delta);
+    this.gale?.render(delta);
     for (const b of this.village.buildings) {
       // A burst gate swings half out of sight
       if (b.gate) b.gate.setCrop(0, 0, b.gate.width * (b.gateOpen > 0 ? 0.47 : 1), b.gate.height);
@@ -552,7 +558,7 @@ export class LayerScene extends Phaser.Scene {
     for (const building of this.village.buildings) {
       if (building.sails) {
         // Idling in the breeze, whirling when grain comes in
-        building.sails.angle += 0.25 + building.bustle * 4;
+        building.sails.angle += 0.25 + building.bustle * 4 + (this.wind?.force ?? 0) * 3;
         building.bustle = Math.max(0, building.bustle - 0.005);
       }
       if (building.family) this._shake(building);
@@ -714,6 +720,8 @@ export class LayerScene extends Phaser.Scene {
     ent.sprite.setPosition(ent.x + centring, y - lift);
     if (ent.isDrunk || ent.sprite.angle) ent.sprite.setAngle(ent.isDrunk && ent.isAlive ? 7 * Math.sin(ent.reel) : 0);
     ent.sprite.setScale(scale * (ent.size ?? 1) * (ent.spriteScale ?? 1));
+    if (ent.tilt || ent.loft) this._tumble(ent, y, scale);
+    else if (ent.blownOnce) this._untumble(ent);
     if (ent.vault && ent.isAlive) {
       Vault.pose(ent, ent.sprite);
     }
@@ -725,6 +733,19 @@ export class LayerScene extends Phaser.Scene {
       ent.sprite.setDepth(rowDepth(row) - 0.015);
     }
     if (ent.trophy) this._wearTrophies(ent, y, scale, row);
+  }
+
+  // Turning over in the wind, about its middle
+  _tumble(ent, y, scale) {
+    const { sprite } = ent;
+    ent.blownOnce = true;
+    sprite.setOrigin(0.5, 0.5).setAngle(ent.tilt)
+      .setPosition(ent.x + ent.drawnWidth / 2, y - ent.loft * scale - sprite.displayHeight / 2);
+  }
+
+  _untumble(ent) {
+    ent.blownOnce = false;
+    ent.sprite.setOrigin(0, 1).setAngle(0);
   }
 
   // Things taken, stacked on the taker's head until it falls

@@ -41,6 +41,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `Plunder.js` | raiders looting stores and getting away |
 | `SacredSystem.js` | the white stag: visits, the king's order, hunts and escapes, bad luck after killing him |
 | `CultSystem.js` | the prophet: visits, sermons, converts, and holding on to them |
+| `WindSystem.js`, `WindFigure.js` | wind: gusts, flying objects, hats; the face in the sky |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
 | `Kingdom.js`, `EventSystem.js` | resources and days; random events |
@@ -99,6 +100,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Animals wander in by themselves now and then, and a new corral also draws some.
 - Hunting the stag is about a coin flip with two soldiers. He escapes at the edge of the map once he has been chased for a while.
 - The prophet wins over grown women only. Converts who follow him off the map are gone for good; anyone held until he is out of sight comes round. He is never named after, or said to be, a real person.
+- Wind shifts loose things, never people, and what it blows off the map is gone for good. It never hurts children.
 - Nothing in the game says that killing the white stag causes the bad luck. Only the village's killings count, and each makes it worse.
 
 ## Git

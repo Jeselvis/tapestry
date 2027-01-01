@@ -569,6 +569,9 @@ export const GAME_CONFIG = {
     ...['hills', 'cloud_1', 'cloud_2', 'star', 'comet'].map(part => (
       { key: `sky_${part}`, path: `public/res/sky/${part}.webp`, smooth: true }
     )),
+    ...['asleep', 'puffing', 'straining', 'furious'].map(face => (
+      { key: `sky_wind_${face}`, path: `public/res/sky/wind_${face}.webp`, smooth: true }
+    )),
     { key: 'border', path: 'public/res/border.webp', smooth: true },
     { key: 'storehouse', path: 'public/res/storehouse.webp', smooth: true },
     { key: 'brewhouse',  path: 'public/res/brewhouse.webp',  smooth: true },
@@ -1107,17 +1110,19 @@ export const GAME_CONFIG = {
 
   // Passive objects
   smartObjDefs: {
-    SKULL:      { e_type: 'SmartObj', burns: 0, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
-    PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       spriteScale: 0.5, hp: 2, height: 34, width: 26 },
-    CARROT:     { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE], color: 0xd67028, spriteScale: 1, hp: 2, height: 18, width: 34 },
+    SKULL:      { e_type: 'SmartObj', weight: 0.6, burns: 0, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
+    PLANT:      { e_type: 'SmartObj', weight: 0.38, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       spriteScale: 0.5, hp: 2, height: 34, width: 26 },
+    CARROT:     { e_type: 'SmartObj', weight: 0.45, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE], color: 0xd67028, spriteScale: 1, hp: 2, height: 18, width: 34 },
     ORE:        { e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
     PEOPLEROCKS:{ e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
-    STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
-    MUG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
-    GRAIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
+    STEIN:      { e_type: 'SmartObj', weight: 0.55, QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
+    MUG:        { e_type: 'SmartObj', weight: 0.5, QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
+    // A hat blown off. Not worth picking up, unless you have a bare head, or are the goose
+    CAP:        { e_type: 'SmartObj', burns: 0, weight: 0.3, QP: [], color: 0x8a3a2a, hp: 2, height: 10, width: 16, called: 'hat' },
+    GRAIN:      { e_type: 'SmartObj', weight: 0.6, called: 'load of wheat', prized: true, QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
     GRAVE:      { e_type: 'SmartObj', burns: 0, QP: [], color: 0x7a5a3a, spriteScale: 0.5, hp: 2, height: 32, width: 40 },
-    LOG:        { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x7a4a2c, spriteScale: 0.5, sturdy: true, hp: 2, height: 22, width: 39 },
-    STONE:      { e_type: 'SmartObj', burns: 0, QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
+    LOG:        { e_type: 'SmartObj', weight: 0.85, prized: true, QP: [QP.IS_CARRYABLE], color: 0x7a4a2c, spriteScale: 0.5, sturdy: true, hp: 2, height: 22, width: 39 },
+    STONE:      { e_type: 'SmartObj', weight: 0.9, prized: true, burns: 0, QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
   },
 
   // Entities present at game start — engine spawns these in _populateLayers
@@ -1152,6 +1157,23 @@ export const GAME_CONFIG = {
     { type: 'PLANT',       layers: [3, 4, 5, 6, 7], every: 1200, max: 3 },
     { type: 'PEOPLEROCKS', layers: [5, 6, 7],    every: 2400, max: 1 },
   ],
+
+  // Wind, from 0 to 1. It gets up every few days, blows along the rows from one side, and
+  // shifts anything loose with a lower `weight` than its strength. Days throughout.
+  wind: {
+    first: 2.5, every: [1.5, 4], lasts: [0.3, 0.7],
+    peaks: [{ strength: 0.3, weight: 3 }, { strength: 0.55, weight: 4 }, { strength: 0.8, weight: 2.5 }, { strength: 1, weight: 1 }],
+    stages: [
+      { from: 0 },   // a breeze is not news
+      { from: 0.35, says: 'The wind is getting up.' },
+      { from: 0.6,  says: 'Hold on to your hats!' },
+      { from: 0.85, says: 'A gale! Anything not tied down is leaving.', mood: 'horror' },
+    ],
+    over: 'The wind has dropped.',
+    hurts: 0.5,    // things this heavy do harm when they hit someone
+    snuffs: 0.6,   // strength that blows torches out
+    hat: { type: 'CAP', from: 0.55 },
+  },
 
   // Spreads by touch: from the sick, their corpses and their loose limbs
   pox: { startChance: 0.1, spread: 0.1, days: 1, deathChance: 0.3 },

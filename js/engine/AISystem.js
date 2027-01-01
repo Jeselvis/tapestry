@@ -152,7 +152,7 @@ export const AISystem = {
       if (ent.entState === ENTITY_STATES.WALK) {
         if (ent.isAt('left'))  ent.direction = DIRECTIONS.WEST;
         if (ent.isAt('right')) ent.direction = DIRECTIONS.EAST;
-        if (!ent.holdX) ent.x += ent.velocity;
+        if (!ent.holdX) ent.x += ent.velocity * (scene?.wind?.drag(ent) ?? 1);
       }
       ent.holdX = false;
 
