@@ -66,7 +66,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 
 ## Art
 
-Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and packed sheets in `public/res/`. Pack with `node scripts/pack-entity.js <NAME>`.
+Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and packed sheets in `public/res/`. Pack with `node scripts/pack-entity.js <NAME>`. The game loads `.webp` copies to stay quick on phones: packing makes them, and after adding or changing any other image in `public/` run `npm run webp`.
 
 - Bayeux style: flat wool colors, navy stitched outlines, visible thread, plain profile faces.
 - Creatures face right, with every frame the same size, the body centered and feet on the bottom edge.

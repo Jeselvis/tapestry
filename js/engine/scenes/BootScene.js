@@ -17,7 +17,7 @@ export class BootScene extends Phaser.Scene {
     for (const entity of (cfg.atlasEntities ?? [])) {
       this.load.atlas(
         entity,
-        `${cfg.assets.base}/${entity}.png`,
+        `${cfg.assets.base}/${entity}.webp`,
         `${cfg.assets.base}/${entity}.json`,
       );
     }
@@ -25,7 +25,7 @@ export class BootScene extends Phaser.Scene {
     // Loose heads and limbs
     for (const entity of (cfg.goreParts ?? [])) {
       const key = `${entity}_PARTS`;
-      this.load.atlas(key, `${cfg.assets.base}/${key}.png`, `${cfg.assets.base}/${key}.json`);
+      this.load.atlas(key, `${cfg.assets.base}/${key}.webp`, `${cfg.assets.base}/${key}.json`);
     }
 
     // Individual-frame entities
@@ -36,7 +36,7 @@ export class BootScene extends Phaser.Scene {
           this.load.image(`${entity}_${state}_${i}`, `${cfg.assets.base}/${entity}/${filename}`);
         });
       }
-      this.load.image(`${entity}_DEAD`, `${cfg.assets.base}/${entity}/${entity}_DEAD.png`);
+      this.load.image(`${entity}_DEAD`, `${cfg.assets.base}/${entity}/${entity}_DEAD.webp`);
     }
 
     // Environment images

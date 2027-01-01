@@ -72,6 +72,7 @@ for name, cuts in CUTS.items():
     for image, at in images:
         sheet.paste(image, (at, 0))
     sheet.save(f'public/res/{name}_PARTS.png')
+    sheet.save(f'public/res/{name}_PARTS.webp', quality=88, alpha_quality=100, method=6)
     flies = [p for p in parts if p not in ('TORSO', 'HEADLESS')]
     deaths = {'behead': {'weight': 25, 'stands': 'HEADLESS', 'flies': ['HEAD']},
               'burst':  {'weight': 50, 'drops': 'TORSO', 'flies': flies, 'explodes': True}}

@@ -23,6 +23,7 @@
 
 import fs        from 'fs';
 import path      from 'path';
+import { toWebp } from './to-webp.js';
 import sharp     from 'sharp';
 import { fileURLToPath } from 'url';
 
@@ -168,6 +169,7 @@ await sharp({
   .png()
   .toFile(pngPath);
 
+await toWebp(pngPath);   // what the game loads
 fs.writeFileSync(jsonPath, JSON.stringify(atlasJSON, null, 2));
 
 console.log(`\nWrote: public/res/${entity}.png`);

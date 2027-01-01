@@ -385,7 +385,7 @@ export const GAME_CONFIG = {
 
   assets: {
     base:       'public/res',
-    background: 'public/background-flat.png',
+    background: 'public/background-flat.webp',
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
@@ -396,53 +396,53 @@ export const GAME_CONFIG = {
 
   // Passive world objects loaded as single images
   staticImages: [
-    { key: 'skull', path: 'public/res/skull.png' },
-    { key: 'plant', path: 'public/res/plant.png' },
-    { key: 'carrot', path: 'public/res/carrot.png' },
-    { key: 'cap', path: 'public/res/cap.png' },
-    { key: 'ore',   path: 'public/res/ore.png'   },
-    { key: 'peoplerocks', path: 'public/res/peoplerocks.png' },
-    { key: 'mill',       path: 'public/res/mill.png',       smooth: true },
-    { key: 'mill_sails', path: 'public/res/mill_sails.png', smooth: true },
-    { key: 'tower',      path: 'public/res/tower.png',      smooth: true },
+    { key: 'skull', path: 'public/res/skull.webp' },
+    { key: 'plant', path: 'public/res/plant.webp' },
+    { key: 'carrot', path: 'public/res/carrot.webp' },
+    { key: 'cap', path: 'public/res/cap.webp' },
+    { key: 'ore',   path: 'public/res/ore.webp'   },
+    { key: 'peoplerocks', path: 'public/res/peoplerocks.webp' },
+    { key: 'mill',       path: 'public/res/mill.webp',       smooth: true },
+    { key: 'mill_sails', path: 'public/res/mill_sails.webp', smooth: true },
+    { key: 'tower',      path: 'public/res/tower.webp',      smooth: true },
     ...['flag', 'body', 'arm', 'gloat', 'grief', 'up', 'wave', 'fury', 'cower'].map(part => (
-      { key: `king_${part}`, path: `public/res/king/${part}.png`, smooth: true }
+      { key: `king_${part}`, path: `public/res/king/${part}.webp`, smooth: true }
     )),
     ...['sun', 'moon'].flatMap(who => ['calm', 'laugh', 'horror', 'weep'].map(mood => (
-      { key: `sky_${who}_${mood}`, path: `public/res/sky/${who}_${mood}.png`, smooth: true }
+      { key: `sky_${who}_${mood}`, path: `public/res/sky/${who}_${mood}.webp`, smooth: true }
     ))),
     ...['hills', 'cloud_1', 'cloud_2', 'star', 'comet'].map(part => (
-      { key: `sky_${part}`, path: `public/res/sky/${part}.png`, smooth: true }
+      { key: `sky_${part}`, path: `public/res/sky/${part}.webp`, smooth: true }
     )),
-    { key: 'border', path: 'public/res/border.png', smooth: true },
-    { key: 'storehouse', path: 'public/res/storehouse.png', smooth: true },
-    { key: 'brewhouse',  path: 'public/res/brewhouse.png',  smooth: true },
-    { key: 'stein',      path: 'public/res/stein.png',      smooth: true },
-    { key: 'mug',        path: 'public/res/mug.png',        smooth: true },
-    { key: 'ale_splash', path: 'public/res/ale_splash.png', smooth: true },
-    { key: 'hovel',      path: 'public/res/hovel.png',      smooth: true },
-    { key: 'corral', path: 'public/res/corral.png', smooth: true },
-    { key: 'corral_front', path: 'public/res/corral_front.png', smooth: true },
-    { key: 'corral_gate', path: 'public/res/corral_gate.png', smooth: true },
-    { key: 'woodlot',    path: 'public/res/woodlot.png',    smooth: true },
-    { key: 'quarry',     path: 'public/res/quarry.png',     smooth: true },
-    { key: 'well',       path: 'public/res/well.png',       smooth: true },
-    { key: 'log',        path: 'public/res/log.png',        smooth: true },
-    { key: 'stone',      path: 'public/res/stone.png',      smooth: true },
+    { key: 'border', path: 'public/res/border.webp', smooth: true },
+    { key: 'storehouse', path: 'public/res/storehouse.webp', smooth: true },
+    { key: 'brewhouse',  path: 'public/res/brewhouse.webp',  smooth: true },
+    { key: 'stein',      path: 'public/res/stein.webp',      smooth: true },
+    { key: 'mug',        path: 'public/res/mug.webp',        smooth: true },
+    { key: 'ale_splash', path: 'public/res/ale_splash.webp', smooth: true },
+    { key: 'hovel',      path: 'public/res/hovel.webp',      smooth: true },
+    { key: 'corral', path: 'public/res/corral.webp', smooth: true },
+    { key: 'corral_front', path: 'public/res/corral_front.webp', smooth: true },
+    { key: 'corral_gate', path: 'public/res/corral_gate.webp', smooth: true },
+    { key: 'woodlot',    path: 'public/res/woodlot.webp',    smooth: true },
+    { key: 'quarry',     path: 'public/res/quarry.webp',     smooth: true },
+    { key: 'well',       path: 'public/res/well.webp',       smooth: true },
+    { key: 'log',        path: 'public/res/log.webp',        smooth: true },
+    { key: 'stone',      path: 'public/res/stone.webp',      smooth: true },
     ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier', '_priest'].map(who => (
-      { key: `stocks${who}`, path: `public/res/stocks${who}.png`, smooth: true }
+      { key: `stocks${who}`, path: `public/res/stocks${who}.webp`, smooth: true }
     )),
-    { key: 'church', path: 'public/res/church.png', smooth: true },
-    { key: 'grave',  path: 'public/res/grave.png',  smooth: true },
-    { key: 'field',   path: 'public/res/field.png',   smooth: true },
-    { key: 'grain',   path: 'public/res/grain.png',   smooth: true },
-    { key: 'wheat_1', path: 'public/res/wheat_1.png', smooth: true },
-    { key: 'wheat_2', path: 'public/res/wheat_2.png', smooth: true },
-    { key: 'wheat_3', path: 'public/res/wheat_3.png', smooth: true },
-    { key: 'wheat_4', path: 'public/res/wheat_4.png', smooth: true },
-    { key: 'scroll_top',    path: 'public/res/ui/scroll_top.png'    },
-    { key: 'scroll_body',   path: 'public/res/ui/scroll_body.png'   },
-    { key: 'scroll_bottom', path: 'public/res/ui/scroll_bottom.png' },
+    { key: 'church', path: 'public/res/church.webp', smooth: true },
+    { key: 'grave',  path: 'public/res/grave.webp',  smooth: true },
+    { key: 'field',   path: 'public/res/field.webp',   smooth: true },
+    { key: 'grain',   path: 'public/res/grain.webp',   smooth: true },
+    { key: 'wheat_1', path: 'public/res/wheat_1.webp', smooth: true },
+    { key: 'wheat_2', path: 'public/res/wheat_2.webp', smooth: true },
+    { key: 'wheat_3', path: 'public/res/wheat_3.webp', smooth: true },
+    { key: 'wheat_4', path: 'public/res/wheat_4.webp', smooth: true },
+    { key: 'scroll_top',    path: 'public/res/ui/scroll_top.webp'    },
+    { key: 'scroll_body',   path: 'public/res/ui/scroll_body.webp'   },
+    { key: 'scroll_bottom', path: 'public/res/ui/scroll_bottom.webp' },
   ],
 
   behaviors: BEHAVIORS,

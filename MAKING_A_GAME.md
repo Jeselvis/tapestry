@@ -57,6 +57,8 @@ export const GAME_CONFIG = {
 
 ---
 
+The game loads `.webp` files, which are much smaller than the `.png` originals. The pack script writes both; for any other image under `public/`, run `npm run webp` and point the config at the `.webp`.
+
 ## 3. Entity definitions
 
 ### AI-driven creature
