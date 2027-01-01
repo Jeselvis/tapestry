@@ -1,4 +1,4 @@
-import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, PANIC, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT, ALE, VENOM, RAID, DROP_CHANCE } from './constants.js';
+import { ENTITY_STATES, DIRECTIONS, SCREEN, LAYERS, QP, PRIORITIES, TIMING, RUN, MOOD_SWING, rowScale, WALK_SPEED, THINK_EVERY, CARRY_LIMIT, ALE, VENOM, RAID, DROP_CHANCE } from './constants.js';
 
 const BLOOD_RED = 0xb02418;
 
@@ -9,6 +9,10 @@ function pickSkin(skins) {
   let roll = Math.random() * skins.reduce((sum, s) => sum + (s.weight ?? 1), 0);
   return skins.find(s => (roll -= s.weight ?? 1) < 0) ?? skins[0];
 }
+
+// A def's `run` laid over the defaults, or null for what never runs
+const runOf = def => def.run === false ? null
+  : { speed: RUN.SPEED, top: RUN.TOP, distance: RUN.DISTANCE, rest: RUN.REST, ...def.run };
 
 export class Entity {
   constructor(type, def, layerIndex, x) {
@@ -25,6 +29,11 @@ export class Entity {
     this.sight      = def.sight  ?? 1;
     this.rowSight   = def.rowSight ?? 0;   // rows visible above and below its own
     this.speed      = def.speed  ?? 1;
+    this.run        = runOf(def);          // { speed, top, distance, rest }, or null
+    this.wind       = this.run?.distance ?? 0;   // px it can still run
+    this.winded     = false;
+    this.running    = false;
+    this.hurry      = false;               // set by the AI: run next tick if able
     this.priorities = def.priorities ? [...def.priorities] : [];
     this.entState   = ENTITY_STATES.IDLE;
     this.direction  = Math.round(Math.random());
@@ -218,6 +227,8 @@ export class Entity {
     this.sight      = def.sight ?? 1;
     this.rowSight   = def.rowSight ?? 0;
     this.speed      = def.speed ?? 1;
+    this.run        = runOf(def);
+    this.wind       = Math.min(this.wind, this.run?.distance ?? 0);
     this.rowSpeed   = def.rowSpeed ?? 0;
     this.damage     = def.damage ?? 1;
     this.carryLimit = def.carryLimit ?? CARRY_LIMIT;
@@ -252,7 +263,26 @@ export class Entity {
   get isBetweenRows() { return this.rowProgress > 0; }
 
   get pace() {
-    return this.panic > 0 ? this.speed * PANIC.SPEED : this.speed;
+    if (!this.running) return this.speed;
+    // The top speed never makes running slower than walking
+    return Math.max(this.speed, Math.min(this.speed * this.run.speed, this.run.top));
+  }
+
+  // Decide whether to run this tick. Running spends wind; anything else restores it.
+  _tickGait() {
+    const wants = this.panic > 0 || this.hurry;
+    this.hurry   = false;
+    this.running = false;
+    if (!this.run) return;
+    this.running = wants && !this.winded && !this.holdX && this.entState === ENTITY_STATES.WALK;
+    if (this.running) {
+      this.wind  -= this.pace * WALK_SPEED;
+      this.winded = this.wind <= 0;
+      return;
+    }
+    const { distance, rest } = this.run;
+    this.wind = Math.min(distance, Math.max(0, this.wind) + distance / rest);
+    if (this.wind >= distance * RUN.READY) this.winded = false;
   }
 
   // Pace in screen pixels. True speed is the same on every row; a distant row
@@ -345,6 +375,7 @@ export class Entity {
     }
     this.hunger = Math.min(1, this.hunger + 1 / this.hungerTicks);
     if (this.memory.ticks !== undefined && --this.memory.ticks <= 0) this.memory = {};
+    this._tickGait();
   }
 
   _festers() {

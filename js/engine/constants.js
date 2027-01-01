@@ -128,7 +128,13 @@ export const CLERGY = {
 // hold, costing HURT hp every EVERY ticks until it falls below SAFE. Beer cures it.
 export const VENOM = { DEADLY: 3, SAFE: 2, FADE: 1200, HURT: 0.5, EVERY: 240 };
 
-export const PANIC = { RADIUS: 200, SPREAD_LOSS: 30, SPEED: 1.6 };
+export const PANIC = { RADIUS: 200, SPREAD_LOSS: 30 };
+
+// Running, to flee or to charge. SPEED multiplies a creature's walk, up to TOP. Each has
+// breath for DISTANCE px at full scale, then is winded and walks until READY (a share of
+// it) is back; REST is the ticks from empty to full. CHARGE is how near an enemy must be,
+// in px at full scale, before the attacker breaks into a run. Override per def with `run`.
+export const RUN = { SPEED: 1.6, TOP: 2, DISTANCE: 260, REST: 900, READY: 0.5, CHARGE: 150 };
 
 // How near a sick ally may come before SHUN reacts, in px at full scale
 export const SHUN_GAP = 35;

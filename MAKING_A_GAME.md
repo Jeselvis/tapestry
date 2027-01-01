@@ -165,7 +165,8 @@ All optional, set on an entity def:
 | `faction: 'village'` | built-in priorities never attack, flee or throw at members of the same faction |
 | `damage: 3` | damage per hit (default 1) |
 | `rowSpeed: 0.02` | can change rows, at this many rows per tick; needs `rowSight` to notice other rows |
-| `panics: true` | sprints away when `SURVIVAL` triggers, and frightens nearby allies on its row that also panic |
+| `run: { speed: 1.6, top: 2, distance: 260, rest: 900 }` | how it runs, when fleeing or within 150 px of an enemy it is attacking. `speed` multiplies its walk, `top` caps the result, `distance` is how many px (at scale 1.0) it can run before it is winded, `rest` the ticks to recover fully. Once winded it walks until half recovered. Give only what differs from these defaults (`RUN` in constants.js), or `run: false` for what never runs |
+| `panics: true` | runs away when `SURVIVAL` triggers, and frightens nearby allies on its row that also panic |
 | `gluttony: { every: 3, max: 1.8 }` | grows bigger, tougher and slower every 3 bites, up to 1.8× size |
 | `hitAndRun: 80` | after each hit, flees for this many ticks, then turns back |
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
@@ -572,6 +573,7 @@ A creature looks for targets every 6 ticks (`THINK_EVERY`), or at once when hurt
 | `ent.heal(n)` | restore HP up to `maxHP` |
 | `ent.startPanic()` / `ent.soothe()` | start or stop a panic |
 | `AISystem.approach(ent, target)` | walk toward a target, changing rows if able |
+| `ent.hurry = true` | run on the next tick if not winded; set it every tick to keep running |
 | `scene.throwCarried(ent, target)` | hurl the carried object |
 
 Custom handlers defined in `behaviors` take precedence over built-in handlers for the same priority name, so you can override `AGGRESSION`, `FOOD`, etc. without touching engine code.

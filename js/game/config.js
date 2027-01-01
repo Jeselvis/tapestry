@@ -636,7 +636,7 @@ export const GAME_CONFIG = {
       height: 62, width: 30,
       spriteScale: 0.48,
       attackCooldown: 42,       // each bite heals it: much faster and it devours the village
-      sight: 8, speed: 0.4,
+      sight: 8, speed: 0.4, run: false,   // shambles
       rowSight: 1, rowSpeed: 0.008,
       diet: [QP.IS_LIVING],     // eats its prey alive
       moodSwing: 0,             // the dead know no fear
@@ -654,7 +654,7 @@ export const GAME_CONFIG = {
       height: 62, width: 76,
       spriteScale: 0.5,
       attackCooldown: 34,       // long enough for the whole lunge
-      sight: 4, speed: 0.15, damage: 3,
+      sight: 4, speed: 0.15, damage: 3, run: false,
       diet: [QP.IS_CROP],
       moodSwing: 0,
       priorities: [
@@ -831,7 +831,7 @@ export const GAME_CONFIG = {
       spriteScale: 0.46,
       dodge: 0.25,
       attackCooldown: 30,
-      sight: 9, speed: 0.9,
+      sight: 9, speed: 0.9, run: false,   // BERSERK sets his pace
       rowSight: 2, rowSpeed: 0.025,
       priorities: [
         { name: 'BERSERK',         score: 5 },

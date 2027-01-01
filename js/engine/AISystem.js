@@ -1,6 +1,6 @@
 import { Plunder } from './Plunder.js';
 import { Vault } from './Vault.js';
-import { SCREEN, ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
+import { SCREEN, ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, RUN, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
 // States that last only while something is being acted on
 const BUSY = ['ATTACK', 'EAT', 'WORK', 'DRINK', 'CHEER', 'SWOON', 'WEEP', 'PREACH', 'DENOUNCE'].map(s => ENTITY_STATES[s]);
@@ -360,7 +360,10 @@ export const AISystem = {
 
       case PRIORITIES.HIDE:
         if (scene?.village?.shelterFor(ent) !== target) return false;
-        if (!touching) return AISystem.approach(ent, target);
+        if (!touching) {
+          ent.hurry = ent.scared > 0;   // but nobody runs home to bed
+          return AISystem.approach(ent, target);
+        }
         scene.village.hide(ent, target);
         return true;
 
@@ -448,7 +451,10 @@ export const AISystem = {
     if (ent.carrying) return false;
     // The village does not butcher its own supper; that is left to outsiders
     if (target.livestock && ent.faction === 'village') return false;
-    if (!touching && !AISystem.inReach(ent, target)) return AISystem.approach(ent, target);
+    if (!touching && !AISystem.inReach(ent, target)) {
+      ent.hurry = AISystem.beside(ent, target, RUN.CHARGE);   // the last stretch at a run
+      return AISystem.approach(ent, target);
+    }
     ent.face(target);
     ent.entState = ENTITY_STATES.ATTACK;
     // The clumsy sometimes skewer whoever is in between instead

@@ -28,8 +28,16 @@ export class FireSystem {
     this.dark = Math.max(0, Math.min(1, (timeOfDay - FIRE.DUSK) / FIRE.FADE, (1 - timeOfDay) / FIRE.FADE));
     if (Math.random() < this.cfg.spark / DAY_TICKS) this._spark();
     for (const building of this.blazes) this._burn(building);
+    const fighting = this.blazes.length > 0;
     for (const { entities } of this.village.scene.layers) {
-      for (const ent of entities) if (ent.burning > 0) this._sear(ent);
+      for (const ent of entities) {
+        if (ent.burning > 0) this._sear(ent);
+        // Nothing left to throw it on, or nobody left to throw it
+        if (ent.bucket && !(fighting && ent.isAlive)) {
+          ent.bucket  = false;
+          ent.dousing = 0;
+        }
+      }
     }
     for (const ent of this.village.villagers) this._carryTorch(ent);
     this._watchTorches();

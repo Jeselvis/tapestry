@@ -223,6 +223,10 @@ export class LayerScene extends Phaser.Scene {
           ent.shownAct   = ent.actCount;
           this._playAnim(ent);
         }
+        // Legs keep up with a run
+        if (ent.sprite.anims) {
+          ent.sprite.anims.timeScale = ent.running && ent.entState === ENTITY_STATES.WALK ? ent.pace / ent.speed : 1;
+        }
       }
     }
     ProjectileSystem.placeSprites(this.projectiles, this.layers);
