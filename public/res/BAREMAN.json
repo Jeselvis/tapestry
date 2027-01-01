@@ -1,0 +1,193 @@
+{
+  "frames": {
+    "BAREMAN_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "BAREMAN_WALKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "BAREMAN.png",
+    "size": {
+      "w": 2048,
+      "h": 512
+    },
+    "scale": "1"
+  }
+}

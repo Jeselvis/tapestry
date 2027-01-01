@@ -183,13 +183,19 @@ export class LayerScene extends Phaser.Scene {
         // Placeholder rectangles have no flip support
         if (ent.sprite.setFlipX && ent.sprite.flipX !== flipped) ent.sprite.setFlipX(flipped);
 
+        if (ent.petName && !ent.isAlive && !ent.mourned) {
+          ent.mourned = true;
+          this.village.notify(`Alas, ${ent.petName} the ${ent.kind} is no more.`);
+        }
+
         // Corpses fade as they decay
         if (ent.entState === ENTITY_STATES.DEAD) {
           ent.sprite.setAlpha(0.25 + 0.5 * Math.max(0, ent.decayTicks / ent.corpseTicks));
         }
 
         // Change of looks: a new calling, caught the pox, was poisoned, or got over it
-        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling) {
+        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare) {
+          ent.shownBare  = ent.bare;
           ent.shownCalling = ent.calling;
           ent.shownPox   = ent.poxy;
           ent.shownVenom = ent.poisoned;
@@ -617,6 +623,7 @@ export class LayerScene extends Phaser.Scene {
     for (let i = 0; i < (pairs ? count : 1); i++) {
       const ent = this.enterFromEdge(type, row, side);
       if (ent) ent.x += side * i * ent.drawnWidth * 1.5;
+      if (ent?.petName) this.village.notify(`${ent.petName} the ${ent.kind} has wandered in.`);
     }
   }
 
@@ -738,6 +745,12 @@ export class LayerScene extends Phaser.Scene {
 
     const layer  = this.layers[layerIndex];
     const entity = new Entity(type, def, layerIndex, x);
+    if (def.names) {   // a pet name, not one already about
+      const taken = new Set(this.layers.flatMap(l => l.entities).filter(e => e.isAlive).map(e => e.petName));
+      const free  = def.names.filter(n => !taken.has(n));
+      entity.petName = Phaser.Utils.Array.GetRandom(free.length ? free : def.names);
+      entity.kind    = def.kind;
+    }
     this.pox?.arrive(entity);
     const sprY   = layer.groundY;
 

@@ -46,7 +46,9 @@ export const AISystem = {
   },
 
   // Known, not seen: the village says where these goals are. Null for all others.
-  villageGoal(name, ent, scene) {
+  villageGoal(name, ent, scene, config = {}) {
+    // The game's own goals: `goals.NAME` says where to head, or null
+    if (config.goals?.[name]) return [config.goals[name]({ ent, scene })].filter(Boolean);
     if (name === PRIORITIES.WORK)   return [scene?.village?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.HIDE)   return [scene?.village?.shelterFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DRINK)  return [scene?.village?.ale?.tapFor(ent)].filter(Boolean);
@@ -266,7 +268,7 @@ export const AISystem = {
   // The first pair that applies wins. Returns false if nothing applied.
   decide(ent, targets, config = {}, scene = null) {
     for (const priority of ent.sortedPriorities()) {
-      const options = AISystem.villageGoal(priority.name, ent, scene) ?? targets;
+      const options = AISystem.villageGoal(priority.name, ent, scene, config) ?? targets;
       for (const target of options) {
         if (AISystem.runPriority(priority.name, ent, target, config, scene)) {
           ent.focus = { name: priority.name, target };
@@ -304,10 +306,14 @@ export const AISystem = {
 
       case PRIORITIES.PROTECT:
         if (!target.isAlive || !target.QP.includes(QP.IS_DANGEROUS) || ent.isAlly(target)) return false;
+        // Some quarry is only worth it to something much larger
+        if (target.bigFoes && ent.height < target.height * target.bigFoes) return false;
         return AISystem.chaseAndStrike(ent, target, touching);
 
       case PRIORITIES.AGGRESSION:
         if (!target.isAlive || ent.isAlly(target)) return false;
+        // Some quarry is only worth it to something much larger
+        if (target.bigFoes && ent.height < target.height * target.bigFoes) return false;
         return AISystem.chaseAndStrike(ent, target, touching);
 
       case PRIORITIES.SHUN: {
@@ -326,6 +332,7 @@ export const AISystem = {
 
       case PRIORITIES.THROW:
         if (touching || !target.isAlive || ent.isAlly(target)) return false;
+        if (target.livestock && ent.faction === 'village') return false;
         if (!ent.carrying) {
           const fire = scene?.village?.fire;
           if (!fire?.mayThrow(ent, target) || !ent.tryAct()) return false;
@@ -438,6 +445,8 @@ export const AISystem = {
   // a loaded creature can only THROW.
   chaseAndStrike(ent, target, touching) {
     if (ent.carrying) return false;
+    // The village does not butcher its own supper; that is left to outsiders
+    if (target.livestock && ent.faction === 'village') return false;
     if (!touching && !AISystem.inReach(ent, target)) return AISystem.approach(ent, target);
     ent.face(target);
     ent.entState = ENTITY_STATES.ATTACK;

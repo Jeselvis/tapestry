@@ -1,6 +1,6 @@
 import { PALETTE } from '../constants.js';
 
-const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7, STAGGERING: 5, DRINKING: 2.5, MOONING: 8, CHEERING: 9, SWOONING: 3.3, WEEPING: 5, PREACHING: 3.5, DENOUNCING: 7 };
+const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7, STAGGERING: 5, SLEEPING: 3, DRINKING: 2.5, MOONING: 8, CHEERING: 9, SWOONING: 3.3, WEEPING: 5, PREACHING: 3.5, DENOUNCING: 7 };
 const PLAY_ONCE = ['ATTACKING', 'DYING', 'SWOONING'];
 
 export class BootScene extends Phaser.Scene {
@@ -109,7 +109,7 @@ export class BootScene extends Phaser.Scene {
 
       for (const [state, count] of Object.entries(states)) {
         const act       = cfg.entityDefs[entity]?.acts?.find(a => a.name === state);
-        const frameRate = act?.fps ?? FRAME_RATES[state] ?? 10;
+        const frameRate = act?.fps ?? cfg.entityDefs[entity]?.animFps?.[state] ?? FRAME_RATES[state] ?? 10;
         const repeat    = (PLAY_ONCE.includes(state) || act?.once) ? 0 : -1;
 
         this.anims.create({

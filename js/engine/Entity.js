@@ -46,6 +46,8 @@ export class Entity {
     this.vaultChance = def.vault ?? 0;   // per walking tick: see Vault.js
     this.vaultTip    = def.vaultTip ?? null;
     this.stays    = def.stays ?? 0;
+    this.bigFoes  = def.bigFoes ?? 0;
+    this.livestock = def.livestock ?? false;
     this.trophy   = def.trophy ?? null;
     this.trophies = 0;
     this.ammo     = def.ammo ?? Infinity;
@@ -240,7 +242,7 @@ export class Entity {
   }
 
   // Name of its sprite sheet
-  get art() { return (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
+  get art() { return (this.bare && this.skin?.bareArt) || (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
 
   // Width as drawn on its current row
   get drawnWidth() { return this.width * rowScale(this.layerIndex); }

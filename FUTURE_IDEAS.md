@@ -65,10 +65,11 @@ Possible shape: it flies in from off stage, on a later day than the griffin, and
 
 To do. Each has one bad habit that runs into something already in the game. Start with the goose, pig and dog, using placeholders until there is art.
 
-- [x] **Goose:** Le Petit Empereur is in: steals hats, fears nothing, and soldiers run from him.
-- [ ] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
+- [x] **Goose:** Le Petit Empereur is in: steals hats, fears nothing, and everyone runs from him.
+- [x] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
+- [ ] **Corral:** a building and a herder to pen strays, who then behave and pay off (eggs, a feast). The gate bursts on big moments (sails sighted, fire, a close performance, a drunkard having a look, the comet) and everything rushes out at once in a temper. The goose lets himself out whenever he likes.
 - [ ] **Dog:** fetches loose limbs and proudly drops them at the king's tower, pox and all.
-- [ ] **Goat:** eats anything, including wheat, torches and the tapestry's own border.
+- [x] **Goat:** in: eats clothes (fig leaves ensue) and wheat. Still to do: torches, and the tapestry's own border.
 - [ ] **Cat:** sits on whoever is selected, then walks off when needed.
 - [ ] **Rooster:** crows in the middle of the night, so everyone wakes and lights torches.
 - [ ] **Sheep:** follows the bard as a devoted fan, to the other admirers' fury.
@@ -76,6 +77,12 @@ To do. Each has one bad habit that runs into something already in the game. Star
 - [ ] **Bees:** live by the woodlot until annoyed, then chase the culprit across the rows.
 - [ ] **Hare:** looks harmless, boxes the priest. (The club-wielding killer rabbit is already in; this is his cousin.)
 - [ ] **Snail knights:** tiny knights ride snails along the border and joust. Purely for show.
+
+## The saga of your reign
+
+- [ ] **Chronicle:** the game keeps a log of what happens (arrivals, deaths, raids, the goat's crimes, who went in the stocks, how it all ended), with names and day numbers.
+- [ ] **Saga on defeat:** when the realm falls, the log goes to an LLM, which turns it into a short saga shown on the defeat screen, in the voice of an old chronicler.
+- Needs a small server function to hold the API key: the repo and the site are public, so the key cannot live in the game. Each saga costs a little, so cap the log length and how often it can be asked for. If the call fails, show the plain log.
 
 ## Turnip of destiny
 

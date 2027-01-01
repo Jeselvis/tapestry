@@ -223,7 +223,72 @@ function onCorpseDecay({ ent, scene }) {
   }
 }
 
+// Places a creature knows its way to, by priority name
+const GOALS = {
+  // Anyone the goat has undressed makes for the nearest home
+  DRESS: ({ ent, scene }) => {
+    if (!ent.bare) return null;
+    const homes = (scene?.village?.buildings ?? []).filter(b => b.houses && b.isSound);
+    const gap = b => Math.abs(b.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * 80;
+    return homes.sort((a, b) => gap(a) - gap(b))[0] ?? ent;   // homeless: make do
+  },
+  // The pig: to the beer, then to church to sleep it off
+  TIPPLE: ({ ent, scene }) => {
+    const sound = type => scene?.village?.buildings.find(b => b.type === type && b.isSound);
+    if (ent.soused) return sound('CHURCH') ?? ent;   // no church: where he stands will do
+    if (ent.satisfied || !(scene?.kingdom.get('beer') >= 1)) return null;
+    return sound('BREWHOUSE');
+  },
+};
+
 const BEHAVIORS = {
+  // The goat eats the clothes off a grown villager's back
+  STRIP: ({ ent, target, touching, AISystem, ENTITY_STATES, scene }) => {
+    if (ent.munch > 0 && --ent.munch) return AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
+    if (!target.isAlive || !target.villager || target.isChild || target.bare || !target.skin?.bareArt) return false;
+    if (!touching) return AISystem.approach(ent, target);
+    target.bare = true;
+    ent.munch = 150;
+    scene.kingdom.delta('morale', -1);
+    scene.village.notify(`${ent.petName ?? 'A goat'} has eaten ${target.name ?? 'a peasant'}'s clothes!`);
+    return true;
+  },
+
+  // Off home in a hurry, and out again decent
+  DRESS: ({ ent, target, touching, AISystem, ENTITY_STATES }) => {
+    if (!ent.bare) return false;
+    ent.blush ??= ent.speed;
+    ent.speed = ent.blush * 1.8;
+    if (target !== ent && !touching) return AISystem.approach(ent, target);
+    ent.bare  = false;
+    ent.speed = ent.blush;
+    ent.blush = undefined;
+    return true;
+  },
+
+  TIPPLE: ({ ent, target, touching, AISystem, scene }) => {
+    if (!ent.soused) {
+      if (!touching) return AISystem.approach(ent, target);
+      scene.kingdom.delta('beer', -Math.min(5, scene.kingdom.get('beer')));
+      ent.pints   = 5;
+      ent.soused  = true;
+      ent.napping = 1500;
+      scene.village.notify(`${ent.petName ?? 'A pig'} has got into the beer!`);
+      return true;
+    }
+    if (target !== ent && !touching) return AISystem.approach(ent, target);
+    if (ent.napping === 1500 && target !== ent) scene.village.notify(`${ent.petName ?? 'The pig'} is sleeping it off in the church.`);
+    ent.entState = 'SLEEPING';
+    ent.holdX    = true;
+    if (--ent.napping <= 0) {
+      ent.soused    = false;
+      ent.satisfied = true;
+      ent.pints     = 0;
+      ent.stays     = 1;   // and home he goes
+    }
+    return true;
+  },
+
   // Every second or few, a new whim: charge the enemy, go for whoever is nearest
   // (friends too), reel about, or stop to howl
   BERSERK: ({ ent, target, AISystem, ENTITY_STATES, touching }) => {
@@ -281,11 +346,13 @@ const BEHAVIORS = {
     return true;
   },
 
-  // No soldier will stand his ground against a goose at close quarters
-  GOOSE_DREAD: ({ ent, target, ENTITY_STATES }) => {
-    if (!target.isAlive || !target.QP.includes('IS_GOOSE') || Math.abs(target.x - ent.x) > 110) return false;
+  // The goose is a terror to every man, woman and child. Monsters are not impressed.
+  BEAST_DREAD: ({ ent, target, ENTITY_STATES }) => {
+    if (!target.isAlive || !target.QP.includes('IS_BEAST')) return false;
+    if (Math.abs(target.x - ent.x) > 100) return false;
     ent.turnAway(target);
     ent.entState = ENTITY_STATES.WALK;
+    ent.startPanic();
     return true;
   },
 
@@ -310,10 +377,10 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'BAREMAN', 'BAREWOMAN', 'GOAT'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
-  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
+  goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'GOAT'],
 
   // Passive world objects loaded as single images
   staticImages: [
@@ -364,6 +431,7 @@ export const GAME_CONFIG = {
   ],
 
   behaviors: BEHAVIORS,
+  goals: GOALS,
   onDeliver,
   onCorpseDecay,
 
@@ -485,7 +553,7 @@ export const GAME_CONFIG = {
     // Le Petit Empereur: collects hats, fears nothing, and goes home after a while
     GOOSE: {
       e_type: 'Entity',
-      QP: ['IS_GOOSE'],
+      QP: [QP.IS_DANGEROUS, 'IS_BEAST'],
       color: 0xf4efe2,
       faction: 'geese',
       initHP: 4, maxHP: 4,
@@ -497,7 +565,48 @@ export const GAME_CONFIG = {
       // Worn on his head, one on another: `at` is px above his feet, `step` between hats
       trophy: { art: 'cap', at: 33, step: 5, max: 8, ahead: 5, drop: 4,
                 poses: { WALKING: { at: 17, ahead: 22 } } },   // head down, charging
+      livestock: true,   // villagers never try to kill it
+      bigFoes: 1.4,   // only a creature this much taller will go for it
       priorities: [ { name: 'ANNEX', score: 5 } ],
+    },
+    // Wants the beer. Drinks it, reels to church, sleeps, and wanders off
+    PIG: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS],
+      color: 0xe8a090,
+      faction: 'pigs',
+      kind: 'pig',
+      names: ['Oinketh', 'Hamkin', 'Porkyn', 'Snoutwyn', 'Malkin', 'Nosewise', 'Dame Trotter', 'Grunthilda'],
+      initHP: 30, maxHP: 30,   // very hard to kill
+      dodge: 0.25,
+      height: 32, width: 52,
+      spriteScale: 0.26,
+      sight: 8, speed: 0.6,
+      rowSight: 2, rowSpeed: 0.012,
+      livestock: true,   // villagers never try to kill it
+      bigFoes: 1.4,   // only a creature this much taller will go for it
+      priorities: [ { name: 'TIPPLE', score: 5 } ],
+    },
+    // Eats anything, starting with whatever you are wearing
+    GOAT: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS],
+      color: 0x9a7b55,
+      faction: 'goats',
+      kind: 'goat',
+      names: ['Nibbleth', 'Gnawbert', 'Chewald', 'Holdfast', 'Amiable', 'Clenche', 'Bleatrice', 'Munchard'],
+      initHP: 5, maxHP: 5,
+      spriteScale: 0.31, animFps: { ATTACKING: 4 }, height: 38, width: 44,
+      sight: 9, speed: 0.9,
+      rowSight: 2, rowSpeed: 0.018,
+      stays: 5400,
+      diet: [QP.IS_CROP],
+      livestock: true,
+      bigFoes: 1.4,
+      priorities: [
+        { name: 'STRIP',              score: 5 },
+        { name: PRIORITIES.FOOD,      score: 3 },
+      ],
     },
     UNDEAD: {
       e_type: 'Entity',
@@ -540,8 +649,8 @@ export const GAME_CONFIG = {
       e_type: 'Entity',
       villager: true,
       skins: [
-        { art: 'PEASANTMAN',   poxArt: 'POXYMAN',   names: 'men'   },
-        { art: 'PEASANTWOMAN', poxArt: 'POXYWOMAN', names: 'women' },
+        { art: 'PEASANTMAN',   poxArt: 'POXYMAN',   bareArt: 'BAREMAN',   names: 'men'   },
+        { art: 'PEASANTWOMAN', poxArt: 'POXYWOMAN', bareArt: 'BAREWOMAN', names: 'women' },
       ],
       QP: [QP.IS_FRIENDLY, QP.IS_CARRYABLE],
       color: 0xc8a84b,
@@ -554,6 +663,8 @@ export const GAME_CONFIG = {
       rowSight: 1, rowSpeed: 0.015,
       panics: true,
       priorities: [
+        { name: 'BEAST_DREAD',         score: 25 },
+        { name: 'DRESS',               score: 24 },
         { name: PRIORITIES.HIDE,       score: 9 },     // small children only
         { name: PRIORITIES.GRUDGE,     score: 8 },
         { name: PRIORITIES.THROW,      score: 7.5 },
@@ -586,8 +697,8 @@ export const GAME_CONFIG = {
       rowSight: 2, rowSpeed: 0.02,
       attackCooldown: 40,       // long enough for the whole spear thrust
       priorities: [
+        { name: 'BEAST_DREAD',         score: 25 },
         { name: 'SNAIL_DREAD',         score: 20 },
-        { name: 'GOOSE_DREAD',         score: 19 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
@@ -617,8 +728,8 @@ export const GAME_CONFIG = {
       vault: 1 / 2500,          // green: the point digs in about once a day on the march
       vaultTip: [203, 75],      // where the point is in ATTACKING frame 0, from the feet
       priorities: [
+        { name: 'BEAST_DREAD',         score: 25 },
         { name: 'SNAIL_DREAD',         score: 20 },
-        { name: 'GOOSE_DREAD',         score: 19 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
@@ -720,6 +831,7 @@ export const GAME_CONFIG = {
       sight: 8, speed: 0.85,     // strides: sinners do not wait
       rowSight: 1, rowSpeed: 0.015,
       priorities: [
+        { name: 'BEAST_DREAD',         score: 25 },
         { name: PRIORITIES.SURVIVAL, score: 5 },
         { name: PRIORITIES.SERVE,    score: 4.7 },
         { name: PRIORITIES.DUTY,     score: 4 },
@@ -744,6 +856,7 @@ export const GAME_CONFIG = {
         { name: 'SLIDING', label: 'Showing off',     ticks: 84,  fps: 6,  weight: 1.5, once: true, move: 1.8, swoon: true },
       ],
       priorities: [
+        { name: 'BEAST_DREAD',         score: 25 },
         { name: 'PERFORM',           score: 20 },
         { name: PRIORITIES.SERVE,    score: 5 },
         { name: PRIORITIES.DRINK,    score: 4 },
@@ -791,6 +904,8 @@ export const GAME_CONFIG = {
       { type: 'SATYR',     weight: 2,   fromDay: 2 },
       { type: 'KILLER_RABBIT', weight: 1.5, fromDay: 3 },
       { type: 'GOOSE',     weight: 2,   fromDay: 2 },
+      { type: 'PIG',       weight: 2,   fromDay: 2 },
+      { type: 'GOAT',      weight: 2,   fromDay: 2 },
       { type: 'GRIFFIN',   weight: 0.6, fromDay: 5, omen: true },   // a comet foretells it
     ],
   },

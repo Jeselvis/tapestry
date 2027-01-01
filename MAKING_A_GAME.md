@@ -169,6 +169,9 @@ All optional, set on an entity def:
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
 | `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
 | `trophy: { art, at, step, max, ahead, drop }` | a `staticImages` picture worn once per `ent.trophies`, stacked from `at` px above the feet; a behavior counts them up (`ANNEX`, the goose). `ahead` moves them toward the way it faces; while `ent.blind`, the newest sits `drop` px low, over the eyes. `poses: { WALKING: { at, ahead } }` moves them when the head does |
+| `bigFoes: 1.4` | only a creature at least this many times taller picks a fight with it (`AGGRESSION`) |
+| `skins[].bareArt` | sheet used while `ent.bare` (the goat's doing) |
+| `livestock: true` | `village` creatures never strike it; others may |
 | `deathTossDelay: 27` | ticks into dying before `deathToss` flies out (default 0) |
 | `deathToss: 'CARROT'` | an object from `smartObjDefs` that flies out as it dies and stays where it lands; it is drawn from the `staticImages` entry named after it in lower case (`carrot`). The killer rabbit uses it |
 | `reach: 40` | strikes from this many px beyond touching (a pike) |
@@ -179,6 +182,8 @@ All optional, set on an entity def:
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
 | `color: 0x7a1a1a` | placeholder colour when there is no art |
 | `spriteScale: 0.5` | size of one art pixel in the game; draw at 2× and set 0.5 for finer detail |
+| `animFps: { ATTACKING: 4 }` | plays one of this creature's animations slower or faster than the usual rate |
+| `names: ['Oinketh']`, `kind: 'pig'` | each one gets a pet name, announced when it wanders in or dies; behaviors read it as `ent.petName` |
 
 ### 3f. Gore
 
@@ -270,6 +275,10 @@ ambientSpawns: [
 ```
 
 ---
+
+**Own destinations.** `goals: { NAME: ({ ent, scene }) => target }` in `GAME_CONFIG` tells a creature with priority `NAME` where to head (a building, say), or returns null. Its `behaviors.NAME` then runs against that target. The pig's `TIPPLE` is the example.
+
+`python3 scripts/cut-parts.py` makes a `_PARTS` sheet from a creature's own standing frame, with no new art: add its cut lines to `CUTS`.
 
 ### 3k. Wanderers
 
