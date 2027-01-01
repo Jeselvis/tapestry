@@ -36,6 +36,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `FireSystem.js`, `FireFigure.js` | night, torches, fire, mending, curfew; drawing them |
 | `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
+| `Plunder.js` | raiders looting stores and getting away |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
 | `Kingdom.js`, `EventSystem.js` | resources and days; random events |
@@ -74,7 +75,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 ## Decisions to keep
 
 - Children who are killed simply disappear: no blood, no body, no undead.
-- Soldiers are villagers who took the job: men only, for life, and they still eat. Two of the first villagers start as soldiers; no other fighters come free. The bard is a job on the same terms, and none exists until the king appoints one.
+- Soldiers and pikemen are villagers who took the job: men only, for life, and they still eat. Two of the first villagers start as soldiers; no other fighters come free. The bard is a job on the same terms, and none exists until the king appoints one.
 - Undead burst into pieces when killed. Only dead villagers rise, and all share one look.
 - Monsters are mostly small, wander in from off screen, and are never placed at the start.
 - Wheat counts for nothing until it is delivered. Its carrier chooses mill or brewhouse, and can throw but not strike.

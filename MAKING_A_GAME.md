@@ -168,6 +168,7 @@ All optional, set on an entity def:
 | `hitAndRun: 80` | after each hit, flees for this many ticks, then turns back |
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
 | `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
+| `reach: 40` | strikes from this many px beyond touching (a pike) |
 | `acts: [{ name, ticks, fps, weight, once, move, defiant }]` | stops now and then to perform one, picked by `weight`, playing the animation called `name`. `once` plays it a single time, `defiant` marks the one played back at a priest who denounces him. `move` slides forward mid-act. Danger or a blow interrupts. `actGap: [240, 600]` sets the ticks between acts. The bard is the example |
 | `hover: 24` | drawn flying this high; lands to eat |
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |
@@ -268,6 +269,10 @@ ambientSpawns: [
 ### 3k. Wanderers
 
 `wanderers` in `GAME_CONFIG` brings monsters in from off screen: `{ first, every: [min, max], pairChance, max, layers, types: [{ type, weight, fromDay, pairs }] }`, times in ticks (5400 to a day). One comes at a time, or `pairChance` of two for types with `pairs`; nobody new arrives while `max` of those types are alive. Event spawns also walk in from the edge.
+
+### 3k-2. Raiders
+
+A creature with `plunder: { resource: amount }` and the `PLUNDER` priority makes for a store, takes up to that much and leaves; killing it first returns the goods. `shoots: 'ARROW'` with the `VOLLEY` priority fires that projectile at enemies in sight. `stays` sends a raider home after that many ticks, `ammo` limits the shots, and `spin` on a projectile turns it in flight. An event's `spawn` may be a function of the kingdom, to size a raid. `tint` recolors a borrowed sprite. On an event, a spawn with `side: -1` or `1` arrives from that edge in file, and `unpaid` names the choice taken when the picked one cannot be afforded.
 
 ### 3l. The sky
 

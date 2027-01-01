@@ -1,0 +1,513 @@
+{
+  "frames": {
+    "VIKING_THROWER_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_01": {
+      "frame": {
+        "x": 242,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_02": {
+      "frame": {
+        "x": 484,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_03": {
+      "frame": {
+        "x": 726,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_04": {
+      "frame": {
+        "x": 968,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_05": {
+      "frame": {
+        "x": 1210,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_06": {
+      "frame": {
+        "x": 1452,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_WALKING_07": {
+      "frame": {
+        "x": 1694,
+        "y": 200,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_01": {
+      "frame": {
+        "x": 242,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_02": {
+      "frame": {
+        "x": 484,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_03": {
+      "frame": {
+        "x": 726,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_04": {
+      "frame": {
+        "x": 968,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_05": {
+      "frame": {
+        "x": 1210,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_06": {
+      "frame": {
+        "x": 1452,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_ATTACKING_07": {
+      "frame": {
+        "x": 1694,
+        "y": 400,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_01": {
+      "frame": {
+        "x": 242,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_02": {
+      "frame": {
+        "x": 484,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_03": {
+      "frame": {
+        "x": 726,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_04": {
+      "frame": {
+        "x": 968,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_05": {
+      "frame": {
+        "x": 1210,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_06": {
+      "frame": {
+        "x": 1452,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    },
+    "VIKING_THROWER_DYING_07": {
+      "frame": {
+        "x": 1694,
+        "y": 600,
+        "w": 240,
+        "h": 198
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 198
+      },
+      "sourceSize": {
+        "w": 240,
+        "h": 198
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "VIKING_THROWER.png",
+    "size": {
+      "w": 2048,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

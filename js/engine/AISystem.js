@@ -1,4 +1,5 @@
-import { ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
+import { Plunder } from './Plunder.js';
+import { SCREEN, ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
 // States that last only while something is being acted on
 const BUSY = ['ATTACK', 'EAT', 'WORK', 'DRINK', 'CHEER', 'SWOON', 'WEEP', 'PREACH', 'DENOUNCE'].map(s => ENTITY_STATES[s]);
@@ -55,6 +56,7 @@ export const AISystem = {
     if (name === PRIORITIES.DUTY)   return [scene?.village?.clergy?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LISTEN) return [scene?.village?.clergy?.sermonFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LEAVE)  return [ent.leaving].filter(Boolean);
+    if (name === PRIORITIES.PLUNDER) return [Plunder.goalFor(ent, scene)].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
@@ -75,6 +77,14 @@ export const AISystem = {
     return a.layerIndex === b.layerIndex
       && !a.isBetweenRows && !b.isBetweenRows
       && AISystem.collision(a, b);
+  },
+
+  // Long weapons land from a gap away, on the same row. Striking only: eating,
+  // carrying and catching the pox still take a touch.
+  inReach(a, b) {
+    if (!a.reach || a.layerIndex !== b.layerIndex || a.isBetweenRows || b.isBetweenRows) return false;
+    const gap = Math.max(b.x - (a.x + a.drawnWidth), a.x - (b.x + b.drawnWidth));
+    return gap < a.reach * rowScale(a.layerIndex);
   },
 
   processLayer(entities, config = {}, scene = null) {
@@ -379,6 +389,20 @@ export const AISystem = {
         scene.village.spirits.depart(ent);
         return true;
 
+      case PRIORITIES.PLUNDER:
+        if (!target || Plunder.goalFor(ent, scene) !== target) return false;
+        if (!touching) return AISystem.approach(ent, target);
+        Plunder.arrive(ent, target, scene);
+        return true;
+
+      // Stand off and shoot. Shots cross rows, so there is no need to close in.
+      case PRIORITIES.VOLLEY:
+        if (!scene || ent.x < 0 || ent.x > SCREEN.WIDTH || !target.isAlive || target.e_type === 'SmartObj' || ent.isAlly(target) || !target.faction) return false;
+        if (ent.ammo <= 0) return false;
+        AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
+        if (ent.tryAct() && ent.ammo--) scene.spawnProjectile(ent.shoots, ent, target);
+        return true;
+
       case PRIORITIES.SIEGE:
         if (scene?.village?.siegeFor(ent) !== target) return false;
         return AISystem.chaseAndStrike(ent, target, touching);
@@ -402,7 +426,7 @@ export const AISystem = {
   // a loaded creature can only THROW.
   chaseAndStrike(ent, target, touching) {
     if (ent.carrying) return false;
-    if (!touching) return AISystem.approach(ent, target);
+    if (!touching && !AISystem.inReach(ent, target)) return AISystem.approach(ent, target);
     ent.face(target);
     ent.entState = ENTITY_STATES.ATTACK;
     ent.strike(target);

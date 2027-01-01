@@ -30,11 +30,9 @@ A madness that makes people dance and not stop, after the real dancing plagues o
 
 Possible shape: it spreads by watching rather than touching, so a crowd is the danger. Dancers do no work, drop what they carry, and wear themselves out. The bard could make it worse, or be the only one who can lead them out of it.
 
-## Viking attack
+## Viking art
 
-A raid by a band of Vikings: axemen who charge and archers who shoot from other rows.
-
-Possible shape: they arrive together from one edge, with warning. Axemen go for the tower and the people, archers hang back on a far row. Engine support for archers exists already (projectiles, `rowSight`, aiming across rows), but nothing in the game uses it yet. They could carry off wheat, beer and gold rather than fight to the death.
+The axe thrower, berserker and archer have their own sheets. The pikeman (villager) also borrows it and needs sheets and a pike. The axeman still borrows the soldier's, tinted; he needs walking, attacking and dying sheets. Arrows and throwing axes need art too.
 
 ## Battle of the bards
 
@@ -83,3 +81,24 @@ To do. Each has one bad habit that runs into something already in the game. Star
 
 - [ ] One absurdly large turnip appears. People stop work to worship it, until a satyr eats it.
 - [ ] The priest has views. He denounces it as a false idol and arrests the worshippers ("It is a VEGETABLE."). If enough people gather, he changes his mind, declares it holy and claims he saw it first. When the satyr eats it, he preaches its funeral.
+
+## Shields anyone can pick up
+
+A shield is an object that drops when its owner dies, and anyone with a free hand can take it.
+
+- [ ] Blocks hits from the front only
+- [ ] Takes a few hits, then splits; thrown axes stick in it and wear it out faster
+- [ ] Slows the carrier a little; dropped to carry wheat or when panicking
+- [ ] Soldiers use it well, peasants only block now and then
+
+Funny bits:
+
+- [ ] A peasant holds it the wrong way round
+- [ ] The priest uses it as a collection plate
+- [ ] A drunkard wears it as a hat and blocks only things from above
+- [ ] The goose sits in it and it is hers now
+- [ ] The berserker bites any shield he picks up, including yours
+- [ ] A prisoner's friend holds one up against the turnips
+- [ ] A legendary shield with the king's face: raiders laugh and lose a turn
+
+Art: soldiers and raiders have shields drawn into their bodies. A first version could let only peasants carry a dropped shield, drawn as its own piece on top of them. Soldiers losing theirs means redrawing them without one.

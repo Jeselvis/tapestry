@@ -33,8 +33,12 @@ export class EventSystem {
   resolveChoice(eventId, choiceIndex) {
     const def = this.eventDefs.find(e => e.id === eventId);
     if (!def) return;
-    const choice = def.choices[choiceIndex];
-    if (!choice || !this.kingdom.spend(choice.cost)) return;
+    let choice = def.choices[choiceIndex];
+    if (!choice) return;
+    if (!this.kingdom.spend(choice.cost)) {
+      choice = def.choices[def.unpaid];
+      if (!choice || !this.kingdom.spend(choice.cost)) return;
+    }
     this.outcomes[choice.outcome]?.(this.kingdom);
     this._emitSpawns(choice.spawn);
     this.pendingEvents = this.pendingEvents.filter(e => e.id !== eventId);
@@ -50,7 +54,9 @@ export class EventSystem {
     return () => { this._spawnListeners = this._spawnListeners.filter(l => l !== cb); };
   }
 
+  // A list, or a function of the kingdom that returns one
   _emitSpawns(spawns = []) {
+    if (typeof spawns === 'function') spawns = spawns(this.kingdom);
     spawns.forEach(s => this._spawnListeners.forEach(cb => cb(s)));
   }
 

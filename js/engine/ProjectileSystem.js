@@ -44,6 +44,7 @@ export const ProjectileSystem = {
     const rowDrift = dLayer ?? (isEntity ? ProjectileSystem.aimRows(def, sourceEntity, target, speed) : 0);
     const proj = new Projectile(defName, def, sourceEntity.layerIndex, sourceEntity.x, dx, rowDrift, sourceEntity.id);
     proj.owner = sourceEntity;
+    proj.spin  = def.spin;
     if (isEntity && dLayer === undefined) proj.targetLayer = target.layerIndex;
     return proj;
   },
@@ -109,6 +110,7 @@ export const ProjectileSystem = {
       proj.sprite.setPosition(proj.x, layer.groundY - layer.scale * 20); // hover above ground
       proj.sprite.setScale(layer.scale * (proj.artScale ?? 1));
       proj.sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
+      if (proj.spin) proj.sprite.rotation += proj.spin * Math.sign(proj.dx);
     }
   },
 

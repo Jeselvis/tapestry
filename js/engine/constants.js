@@ -162,6 +162,8 @@ export const PRIORITIES = {
   DEFEND:     'DEFEND',
   HIDE:       'HIDE',
   SIEGE:      'SIEGE',
+  PLUNDER:    'PLUNDER',
+  VOLLEY:     'VOLLEY',
   DRINK:      'DRINK',
   FOLLOW:     'FOLLOW',
   SERVE:      'SERVE',

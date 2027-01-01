@@ -1,6 +1,23 @@
-import { QP, PRIORITIES } from '../engine/constants.js';
+import { QP, PRIORITIES, DIRECTIONS } from '../engine/constants.js';
 
 // ------------------------------------------------------------------ Events
+
+// A war band, all from the left, sized to what there is to fight and to steal. Days,
+// people and stores each add to it: from 2 raiders up to 12.
+const warBand = kingdom => {
+  const has  = res => kingdom.get(res);
+  const loot = has('gold') + has('food') + has('beer') + (has('wood') + has('stone')) / 2;
+  const size = Math.max(2, Math.min(12, Math.round(has('day') / 3 + has('population') / 6 + loot / 120)));
+  const berserkers = size >= 10 ? 2 : size >= 6 ? 1 : 0;
+  const throwers   = Math.floor(size / 3);
+  const archers    = Math.floor(size / 4);
+  return [
+    { type: 'VIKING',         layer: 5, count: size - berserkers - throwers - archers },
+    { type: 'VIKING_THROWER', layer: 4, count: throwers },
+    { type: 'VIKING_ARCHER',  layer: 3, count: archers },
+    { type: 'BERSERKER',      layer: 6, count: berserkers },
+  ].map(party => ({ ...party, side: -1 }));
+};
 
 const EVENT_DEFS = [
   {
@@ -104,6 +121,21 @@ const EVENT_DEFS = [
       { label: 'Hold your nose',             cost: {},           outcome: 'filth_spreads'   },
     ],
   },
+  // A raid, with warning: they all come ashore from the same side
+  {
+    id: 'viking_sails',
+    label: 'Sails on the Horizon',
+    description: 'Striped sails, round shields and a great deal of beard. They have come for your wheat, your beer and your gold.',
+    weight: 0.5,
+    trigger: k => k.get('day') >= 4,
+    spawn: [],
+    unpaid: 0,   // cannot afford the choice taken: this one happens instead
+    choices: [
+      { label: 'To arms!',                cost: {},           outcome: 'nothing',        spawn: warBand },
+      { label: 'Pay them to go (30g)',    cost: { gold: 30 }, outcome: 'danegeld_paid'  },
+      { label: 'Hide under the table',    cost: {},           outcome: 'king_hides',     spawn: warBand },
+    ],
+  },
   {
     id: 'killer_snail',
     label: 'The Snail',
@@ -139,6 +171,8 @@ const EVENT_OUTCOMES = {
   peasants_lured:     (k) => { k.delta('population', -1); k.delta('morale', -8); },
   population_grows:   (k) => { k.delta('population', 2); k.delta('morale', 5); },
   morale_dip:         (k) => k.delta('morale', -8),
+  danegeld_paid:      (k) => k.delta('morale', -4),
+  king_hides:         (k) => k.delta('morale', -8),
   nothing:            ()  => {},
 };
 
@@ -189,6 +223,28 @@ function onCorpseDecay({ ent, scene }) {
 }
 
 const BEHAVIORS = {
+  // Every second or few, a new whim: charge the enemy, go for whoever is nearest
+  // (friends too), reel about, or stop to howl
+  BERSERK: ({ ent, target, AISystem, ENTITY_STATES, touching }) => {
+    if (!target.isAlive || target.e_type === 'SmartObj') return false;
+    if (ent.isAt('left') || ent.isAt('right')) return false;   // get ashore first
+    if (!(--ent.whimTicks > 0)) {
+      ent.whimTicks = 60 + Math.random() * 150;
+      ent.whim      = ['charge', 'charge', 'charge', 'amok', 'reel', 'howl'][Math.floor(Math.random() * 6)];
+      ent.basePace ??= ent.speed;
+      ent.speed     = ent.basePace * (ent.whim === 'howl' ? 1 : 1.8);
+      ent.reeling   = Math.random() < 0.5 ? DIRECTIONS.EAST : DIRECTIONS.WEST;
+    }
+    if (ent.whim === 'howl') return AISystem.stand(ent, target, ENTITY_STATES.IDLE);
+    if (ent.whim === 'reel') {
+      ent.direction = ent.reeling;
+      ent.entState  = ENTITY_STATES.WALK;
+      return true;
+    }
+    if (ent.whim === 'charge' && ent.isAlly(target)) return false;
+    return AISystem.chaseAndStrike(ent, target, touching);
+  },
+
   // Drawn to music. Once there, other appetites take over.
   LURED: ({ ent, target, touching, AISystem }) => {
     if (!target.isAlive || !target.QP.includes('IS_LOUD') || touching) return false;
@@ -222,7 +278,7 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
@@ -468,6 +524,113 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
+    // A soldier with a longer weapon: slower, but strikes first. Borrows the soldier's
+    // sheet, tinted, until he has his own art.
+    PIKEMAN: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
+      color: 0x8a6a3f,
+      skins: [{ art: 'SOLDIER' }], tint: 0xc0d890,
+      faction: 'village',
+      initHP: 6, maxHP: 6,
+      height: 67, width: 36,
+      spriteScale: 0.41,        // art pixels to game pixels
+      sight: 8.5, speed: 0.7,
+      rowSight: 2, rowSpeed: 0.02,
+      attackCooldown: 55,
+      reach: 40,                // the pike lands before anyone can close
+      priorities: [
+        { name: 'SNAIL_DREAD',         score: 20 },
+        { name: PRIORITIES.GRUDGE,     score: 6 },
+        { name: PRIORITIES.DEFEND,     score: 5.5 },
+        { name: PRIORITIES.PROTECT,    score: 5 },
+        { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.SERVE,      score: 3.8 },
+        { name: PRIORITIES.DOUSE,      score: 3.7 },
+        { name: PRIORITIES.DRINK,      score: 3.5 },
+        { name: PRIORITIES.SHUN,       score: 3 },
+        { name: PRIORITIES.SURVIVAL,   score: 1 },
+      ],
+    },
+    // Raiders. Both borrow the soldier's sheet, tinted, until they have their own art.
+    VIKING: {
+      e_type: 'Entity',
+      skins: [{ art: 'SOLDIER' }], tint: 0x7fa8d8,
+      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
+      color: 0x3a5a7a,
+      faction: 'vikings', stays: 5400,   // a day, then home
+      initHP: 5, maxHP: 5,
+      height: 67, width: 36,
+      spriteScale: 0.43,
+      attackCooldown: 40,
+      sight: 7, speed: 0.75,
+      rowSight: 2, rowSpeed: 0.018,
+      plunder: { gold: 15, beer: 5, food: 10 },   // the most one can carry off
+      priorities: [
+        { name: PRIORITIES.GRUDGE,     score: 6 },
+        { name: PRIORITIES.PLUNDER,    score: 5 },
+        { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.SIEGE,      score: 1.5 },
+      ],
+    },
+    VIKING_ARCHER: {
+      e_type: 'Entity',
+      skins: [{ art: 'VIKING_ARCHER' }],
+      QP: [QP.IS_DANGEROUS],
+      color: 0x4a6a4a,
+      faction: 'vikings', stays: 5400,   // a day, then home
+      initHP: 3, maxHP: 3,
+      height: 67, width: 36,
+      spriteScale: 0.41,
+      attackCooldown: 120,
+      sight: 11, speed: 0.7,
+      rowSight: 3, rowSpeed: 0.012,
+      shoots: 'ARROW',
+      priorities: [
+        { name: PRIORITIES.VOLLEY, score: 5 },
+        { name: PRIORITIES.SIEGE,  score: 1.5 },
+      ],
+    },
+    // Throws his axes, then wades in with what is left
+    VIKING_THROWER: {
+      e_type: 'Entity',
+      skins: [{ art: 'VIKING_THROWER' }],
+      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
+      color: 0x7a6a3a,
+      faction: 'vikings', stays: 5400,   // a day, then home
+      initHP: 4, maxHP: 4,
+      height: 67, width: 36,
+      spriteScale: 0.41,
+      attackCooldown: 80,
+      sight: 8, speed: 0.75,
+      rowSight: 2, rowSpeed: 0.018,
+      shoots: 'AXE', ammo: 3,
+      priorities: [
+        { name: PRIORITIES.GRUDGE,     score: 6 },
+        { name: PRIORITIES.VOLLEY,     score: 5 },
+        { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.SIEGE,      score: 1.5 },
+      ],
+    },
+    // Very hard to kill, and not entirely on anyone's side
+    BERSERKER: {
+      e_type: 'Entity',
+      skins: [{ art: 'BERSERKER' }],
+      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
+      color: 0x9a2a1a,
+      faction: 'vikings', stays: 5400,   // a day, then home
+      initHP: 16, maxHP: 16,
+      height: 76, width: 42,
+      spriteScale: 0.46,
+      dodge: 0.25,
+      attackCooldown: 30,
+      sight: 9, speed: 0.9,
+      rowSight: 2, rowSpeed: 0.025,
+      priorities: [
+        { name: 'BERSERK',         score: 5 },
+        { name: PRIORITIES.SIEGE,  score: 1.5 },
+      ],
+    },
     PRIEST: {
       e_type: 'Entity',
       QP: [QP.IS_FRIENDLY],
@@ -509,6 +672,11 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL, score: 1 },
       ],
     },
+  },
+
+  projectileDefs: {
+    ARROW: { speed: 5, damage: 1, width: 18, height: 3 },
+    AXE:   { speed: 4, damage: 2, width: 12, height: 12, spin: 0.35 },
   },
 
   // Passive objects
@@ -588,6 +756,9 @@ export const GAME_CONFIG = {
       // For life: a soldier never farms again, but still eats, drinks and counts as folk
       SOLDIER: { label: 'Soldier', color: 0xa8452f, becomes: 'SOLDIER', only: 'men', forLife: true,
                  training: { ticks: 27000, damage: 2, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },   // five days to double their blows
+      // A soldier on the same terms, who reaches further and swings slower
+      PIKEMAN: { label: 'Pikeman', color: 0x8a6a3f, becomes: 'PIKEMAN', only: 'men', forLife: true,
+                 training: { ticks: 27000, damage: 2, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },
       // Lifts spirits while performing, and brings satyrs from far and wide. Also for life.
       BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience',
                  training: { ticks: 21600, cheer: 1.6 },

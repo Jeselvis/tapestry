@@ -1,5 +1,6 @@
 import { SCREEN, STITCH, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, PRIORITIES, TICK_MS, MAX_TICKS_PER_FRAME, rowScale, rowDepth } from '../constants.js';
 import { TOUCH, VIEW, sharpenText } from '../device.js';
+import { Plunder } from '../Plunder.js';
 import { TouchControls } from './TouchControls.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
@@ -132,6 +133,10 @@ export class LayerScene extends Phaser.Scene {
     }
     this.pox?.tick(this.layers);
     for (const layer of this.layers) this.gore.watch(layer.entities);
+    for (const layer of this.layers) {
+      Plunder.weary(layer.entities);
+      Plunder.recover(layer.entities, this);
+    }
     this.gore.tick();
     this._removeGone();
     this._moveBetweenRows();
@@ -188,6 +193,7 @@ export class LayerScene extends Phaser.Scene {
           ent.shownVenom = ent.poisoned;
           if (ent.poisoned) ent.sprite.setTint?.(VENOMOUS);
           else if (ent.poxy && !ent.skin?.poxArt) ent.sprite.setTint?.(SICKLY);
+          else if (ent.tint) ent.sprite.setTint?.(ent.tint);
           else ent.sprite.clearTint?.();
           if (ent.sprite.anims && this.textures.exists(ent.art)) {
             ent.sprite.setTexture(ent.art);
@@ -672,8 +678,11 @@ export class LayerScene extends Phaser.Scene {
   }
 
   _wireEvents() {
-    this.eventSystem.onSpawn(({ type, layer, count }) => {
-      for (let i = 0; i < count; i++) this.enterFromEdge(type, layer);
+    this.eventSystem.onSpawn(({ type, layer, count, side }) => {
+      for (let i = 0; i < count; i++) {
+        const ent = this.enterFromEdge(type, layer, side);
+        if (ent && side) ent.x += side * i * ent.drawnWidth * 1.5;   // a party, in file
+      }
     });
   }
 
@@ -699,6 +708,7 @@ export class LayerScene extends Phaser.Scene {
       sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, def.color);
     }
 
+    if (def.tint) sprite.setTint?.(def.tint);
     sprite.setDepth(rowDepth(layerIndex));
     entity.sprite = sprite;
     layer.entities.push(entity);

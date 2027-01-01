@@ -38,6 +38,12 @@ export class Entity {
     this.carryLimit = def.carryLimit ?? CARRY_LIMIT;
 
     this.skin     = pickSkin(def.skins);   // one of several looks for this type
+    this.plunder  = def.plunder ?? null;
+    this.shoots   = def.shoots ?? null;
+    this.reach    = def.reach ?? 0;   // px at full scale it can strike beyond touching
+    this.tint     = def.tint ?? null;
+    this.stays    = def.stays ?? 0;
+    this.ammo     = def.ammo ?? Infinity;
 
     // The pox, managed by PoxSystem
     this.poxy         = false;
@@ -217,7 +223,10 @@ export class Entity {
     this.priorities = [...(def.priorities ?? [])];
     this.spriteScale    = def.spriteScale ?? 1;
     this.attackCooldown = def.attackCooldown ?? TIMING.ATTACK_COOLDOWN;
-    this.skin = { art: type, names: this.skin?.names };
+    // A calling with no art of its own can borrow another's, tinted
+    this.skin  = { art: def.skins?.[0]?.art ?? type, names: this.skin?.names };
+    this.tint  = def.tint ?? null;
+    this.reach = def.reach ?? 0;
     this.drop();
     this.lookAgain();
   }

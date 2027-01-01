@@ -463,6 +463,11 @@ export class VillageSystem {
 
   // ------------------------------------------------------------------ raids
 
+  // Someone is at a building who should not be
+  alarm(building, raider) {
+    this._alarm(building, raider);
+  }
+
   cropsOn(row) {
     return this.buildings.filter(b => b.layerIndex === row).flatMap(b => b.plots);
   }

@@ -17,7 +17,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Mind their mood.** High morale makes people work faster and draws settlers. Low morale makes them slack, then leave.
 - **Use the stocks.** Half a day of flying turnips cheers everyone up, sobers drunkards and cures the lovesick.
 - **Mind the torches.** Villagers light one at dusk, because without it they see only what is right in front of them. Torches start fires. Build wells, and mend what gets burnt by clicking it. A curfew (on the Build scroll) keeps people home at night.
-- **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit.
+- **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit. Or hand him a pike instead: slower, but it strikes first.
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
 - **Build a church, appoint a priest.** Sermons lift spirits, sober drunkards and cure the lovesick, and the dead he buries do not rise. He also arrests people for sins, real or invented, and he hates the bard.
 - **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.
@@ -26,6 +26,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Build.** Buy fields, hovels, storehouses, mills and brewhouses with wood and stone. Right-click or Esc cancels.
 - **Grow the village.** Send a man and a woman to a hovel. If nothing disturbs them, they come out with a child.
 - **Mind the pox.** It spreads by touch, including from loose limbs.
+- **Watch for sails.** Vikings come ashore from one side: axemen loot your stores and run, archers shoot from other rows, others throw their axes, and a berserker takes a lot of killing and may go for his own side. The richer and fuller the kingdom, the bigger the raid. Survivors sail home after a day. Catch a looter before he gets away and you get it all back. Or pay them to stay away.
 - **Defend the tower.** If it falls, the game is over. Mend it from the Build scroll.
 
 It is cheerfully gory. Set `gore: 0` in `js/game/config.js` to turn that off.
