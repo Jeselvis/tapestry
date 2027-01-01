@@ -46,6 +46,8 @@ export class Entity {
     this.vaultChance = def.vault ?? 0;   // per walking tick: see Vault.js
     this.vaultTip    = def.vaultTip ?? null;
     this.stays    = def.stays ?? 0;
+    this.trophy   = def.trophy ?? null;
+    this.trophies = 0;
     this.ammo     = def.ammo ?? Infinity;
 
     // The pox, managed by PoxSystem

@@ -626,6 +626,7 @@ export class LayerScene extends Phaser.Scene {
       layer.entities = layer.entities.filter(ent => {
         if (!ent.isGone) return true;
         ent.sprite?.destroy();
+        ent.worn?.forEach(w => w.destroy());
         return false;
       });
     }
@@ -671,6 +672,21 @@ export class LayerScene extends Phaser.Scene {
     const row   = host.layerIndex + (host.rowDir ?? 0) * t;
     // Carried objects sit just in front of their carrier
     ent.sprite.setDepth(rowDepth(row) + (ent.carrier ? 0.001 : 0));
+    if (ent.trophy) this._wearTrophies(ent, y, scale, row);
+  }
+
+  // Things taken, stacked on the taker's head until it falls
+  _wearTrophies(ent, feet, scale, row) {
+    const { art, at, step, max, ahead = 0, drop = 0 } = { ...ent.trophy, ...ent.trophy.poses?.[ent.entState] };
+    const head = (ent.sprite.flipX ? -ahead : ahead) * scale;
+    // While `blind`, the newest sits down over the eyes instead of on the pile
+    const over = i => ent.blind > 0 && !ent.yank && i === count - 1;
+    const count = ent.isAlive && this.textures.exists(art) ? Math.min(ent.trophies, max) : 0;
+    ent.worn ??= [];
+    while (ent.worn.length < count) ent.worn.push(this.add.image(0, 0, art).setOrigin(0.5, 1));
+    ent.worn.forEach((w, i) => w.setVisible(i < count).setScale(scale)
+      .setPosition(ent.x + ent.width * scale / 2 + head, feet - (over(i) ? at - drop : at + i * step) * scale)
+      .setDepth(rowDepth(row) + 0.002));
   }
 
   _drawBackground() {

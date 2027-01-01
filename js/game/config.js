@@ -258,6 +258,37 @@ const BEHAVIORS = {
     return false;
   },
 
+  // The emperor marches up to a grown villager and takes their hat. Each only has the one.
+  ANNEX: ({ ent, target, touching, AISystem, ENTITY_STATES, scene }) => {
+    // Still yanking the last one off
+    if (ent.yank > 0 && --ent.yank) return AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
+    // The cap is over his eyes: he blunders about until he can shake it back
+    if (ent.blind > 0) {
+      ent.blind--;
+      if (ent.blind % 45 === 0) ent.direction = Math.random() < 0.5 ? DIRECTIONS.EAST : DIRECTIONS.WEST;
+      ent.entState = ENTITY_STATES.WALK;
+      return true;
+    }
+    if (!target.isAlive || !target.villager || target.isChild || target.hatless) return false;
+    if (!touching) return AISystem.approach(ent, target);
+    target.hatless = true;
+    ent.trophies++;
+    ent.yank = 40;
+    ent.blind = 180;
+    target.startPanic();
+    scene.kingdom.delta('morale', -1);
+    scene.village.notify(`Le Petit Empereur has annexed ${target.name ?? 'a peasant'}'s hat!`);
+    return true;
+  },
+
+  // No soldier will stand his ground against a goose at close quarters
+  GOOSE_DREAD: ({ ent, target, ENTITY_STATES }) => {
+    if (!target.isAlive || !target.QP.includes('IS_GOOSE') || Math.abs(target.x - ent.x) > 110) return false;
+    ent.turnAway(target);
+    ent.entState = ENTITY_STATES.WALK;
+    return true;
+  },
+
   SNAIL_DREAD: ({ ent, target, ENTITY_STATES }) => {
     if (!target.isAlive || !target.QP.includes('IS_SNAIL')) return false;
     ent.turnAway(target);
@@ -279,7 +310,7 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
@@ -289,6 +320,7 @@ export const GAME_CONFIG = {
     { key: 'skull', path: 'public/res/skull.png' },
     { key: 'plant', path: 'public/res/plant.png' },
     { key: 'carrot', path: 'public/res/carrot.png' },
+    { key: 'cap', path: 'public/res/cap.png' },
     { key: 'ore',   path: 'public/res/ore.png'   },
     { key: 'peoplerocks', path: 'public/res/peoplerocks.png' },
     { key: 'mill',       path: 'public/res/mill.png',       smooth: true },
@@ -450,6 +482,23 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SIEGE,      score: 1 },
       ],
     },
+    // Le Petit Empereur: collects hats, fears nothing, and goes home after a while
+    GOOSE: {
+      e_type: 'Entity',
+      QP: ['IS_GOOSE'],
+      color: 0xf4efe2,
+      faction: 'geese',
+      initHP: 4, maxHP: 4,
+      height: 32, width: 28,
+      spriteScale: 0.23,
+      sight: 10, speed: 1.4,
+      rowSight: 3, rowSpeed: 0.02,
+      stays: 4500,
+      // Worn on his head, one on another: `at` is px above his feet, `step` between hats
+      trophy: { art: 'cap', at: 33, step: 5, max: 8, ahead: 5, drop: 4,
+                poses: { WALKING: { at: 17, ahead: 22 } } },   // head down, charging
+      priorities: [ { name: 'ANNEX', score: 5 } ],
+    },
     UNDEAD: {
       e_type: 'Entity',
       poxImmune: true,
@@ -538,6 +587,7 @@ export const GAME_CONFIG = {
       attackCooldown: 40,       // long enough for the whole spear thrust
       priorities: [
         { name: 'SNAIL_DREAD',         score: 20 },
+        { name: 'GOOSE_DREAD',         score: 19 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
@@ -568,6 +618,7 @@ export const GAME_CONFIG = {
       vaultTip: [203, 75],      // where the point is in ATTACKING frame 0, from the feet
       priorities: [
         { name: 'SNAIL_DREAD',         score: 20 },
+        { name: 'GOOSE_DREAD',         score: 19 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
@@ -739,6 +790,7 @@ export const GAME_CONFIG = {
       { type: 'WYVERN',    weight: 4, pairs: true },
       { type: 'SATYR',     weight: 2,   fromDay: 2 },
       { type: 'KILLER_RABBIT', weight: 1.5, fromDay: 3 },
+      { type: 'GOOSE',     weight: 2,   fromDay: 2 },
       { type: 'GRIFFIN',   weight: 0.6, fromDay: 5, omen: true },   // a comet foretells it
     ],
   },

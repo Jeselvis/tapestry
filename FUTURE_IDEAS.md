@@ -65,7 +65,7 @@ Possible shape: it flies in from off stage, on a later day than the griffin, and
 
 To do. Each has one bad habit that runs into something already in the game. Start with the goose, pig and dog, using placeholders until there is art.
 
-- [ ] **Goose:** steals hats, fears nothing, and soldiers run from it.
+- [x] **Goose:** Le Petit Empereur is in: steals hats, fears nothing, and soldiers run from him.
 - [ ] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
 - [ ] **Dog:** fetches loose limbs and proudly drops them at the king's tower, pox and all.
 - [ ] **Goat:** eats anything, including wheat, torches and the tapestry's own border.

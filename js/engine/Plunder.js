@@ -56,8 +56,9 @@ export const Plunder = {
     for (const ent of entities) {
       if (!ent.sack || ent.departed || ent.isAlive) continue;
       for (const [res, amount] of Object.entries(ent.sack)) scene.kingdom.delta(res, amount);
+      const took = Object.keys(ent.sack).length > 0;
       ent.sack = null;
-      scene.village?.notify('The stolen goods are recovered.');
+      if (took) scene.village?.notify('The stolen goods are recovered.');
     }
   },
 };
