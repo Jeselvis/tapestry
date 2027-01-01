@@ -169,6 +169,10 @@ export class LayerScene extends Phaser.Scene {
 
   _render(delta = 0) {
     this.sky.render(this.timeOfDay, delta);
+    for (const b of this.village.buildings) {
+      // A burst gate swings half out of sight
+      if (b.gate) b.gate.setCrop(0, 0, b.gate.width * (b.gateOpen > 0 ? 0.47 : 1), b.gate.height);
+    }
     for (const layer of this.layers) {
       for (const ent of layer.entities) {
         if (!ent.sprite) continue;
@@ -345,6 +349,14 @@ export class LayerScene extends Phaser.Scene {
     const depth    = rowDepth(layerIndex) - 0.02;   // behind everyone on its row, in front of the row behind
     const building = this.village.addBuilding(type, layerIndex, x);
     building.sprite = this._drawBuilding(type, def, layerIndex, x).setDepth(depth);
+    if (def.pen) {   // the front fence and gate go over whatever is inside
+      for (const [part, at] of [['front', 0.008], ['gate', 0.009]]) {
+        const key = `${type.toLowerCase()}_${part}`;
+        if (!this.textures.exists(key)) continue;
+        building[part] = this.add.image(x, row.groundY, key).setOrigin(0, 1)
+          .setScale(row.scale * (def.spriteScale ?? 1)).setDepth(depth + at);
+      }
+    }
     building.plots.forEach((plot, i) => this._plantPlot(building, plot, i));
     if (def.seat && this.village.seat.building === building) this.king = new KingFigure(this, this.village, building);
     if (def.sails && this.textures.exists(def.sails.art)) {
@@ -360,7 +372,7 @@ export class LayerScene extends Phaser.Scene {
   // Burned down: nothing is left but a black patch
   clearBuilding(building) {
     for (const plot of building.plots) for (const { sprite } of plot.plants) sprite.destroy();
-    for (const part of [building.sprite, building.sails, building.sign]) part?.destroy();
+    for (const part of [building.sprite, building.front, building.gate, building.sails, building.sign]) part?.destroy();
     this.fires?.scorch(building);
   }
 
@@ -606,7 +618,7 @@ export class LayerScene extends Phaser.Scene {
     this.nextWanderer = Phaser.Math.Between(...cfg.every);
 
     const kinds = cfg.types.map(t => t.type);
-    const about = this.layers.flatMap(l => l.entities).filter(e => e.isAlive && kinds.includes(e.s_type)).length;
+    const about = this.layers.flatMap(l => l.entities).filter(e => e.isAlive && !e.penned && kinds.includes(e.s_type)).length;
     const count = Math.min(cfg.max - about, Math.random() < cfg.pairChance ? 2 : 1);
     if (count <= 0) return;
 
@@ -679,6 +691,10 @@ export class LayerScene extends Phaser.Scene {
     const row   = host.layerIndex + (host.rowDir ?? 0) * t;
     // Carried objects sit just in front of their carrier
     ent.sprite.setDepth(rowDepth(row) + (ent.carrier ? 0.001 : 0));
+    if (ent.penned && ent.isAlive) {   // between the back of the pen and its front fence
+      ent.sprite.y -= ent.penned.pen.lift * scale;
+      ent.sprite.setDepth(rowDepth(row) - 0.015);
+    }
     if (ent.trophy) this._wearTrophies(ent, y, scale, row);
   }
 

@@ -130,6 +130,7 @@ export const AISystem = {
       }
       if (Vault.tick(ent, scene)) continue;
       ent.advanceRow();
+      if (ent.isAlive && ent.herdable && scene?.village?.pens?.steer(ent, AISystem)) continue;
 
       // Stand by a fresh kill until it is a corpse, unless hurt or frightened
       if (ent.meal?.entState === ENTITY_STATES.DYING) {

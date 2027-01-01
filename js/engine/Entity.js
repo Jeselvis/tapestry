@@ -48,6 +48,7 @@ export class Entity {
     this.stays    = def.stays ?? 0;
     this.bigFoes  = def.bigFoes ?? 0;
     this.livestock = def.livestock ?? false;
+    this.herdable  = def.herdable ?? null;   // what it pays a day in a pen
     this.trophy   = def.trophy ?? null;
     this.trophies = 0;
     this.ammo     = def.ammo ?? Infinity;

@@ -67,7 +67,7 @@ To do. Each has one bad habit that runs into something already in the game. Star
 
 - [x] **Goose:** Le Petit Empereur is in: steals hats, fears nothing, and everyone runs from him.
 - [x] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
-- [ ] **Corral:** a building and a herder to pen strays, who then behave and pay off (eggs, a feast). The gate bursts on big moments (sails sighted, fire, a close performance, a drunkard having a look, the comet) and everything rushes out at once in a temper. The goose lets himself out whenever he likes.
+- [x] **Corral:** in, with the herder job. Still to do: a proper open-gate drawing, more payoffs (a feast), the comet as its own trigger, and letting the goose stroll in and out as he likes.
 - [ ] **Dog:** fetches loose limbs and proudly drops them at the king's tower, pox and all.
 - [x] **Goat:** in: eats clothes (fig leaves ensue) and wheat. Still to do: torches, and the tapestry's own border.
 - [ ] **Cat:** sits on whoever is selected, then walks off when needed.

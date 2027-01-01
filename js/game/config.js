@@ -225,6 +225,8 @@ function onCorpseDecay({ ent, scene }) {
 
 // Places a creature knows its way to, by priority name
 const GOALS = {
+  // A stray to fetch, or the pen to fetch it to
+  HERD: ({ ent, scene }) => (ent.job === 'HERDER' ? scene?.village?.pens?.goal(ent) : null),
   // Anyone the goat has undressed makes for the nearest home
   DRESS: ({ ent, scene }) => {
     if (!ent.bare) return null;
@@ -242,6 +244,16 @@ const GOALS = {
 };
 
 const BEHAVIORS = {
+  HERD: ({ ent, target, touching, AISystem, ENTITY_STATES, scene }) => {
+    const { pens } = scene.village;
+    const leading = ent.leading;
+    if (!touching) AISystem.approach(ent, target);
+    else if (leading) pens.shut(ent);
+    else pens.catch(ent, target);
+    // Step lively, and wait for a straggler
+    if (!ent.holdX && ent.entState === ENTITY_STATES.WALK && !leading) ent.x += ent.velocity;
+    return true;
+  },
   // The goat eats the clothes off a grown villager's back
   STRIP: ({ ent, target, touching, AISystem, ENTITY_STATES, scene }) => {
     if (ent.munch > 0 && --ent.munch) return AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
@@ -409,6 +421,9 @@ export const GAME_CONFIG = {
     { key: 'mug',        path: 'public/res/mug.png',        smooth: true },
     { key: 'ale_splash', path: 'public/res/ale_splash.png', smooth: true },
     { key: 'hovel',      path: 'public/res/hovel.png',      smooth: true },
+    { key: 'corral', path: 'public/res/corral.png', smooth: true },
+    { key: 'corral_front', path: 'public/res/corral_front.png', smooth: true },
+    { key: 'corral_gate', path: 'public/res/corral_gate.png', smooth: true },
     { key: 'woodlot',    path: 'public/res/woodlot.png',    smooth: true },
     { key: 'quarry',     path: 'public/res/quarry.png',     smooth: true },
     { key: 'well',       path: 'public/res/well.png',       smooth: true },
@@ -576,6 +591,7 @@ export const GAME_CONFIG = {
       color: 0xe8a090,
       faction: 'pigs',
       kind: 'pig',
+      herdable: { food: 3 },
       names: ['Oinketh', 'Hamkin', 'Porkyn', 'Snoutwyn', 'Malkin', 'Nosewise', 'Dame Trotter', 'Grunthilda'],
       initHP: 30, maxHP: 30,   // very hard to kill
       dodge: 0.25,
@@ -594,6 +610,7 @@ export const GAME_CONFIG = {
       color: 0x9a7b55,
       faction: 'goats',
       kind: 'goat',
+      herdable: { food: 2 },
       names: ['Nibbleth', 'Gnawbert', 'Chewald', 'Holdfast', 'Amiable', 'Clenche', 'Bleatrice', 'Munchard'],
       initHP: 5, maxHP: 5,
       spriteScale: 0.31, animFps: { ATTACKING: 4 }, height: 38, width: 44,
@@ -665,6 +682,7 @@ export const GAME_CONFIG = {
       priorities: [
         { name: 'BEAST_DREAD',         score: 25 },
         { name: 'DRESS',               score: 24 },
+        { name: 'HERD',                score: 4.05 },
         { name: PRIORITIES.HIDE,       score: 9 },     // small children only
         { name: PRIORITIES.GRUDGE,     score: 8 },
         { name: PRIORITIES.THROW,      score: 7.5 },
@@ -948,6 +966,8 @@ export const GAME_CONFIG = {
       FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN', training: { ticks: 21600, pace: 1.6 } },   // four days to master
       WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900, training: { ticks: 21600, pace: 1.6 } },
       QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200, training: { ticks: 21600, pace: 1.6 } },
+      // Fetches strays home to the pen
+      HERDER: { label: 'Herder', color: 0x8a7a4a, workplace: 'CORRAL' },
       PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
       // For life: a soldier never farms again, but still eats, drinks and counts as folk
       SOLDIER: { label: 'Soldier', color: 0xa8452f, becomes: 'SOLDIER', only: 'men', forLife: true,
@@ -976,6 +996,10 @@ export const GAME_CONFIG = {
       torch: { wood: 0.25, pass: 0.01, drunk: 5, thrown: 0.3 },
       mend: 0.5,                                               // of the price of a new one
     },
+    pens: {
+      slip: 0.3,   // chance an animal gets away when first caught
+      startledBy: ['VIKING', 'VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'GRIFFIN', 'WYVERN'],
+    },
     buildings: {
       // The king lives here. If it falls, the game is over.
       TOWER: {
@@ -993,6 +1017,9 @@ export const GAME_CONFIG = {
           sowTicks: 150, growTicks: 1500, reapTicks: 150, untended: 0.25,
         },
       },
+      // The herder brings strays here. They pay by the day, until something sets them off.
+      CORRAL: { burns: 0.8, label: 'Corral', color: 0x8a6a3a, width: 250, height: 70, spriteScale: 0.5, slots: 1, doorAt: 0.5,
+                cost: { wood: 25 }, pen: { holds: 4, lift: 24 } },
       // Without one, people can only beat at a fire with whatever is to hand
       WELL:       { label: 'Well', color: 0x7f8a8c, burns: 0, width: 38, height: 56, spriteScale: 0.5, water: true, cost: { wood: 5, stone: 15 } },
       // Bought with gold, so a village that runs out of wood can still recover

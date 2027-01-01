@@ -2,6 +2,7 @@ import { AleSystem } from './AleSystem.js';
 import { ClergySystem } from './ClergySystem.js';
 import { FanSystem } from './FanSystem.js';
 import { FireSystem } from './FireSystem.js';
+import { PenSystem } from './PenSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
@@ -106,6 +107,8 @@ export class Building {
     this.settled    = 0;      // ticks a couple has been inside undisturbed
     this.houses     = def.houses ?? 0;
     this.holds      = def.holds ?? null;     // stocks: { ticks, pelt, most }
+    this.pen        = def.pen ?? null;       // animals: { holds, lift }
+    this.gateOpen   = 0;
     this.prisoner   = null;
     // Fire (see FireSystem)
     this.burns      = def.burns ?? 1;
@@ -157,6 +160,7 @@ export class VillageSystem {
     this.raids     = new Map();   // raider -> { building, ticks }
     this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
+    this.pens      = Object.values(cfg.buildings ?? {}).some(b => b.pen) ? new PenSystem(this) : null;
     this.stocks    = new StocksSystem(this);
     this.clergy    = Object.values(this.jobs).some(j => j.clergy) ? new ClergySystem(this) : null;
     this.fire      = cfg.fire ? new FireSystem(this, cfg.fire) : null;
@@ -331,6 +335,8 @@ export class VillageSystem {
       const { growth } = this._plotOf(ent);
       return growth === null ? `Sowing ${crop.label}` : growth < 1 ? `Tending the ${crop.label}` : `Harvesting ${crop.label}`;
     }
+    if (ent.leading)                               return `Leading ${ent.leading.petName ?? 'a stray'} home`;
+    if (ent.focus?.name === 'HERD')                return 'Chasing a stray';
     if (ent.entState === ENTITY_STATES.WORK)       return `Working at the ${ent.post?.building.label.toLowerCase()}`;
     if (ent.entState === ENTITY_STATES.DRINK)      return 'Drinking at the brewhouse';
     if (ent.carrying?.s_type === 'STEIN')          return 'Nursing an ale';
@@ -418,6 +424,11 @@ export class VillageSystem {
       ent.entState = ENTITY_STATES.IDLE;
       ent.holdX    = true;
       ent.atDoor   = this._clock;
+      return;
+    }
+    if (!job.makes && !plot) {   // nothing to make here: the work is elsewhere
+      ent.entState = ENTITY_STATES.IDLE;
+      ent.holdX    = true;
       return;
     }
     ent.entState = ENTITY_STATES.WORK;
@@ -562,6 +573,7 @@ export class VillageSystem {
 
     this.fire?.tick(this.scene.timeOfDay);
     this.fans?.tick();
+    this.pens?.tick();
     this.stocks.tick(this.scene.timeOfDay);
     this.clergy?.tick();
     this.ale?.tick(this.scene.timeOfDay);

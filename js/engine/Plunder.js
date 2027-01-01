@@ -41,7 +41,7 @@ export const Plunder = {
   // After `stays` ticks a raider has had enough and makes for home
   weary(entities) {
     for (const ent of entities) {
-      if (!ent.stays || !ent.isAlive || --ent.stays > 0) continue;
+      if (!ent.stays || ent.penned || ent.led || !ent.isAlive || --ent.stays > 0) continue;
       // Already off the cloth: simply gone
       if (ent.x + ent.drawnWidth <= 0 || ent.x >= SCREEN.WIDTH) ent.departed = true;
       ent.home    ??= -1;
