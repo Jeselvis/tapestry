@@ -25,7 +25,8 @@ export const AISystem = {
       for (const other of others) {
         const width = other.width * scale;
         if (other.x > endX || other.x + width < startX) continue;
-        if (other === entity || !AISystem.isTargetable(other)) continue;
+        // Sacred beasts are nobody's business unless the king makes them so: see HUNT
+        if (other === entity || other.sacred || !AISystem.isTargetable(other)) continue;
         found.push({ other, distance: Math.abs(other.x + width / 2 - centre) + rowDistance });
       }
     };
@@ -60,6 +61,7 @@ export const AISystem = {
     if (name === PRIORITIES.LISTEN) return [scene?.village?.clergy?.sermonFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LEAVE)  return [ent.leaving].filter(Boolean);
     if (name === PRIORITIES.PLUNDER) return [Plunder.goalFor(ent, scene)].filter(Boolean);
+    if (name === PRIORITIES.HUNT)   return [scene?.village?.sacred?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
@@ -295,6 +297,8 @@ export const AISystem = {
     switch (name) {
       case PRIORITIES.SURVIVAL:
         if (!sameRow || !target.isAlive || ent.isAlly(target)) return false;
+        // Nobody runs from a pig, least of all whoever has to fetch it
+        if (target.livestock && ent.faction === 'village') return false;
         if (ent.isTipsy) {
           // Beer turns the timid into fools, if the enemy is close enough
           if (!ent.panics || Math.abs(target.x - ent.x) > ALE.BRAVE * rowScale(ent.layerIndex)) return false;
@@ -425,6 +429,10 @@ export const AISystem = {
         AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
         if (ent.tryAct() && ent.ammo--) scene.spawnProjectile(ent.shoots, ent, target);
         return true;
+
+      case PRIORITIES.HUNT:
+        if (!target || scene?.village?.sacred?.goalFor(ent) !== target) return false;
+        return AISystem.chaseAndStrike(ent, target, touching);
 
       case PRIORITIES.SIEGE:
         if (scene?.village?.siegeFor(ent) !== target) return false;

@@ -45,6 +45,7 @@ export class Entity {
     this.faction    = def.faction ?? null;
     this.damage     = def.damage  ?? 1;
     this.carryLimit = def.carryLimit ?? CARRY_LIMIT;
+    this.carryAt    = def.carryAt ?? 0.6;   // how far up its height it holds loose pieces
 
     this.skin     = pickSkin(def.skins);   // one of several looks for this type
     this.plunder  = def.plunder ?? null;
@@ -58,6 +59,8 @@ export class Entity {
     this.bigFoes  = def.bigFoes ?? 0;
     this.livestock = def.livestock ?? false;
     this.herdable  = def.herdable ?? null;   // what it pays a day in a pen
+    this.sacred   = def.sacred ?? false;     // see SacredSystem
+    this.glow     = def.glow ?? 0;           // px it lights at night, at full scale
     this.trophy   = def.trophy ?? null;
     this.trophies = 0;
     this.ammo     = def.ammo ?? Infinity;

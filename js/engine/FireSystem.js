@@ -171,6 +171,9 @@ export class FireSystem {
     return null;
   }
 
+  // Bad luck from elsewhere
+  mishap() { this._spark(); }
+
   // ------------------------------------------------------------------ private
 
   // Somewhere, a candle falls over

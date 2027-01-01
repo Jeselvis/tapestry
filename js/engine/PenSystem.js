@@ -98,6 +98,12 @@ export class PenSystem {
     return false;
   }
 
+  // Bad luck from elsewhere: one full pen comes open
+  mishap() {
+    const pen = this.village.buildings.find(b => b.pen && this.inside(b).length);
+    if (pen) this.burst(pen, 'The gate was shut. Everyone is sure of it. The animals are out!');
+  }
+
   burst(pen, why) {
     const out = this.inside(pen);
     if (!out.length) return;

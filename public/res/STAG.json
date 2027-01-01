@@ -1,0 +1,513 @@
+{
+  "frames": {
+    "STAG_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_01": {
+      "frame": {
+        "x": 258,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_02": {
+      "frame": {
+        "x": 516,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_03": {
+      "frame": {
+        "x": 774,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_04": {
+      "frame": {
+        "x": 1032,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_05": {
+      "frame": {
+        "x": 1290,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_06": {
+      "frame": {
+        "x": 1548,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_WALKING_07": {
+      "frame": {
+        "x": 1806,
+        "y": 218,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_01": {
+      "frame": {
+        "x": 258,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_02": {
+      "frame": {
+        "x": 516,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_03": {
+      "frame": {
+        "x": 774,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_04": {
+      "frame": {
+        "x": 1032,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_05": {
+      "frame": {
+        "x": 1290,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_06": {
+      "frame": {
+        "x": 1548,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_DYING_07": {
+      "frame": {
+        "x": 1806,
+        "y": 436,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_00": {
+      "frame": {
+        "x": 0,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_01": {
+      "frame": {
+        "x": 258,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_02": {
+      "frame": {
+        "x": 516,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_03": {
+      "frame": {
+        "x": 774,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_04": {
+      "frame": {
+        "x": 1032,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_05": {
+      "frame": {
+        "x": 1290,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_06": {
+      "frame": {
+        "x": 1548,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    },
+    "STAG_GRAZING_07": {
+      "frame": {
+        "x": 1806,
+        "y": 654,
+        "w": 256,
+        "h": 216
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 216
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "STAG.png",
+    "size": {
+      "w": 4096,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

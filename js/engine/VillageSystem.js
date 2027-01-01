@@ -3,6 +3,7 @@ import { ClergySystem } from './ClergySystem.js';
 import { FanSystem } from './FanSystem.js';
 import { FireSystem } from './FireSystem.js';
 import { PenSystem } from './PenSystem.js';
+import { SacredSystem } from './SacredSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
@@ -165,6 +166,7 @@ export class VillageSystem {
     this.clergy    = Object.values(this.jobs).some(j => j.clergy) ? new ClergySystem(this) : null;
     this.fire      = cfg.fire ? new FireSystem(this, cfg.fire) : null;
     this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
+    this.sacred    = cfg.sacred ? new SacredSystem(this, cfg.sacred) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
     this.notices   = [];     // newest last: { text, id }
@@ -251,6 +253,7 @@ export class VillageSystem {
     this.placing   = null;
     this.placement = null;
     this.notify(`A new ${this.cfg.buildings[type].label.toLowerCase()} stands.`);
+    this.scene.drawIn(this.cfg.buildings[type].attracts ?? [], layerIndex);
     return true;
   }
 
@@ -317,6 +320,8 @@ export class VillageSystem {
   describe(ent) {
     const alarm = this.fire?.describe(ent);
     if (alarm)                                     return alarm;
+    const quarry = !ent.indoors && !ent.panic && this.sacred?.describe(ent);
+    if (quarry)                                    return quarry;
     if (ent.indoors)                               return ent.isChild ? 'Hiding in the hovel' : 'Behind closed doors';
     if (ent.poisoned)                              return 'Poisoned! Needs a beer';
     if (ent.scared > 0 || ent.panic > 0)           return 'Fleeing!';
@@ -574,6 +579,7 @@ export class VillageSystem {
     this.fire?.tick(this.scene.timeOfDay);
     this.fans?.tick();
     this.pens?.tick();
+    this.sacred?.tick();
     this.stocks.tick(this.scene.timeOfDay);
     this.clergy?.tick();
     this.ale?.tick(this.scene.timeOfDay);

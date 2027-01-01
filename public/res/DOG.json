@@ -1,0 +1,593 @@
+{
+  "frames": {
+    "DOG_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_01": {
+      "frame": {
+        "x": 130,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_02": {
+      "frame": {
+        "x": 260,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_03": {
+      "frame": {
+        "x": 390,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_04": {
+      "frame": {
+        "x": 520,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_05": {
+      "frame": {
+        "x": 650,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_06": {
+      "frame": {
+        "x": 780,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_07": {
+      "frame": {
+        "x": 910,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_08": {
+      "frame": {
+        "x": 1040,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_09": {
+      "frame": {
+        "x": 1170,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_10": {
+      "frame": {
+        "x": 1300,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_IDLE_11": {
+      "frame": {
+        "x": 1430,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_01": {
+      "frame": {
+        "x": 130,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_02": {
+      "frame": {
+        "x": 260,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_03": {
+      "frame": {
+        "x": 390,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_04": {
+      "frame": {
+        "x": 520,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_05": {
+      "frame": {
+        "x": 650,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_06": {
+      "frame": {
+        "x": 780,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_WALKING_07": {
+      "frame": {
+        "x": 910,
+        "y": 120,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_01": {
+      "frame": {
+        "x": 130,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_02": {
+      "frame": {
+        "x": 260,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_03": {
+      "frame": {
+        "x": 390,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_04": {
+      "frame": {
+        "x": 520,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_05": {
+      "frame": {
+        "x": 650,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_06": {
+      "frame": {
+        "x": 780,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_07": {
+      "frame": {
+        "x": 910,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    },
+    "DOG_DYING_08": {
+      "frame": {
+        "x": 1040,
+        "y": 240,
+        "w": 128,
+        "h": 118
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 118
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 118
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "DOG.png",
+    "size": {
+      "w": 2048,
+      "h": 512
+    },
+    "scale": "1"
+  }
+}

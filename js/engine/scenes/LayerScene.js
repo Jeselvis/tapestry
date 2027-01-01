@@ -614,6 +614,21 @@ export class LayerScene extends Phaser.Scene {
   }
 
   // config.wanderers: { first, every: [min, max], pairChance, max, layers, types }
+  // Creatures a new building attracts stroll in along its row, from alternate sides.
+  // They take no wanderer's place, so they never keep monsters away.
+  drawIn(types, row) {
+    const first = Math.random() < 0.5 ? -1 : 1;
+    types.forEach((type, i) => {
+      const ent = this.enterFromEdge(type, row, i % 2 ? -first : first);
+      if (!ent) return;
+      ent.attracted = true;
+      if (ent.petName) this.village.notify(`${ent.petName} the ${ent.kind} has come to see what the fuss is about.`);
+    });
+  }
+
+  // The next wanderer is on its way now
+  hastenWanderer() { if (this.registry.get('config').wanderers) this.nextWanderer = 1; }
+
   _tickWanderers() {
     const cfg = this.registry.get('config').wanderers;
     if (!cfg) return;
@@ -621,13 +636,15 @@ export class LayerScene extends Phaser.Scene {
     if (this.nextWanderer > 0) return;
     this.nextWanderer = Phaser.Math.Between(...cfg.every);
 
-    const kinds = cfg.types.map(t => t.type);
-    const about = this.layers.flatMap(l => l.entities).filter(e => e.isAlive && !e.penned && kinds.includes(e.s_type)).length;
+    // One of a kind, and here to stay: he takes nobody's place, and no second one comes
+    const kinds = cfg.types.filter(t => !t.unique).map(t => t.type);
+    const here  = type => this.layers.some(l => l.entities.some(e => e.s_type === type && e.isAlive));
+    const about = this.layers.flatMap(l => l.entities).filter(e => e.isAlive && !e.penned && !e.attracted && kinds.includes(e.s_type)).length;
     const count = Math.min(cfg.max - about, Math.random() < cfg.pairChance ? 2 : 1);
     if (count <= 0) return;
 
     const day    = this.kingdom.get('day');
-    const ready  = cfg.types.filter(t => day >= (t.fromDay ?? 1));
+    const ready  = cfg.types.filter(t => day >= (t.fromDay ?? 1) && !(t.unique && here(t.type)));
     let roll     = Math.random() * ready.reduce((sum, t) => sum + t.weight, 0);
     const { type, pairs, omen } = ready.find(t => (roll -= t.weight) < 0) ?? ready[0];
     const row    = Phaser.Utils.Array.GetRandom(cfg.layers);

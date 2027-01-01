@@ -1,4 +1,4 @@
-import { QP, PRIORITIES, DIRECTIONS } from '../engine/constants.js';
+import { QP, PRIORITIES, DIRECTIONS, SCREEN } from '../engine/constants.js';
 
 // ------------------------------------------------------------------ Events
 
@@ -150,6 +150,22 @@ const EVENT_DEFS = [
   },
 ];
 
+// Never by chance: shown when the stag walks in (village.sacred)
+EVENT_DEFS.push({
+  id: 'white_stag',
+  label: 'A White Stag',
+  description: 'A white stag has walked out of the trees and is looking at you. The men are reaching for their spears. The old women are telling them not to.',
+  weight: 0,
+  trigger: () => false,
+  spawn: [],
+  unpaid: 0,
+  choices: [
+    { label: 'Let him pass',                  cost: {},           outcome: 'nothing', order: 'spare' },
+    { label: 'Hunt him!',                     cost: {},           outcome: 'nothing', order: 'hunt'  },
+    { label: 'Bring him an offering (10 food)', cost: { food: 10 }, outcome: 'nothing', order: 'offer' },
+  ],
+});
+
 const EVENT_OUTCOMES = {
   fields_cleansed:    (k) => { k.set('filth', 0); k.delta('morale', 5); },
   satyrs_dine:        (k) => { k.set('filth', 0); k.delta('morale', -6); },
@@ -214,7 +230,7 @@ function onDeliver({ ent, obj, scene, store }) {
 function onCorpseDecay({ ent, scene }) {
   scene.kingdom.delta('filth', 1);
   scene.kingdom.delta('morale', -2);
-  if (ent.faction === 'village' && Math.random() < RISE_CHANCE) {
+  if (ent.villager && Math.random() < RISE_CHANCE) {
     scene.spawnAt('UNDEAD', ent.layerIndex, ent.x);
     scene.sky?.react('horror', { ticks: 300, weight: 3, x: ent.x });
     if (ent.name) scene.village?.notify(`${ent.name} has risen from the dead!`);
@@ -225,12 +241,31 @@ function onCorpseDecay({ ent, scene }) {
 
 // Places a creature knows its way to, by priority name
 const GOALS = {
+  // The dog: any loose piece of anybody, however far off, and then the king's door
+  FETCH: ({ ent, scene }) => {
+    if (ent.carrying) return scene?.village?.seat?.building.door ?? null;
+    const far = o => Math.abs(o.x - ent.x) + Math.abs(o.layerIndex - ent.layerIndex) * 80;
+    return scene?.layers.flatMap(l => l.entities)
+      .filter(o => o.gib && !o.presented && !o.carrier && !o.isGone && o.gib.mode === 'rest' && o.x > 30 && o.x < SCREEN.WIDTH - 80)
+      .sort((a, b) => far(a) - far(b))[0] ?? null;
+  },
+  // And whoever he has decided is his
+  HEEL: ({ ent, scene }) => {
+    if (ent.pal?.isAlive && !ent.pal.departed) return ent.pal;
+    const far = o => Math.abs(o.x - ent.x) + Math.abs(o.layerIndex - ent.layerIndex) * 80;
+    ent.pal = (scene?.village?.villagers ?? []).filter(v => v.isAlive && !v.isChild && !v.indoors && v.name).sort((a, b) => far(a) - far(b))[0] ?? null;
+    if (ent.pal) scene.village.notify(`${ent.petName} the dog has decided that ${ent.pal.name} is his.`);
+    return ent.pal;
+  },
+  BOLT: ({ scene }) => scene?.village?.sacred?.hunterNear(260) ?? null,
+  BOW: ({ ent, scene }) => (ent.bowed ? null
+    : scene?.layers.flatMap(l => l.entities).find(e => e.isAlive && e.QP.includes('IS_BEAST') && !e.departed) ?? null),
   // A stray to fetch, or the pen to fetch it to
   HERD: ({ ent, scene }) => (ent.job === 'HERDER' ? scene?.village?.pens?.goal(ent) : null),
   // Anyone the goat has undressed makes for the nearest home
   DRESS: ({ ent, scene }) => {
     if (!ent.bare) return null;
-    const homes = (scene?.village?.buildings ?? []).filter(b => b.houses && b.isSound);
+    const homes = (scene?.village?.buildings ?? []).filter(b => b.houses && b.isSound).map(b => b.door);
     const gap = b => Math.abs(b.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * 80;
     return homes.sort((a, b) => gap(a) - gap(b))[0] ?? ent;   // homeless: make do
   },
@@ -243,7 +278,68 @@ const GOALS = {
   },
 };
 
+// 'LEG_A' is a leg; some need more explaining
+const PIECES = { UPPER: 'top half', LOWER: 'bottom half', EARS: 'pair of ears', BODY: 'middle', TORSO: 'middle' };
+const pieceName = gib => PIECES[gib.name] ?? gib.name.toLowerCase().replace(/_[a-z]$/, '');
+
 const BEHAVIORS = {
+  FETCH: ({ ent, target, touching, AISystem, scene }) => {
+    const { carrying } = ent;
+    if (!carrying) {
+      if (!target.gib || target.carrier || target.presented) return false;
+      if (touching) return ent.pickUp(target);
+      ent.hurry = true;
+      return AISystem.approach(ent, target);
+    }
+    if (target !== scene.village.seat?.building.door) return false;
+    if (!touching) return AISystem.approach(ent, target);
+    // At the king's feet. A piece of an enemy is a trophy. A piece of a neighbour is not.
+    const { gib } = carrying;
+    const ours  = gib.faction === 'village';
+    const thing = pieceName(gib);
+    ent.drop();
+    carrying.presented = true;
+    scene.kingdom.delta('morale', ours ? -1 : 1);
+    scene.village.feel(ours ? 'grief' : 'gloat');
+    scene.village.notify(`${ent.petName} has brought you ${gib.of ? `${gib.of}'s` : /^[aeiou]/.test(thing) ? 'an' : 'a'} ${thing}. ${gib.poxy ? 'It has the pox.' : 'He is very proud.'}`);
+    return true;
+  },
+
+  HEEL: ({ ent, target, AISystem, ENTITY_STATES }) => {
+    if (ent.pal !== target || !target.isAlive) return false;
+    if (target.indoors || AISystem.beside(ent, target, 24)) return AISystem.stand(ent, target, ENTITY_STATES.IDLE);
+    ent.hurry = !AISystem.beside(ent, target, 160);   // wait for me
+    return AISystem.approach(ent, target);
+  },
+
+  // The stag: away from spears first
+  BOLT: ({ ent, target, AISystem, ENTITY_STATES, scene }) => {
+    if (scene.village.sacred?.hunterNear(260) !== target) return false;
+    // Cornered at the edge of the cloth, he doubles back past them
+    if (!ent.isAt('left') && !ent.isAt('right') && !(ent.doubling > 0)) ent.turnAway(target);
+    else ent.doubling = ent.doubling > 0 ? ent.doubling - 1 : 90;
+    ent.entState = ENTITY_STATES.WALK;
+    ent.hurry    = true;
+    return true;
+  },
+
+  // There is one creature the god of the forest gives way to
+  BOW: ({ ent, target, AISystem, ENTITY_STATES, scene }) => {
+    if (ent.bowed || !target.isAlive) return false;
+    // Once begun it is finished, wherever the goose gets to
+    if (!ent.bowing && !AISystem.beside(ent, target, 60)) return AISystem.approach(ent, target);
+    if (!ent.bowing) scene.village.notify('The white stag bows to Le Petit Empereur.');
+    ent.bowing = (ent.bowing ?? 0) + 1;
+    target.audience = 2;   // he accepts it, naturally
+    target.face(ent);
+    if (ent.bowing > 260) {
+      ent.bowed    = true;
+      ent.entState = ENTITY_STATES.WALK;
+      return true;
+    }
+    return AISystem.stand(ent, target, 'GRAZING');
+  },
+
   HERD: ({ ent, target, touching, AISystem, ENTITY_STATES, scene }) => {
     const { pens } = scene.village;
     const leading = ent.leading;
@@ -266,15 +362,17 @@ const BEHAVIORS = {
     return true;
   },
 
-  // Off home in a hurry, and out again decent
+  // At a run to the nearest hovel door, and away again decent
   DRESS: ({ ent, target, touching, AISystem, ENTITY_STATES }) => {
     if (!ent.bare) return false;
-    ent.blush ??= ent.speed;
-    ent.speed = ent.blush * 1.8;
-    if (target !== ent && !touching) return AISystem.approach(ent, target);
-    ent.bare  = false;
-    ent.speed = ent.blush;
-    ent.blush = undefined;
+    if (target !== ent && !touching) {
+      // Shame never gets out of breath
+      ent.hurry  = true;
+      ent.winded = false;
+      ent.wind   = ent.run.distance;
+      return AISystem.approach(ent, target);
+    }
+    ent.bare = false;
     return true;
   },
 
@@ -337,6 +435,12 @@ const BEHAVIORS = {
 
   // The emperor marches up to a grown villager and takes their hat. Each only has the one.
   ANNEX: ({ ent, target, touching, AISystem, ENTITY_STATES, scene }) => {
+    if (ent.audience > 0) {   // being bowed to
+      ent.audience--;
+      ent.entState = ENTITY_STATES.IDLE;
+      ent.holdX    = true;
+      return true;
+    }
     // Still yanking the last one off
     if (ent.yank > 0 && --ent.yank) return AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
     // The cap is over his eyes: he blunders about until he can shake it back
@@ -389,7 +493,7 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'BAREMAN', 'BAREWOMAN', 'GOAT'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'BAREMAN', 'BAREWOMAN', 'GOAT', 'STAG', 'DOG'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'GOAT'],
@@ -625,6 +729,50 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.FOOD,      score: 3 },
       ],
     },
+    // Man's best friend, in his own opinion. Comes once, and stays
+    DOG: {
+      e_type: 'Entity',
+      QP: [],
+      color: 0x8a5a3c,
+      faction: 'village',
+      kind: 'dog',
+      names: ['Bragge', 'Ringwood', 'Havegoodday', 'Nameless', 'Smylfeste', 'Troy', 'Sturdy', 'Whitefoot', 'Garlik', 'Jakke', 'Plodder', 'Filthe'],
+      poxImmune: true,          // carries it about, and never catches it
+      initHP: 6, maxHP: 6, dodge: 0.4,
+      height: 30, width: 42, spriteScale: 0.38, carryAt: 0.95,   // in his mouth
+      dyingTicks: 115, animFps: { IDLE: 7, WALKING: 11, DYING: 5 },   // a great performance
+      sight: 7, speed: 0.95,
+      run: { distance: 500, rest: 600 },
+      rowSight: 2, rowSpeed: 0.022,
+      panics: true,
+      priorities: [
+        { name: 'FETCH',             score: 20 },   // wounds do not put him off
+        { name: PRIORITIES.SURVIVAL, score: 5 },
+        { name: 'HEEL',              score: 3 },
+      ],
+    },
+    // A god of the forest, going about as a deer. Nobody is told.
+    STAG: {
+      e_type: 'Entity',
+      QP: [],
+      color: 0xf7f2e4,
+      faction: 'forest',
+      sacred: true, glow: 120, poxImmune: true,
+      blood: 0x5f7a4a,          // leaves
+      initHP: 6, maxHP: 6,
+      height: 84, width: 60,
+      spriteScale: 0.4,
+      dyingTicks: 160, animFps: { DYING: 3, WALKING: 7 },   // he goes in his own time
+      sight: 8, speed: 0.75, stays: 4000,
+      run: { speed: 1.9, distance: 420, rest: 1200 },
+      rowSight: 2, rowSpeed: 0.014,
+      actGap: [200, 500],
+      acts: [{ name: 'GRAZING', label: 'Grazing', ticks: 290, fps: 1.8, once: true }],
+      priorities: [
+        { name: 'BOLT', score: 9 },
+        { name: 'BOW',  score: 5 },
+      ],
+    },
     UNDEAD: {
       e_type: 'Entity',
       poxImmune: true,
@@ -721,6 +869,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -752,6 +901,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -924,6 +1074,7 @@ export const GAME_CONFIG = {
       { type: 'GOOSE',     weight: 2,   fromDay: 2 },
       { type: 'PIG',       weight: 2,   fromDay: 2 },
       { type: 'GOAT',      weight: 2,   fromDay: 2 },
+      { type: 'DOG',       weight: 3,   fromDay: 2, unique: true },
       { type: 'GRIFFIN',   weight: 0.6, fromDay: 5, omen: true },   // a comet foretells it
     ],
   },
@@ -996,6 +1147,16 @@ export const GAME_CONFIG = {
       torch: { wood: 0.25, pass: 0.01, drunk: 5, thrown: 0.3 },
       mend: 0.5,                                               // of the price of a new one
     },
+    // The white stag. Days between visits; `wrath` is the extra chance a day of each
+    // misfortune (fire, open gates, monsters, withered wheat) after killing him.
+    sacred: {
+      type: 'STAG', event: 'white_stag', first: 4, every: [6, 10], rows: [4, 5, 6],
+      company: { type: 'GOOSE', chance: 0.35 },
+      hunters: ['SOLDIER', 'PIKEMAN'],
+      favour: 1,
+      spare: { morale: -2 }, offer: { morale: 4 }, feast: { food: 40, morale: 6 },
+      wrath: { first: 0.1, step: 0.2, most: 0.9, days: 4, hush: 'The forest has gone very quiet.' },
+    },
     pens: {
       slip: 0.3,   // chance an animal gets away when first caught
       startledBy: ['VIKING', 'VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'GRIFFIN', 'WYVERN'],
@@ -1019,7 +1180,8 @@ export const GAME_CONFIG = {
       },
       // The herder brings strays here. They pay by the day, until something sets them off.
       CORRAL: { burns: 0.8, label: 'Corral', color: 0x8a6a3a, width: 250, height: 70, spriteScale: 0.5, slots: 1, doorAt: 0.5,
-                cost: { wood: 25 }, pen: { holds: 4, lift: 24 } },
+                cost: { wood: 25 }, pen: { holds: 4, lift: 24 },
+                attracts: ['PIG', 'GOAT'] },   // one of each turns up when it is built
       // Without one, people can only beat at a fire with whatever is to hand
       WELL:       { label: 'Well', color: 0x7f8a8c, burns: 0, width: 38, height: 56, spriteScale: 0.5, water: true, cost: { wood: 5, stone: 15 } },
       // Bought with gold, so a village that runs out of wood can still recover

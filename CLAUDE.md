@@ -38,6 +38,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `Vault.js` | the long-weapon pole vault |
 | `Plunder.js` | raiders looting stores and getting away |
+| `SacredSystem.js` | the white stag: visits, the king's order, bad luck after killing him |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
 | `Kingdom.js`, `EventSystem.js` | resources and days; random events |
@@ -85,6 +86,8 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Fire put out in time leaves a building useless until mended with resources; too late and it is gone, and its ground is free. Children never catch fire.
 - Harvested wheat waits for a mill or brewhouse. It never counts at the storehouse.
 - The priest arrests only when the stocks are empty, about once a day, and leaves soldiers alone while a monster is about. The king can always pardon.
+- There is one dog at a time, and he stays. Fetching limbs outranks everything, even his own safety. He carries the pox but never catches it, and never rises as undead.
+- Nothing in the game says that killing the white stag causes the bad luck. Only the village's killings count, and each makes it worse.
 
 ## Git
 

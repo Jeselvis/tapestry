@@ -51,6 +51,7 @@ export class OrderScroll extends StitchedScroll {
   entry(job) {
     const { selected } = this.village;
     if (job === STOCKS) return this._justice(selected);
+    if (job === ORDER && this.village.sacred?.hunts(selected)) return { text: 'Put down the spear!', held: false, open: true };
     if (job === ORDER && (selected.idol || !this.village.ale)) return { text: 'Back to work!', held: selected.scolded > 0, open: !!selected.idol };
     if (job === ORDER) return { text: 'To the mill!', held: selected.millOrder > 0, open: this._hauls(selected) };
     const held = selected.job === job;
@@ -79,7 +80,8 @@ export class OrderScroll extends StitchedScroll {
     }
     if (selected && job === ORDER) {
       if (!this.entry(ORDER).open) return;
-      if (selected.idol) this.village.fans.scold(selected);
+      if (this.village.sacred?.hunts(selected)) this.village.sacred.forbid(selected);
+      else if (selected.idol) this.village.fans.scold(selected);
       else this.village.ale.toggleOrder(selected);
       this.village.select(null);
       return;

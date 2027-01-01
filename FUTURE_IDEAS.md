@@ -68,7 +68,7 @@ To do. Each has one bad habit that runs into something already in the game. Star
 - [x] **Goose:** Le Petit Empereur is in: steals hats, fears nothing, and everyone runs from him.
 - [x] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
 - [x] **Corral:** in, with the herder job. Still to do: a proper open-gate drawing, more payoffs (a feast), the comet as its own trigger, and letting the goose stroll in and out as he likes.
-- [ ] **Dog:** fetches loose limbs and proudly drops them at the king's tower, pox and all.
+- [x] **Dog:** in: fetches loose limbs to the king's tower, pox and all, and adopts a villager. Still to do: barking at raiders, chasing the goat, herding with the herder, and waiting where his person fell.
 - [x] **Goat:** in: eats clothes (fig leaves ensue) and wheat. Still to do: torches, and the tapestry's own border.
 - [ ] **Cat:** sits on whoever is selected, then walks off when needed.
 - [ ] **Rooster:** crows in the middle of the night, so everyone wakes and lights torches.
@@ -109,3 +109,13 @@ Funny bits:
 - [ ] A legendary shield with the king's face: raiders laugh and lose a turn
 
 Art: soldiers and raiders have shields drawn into their bodies. A first version could let only peasants carry a dropped shield, drawn as its own piece on top of them. Soldiers losing theirs means redrawing them without one.
+
+## More for the white stag
+
+He is in. Not built:
+
+- [ ] His killer grows antlers, and the other soldiers start hunting him
+- [ ] The priest calls him a demon, or claims him as a saint when the wheat does well
+- [ ] He stops to listen to the bard, which holds the hunters off
+- [ ] A shrine that ends the bad luck, to the priest's disgust
+- [ ] He comes back undead, and not to graze

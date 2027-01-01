@@ -8,6 +8,7 @@ export class EventSystem {
     this.minDaysBetween     = 2;
     this._listeners         = [];
     this._spawnListeners    = [];
+    this._choiceListeners   = [];
   }
 
   tick(dayFraction) {
@@ -41,6 +42,7 @@ export class EventSystem {
     }
     this.outcomes[choice.outcome]?.(this.kingdom);
     this._emitSpawns(choice.spawn);
+    this._choiceListeners.forEach(cb => cb({ event: def, choice }));
     this.pendingEvents = this.pendingEvents.filter(e => e.id !== eventId);
   }
 
@@ -52,6 +54,17 @@ export class EventSystem {
   onSpawn(cb) {
     this._spawnListeners.push(cb);
     return () => { this._spawnListeners = this._spawnListeners.filter(l => l !== cb); };
+  }
+
+  onChoice(cb) {
+    this._choiceListeners.push(cb);
+    return () => { this._choiceListeners = this._choiceListeners.filter(l => l !== cb); };
+  }
+
+  // Show an event now, because something has happened rather than by chance
+  announce(eventId) {
+    const def = this.eventDefs.find(e => e.id === eventId);
+    if (def) this._fire(def);
   }
 
   // A list, or a function of the kingdom that returns one

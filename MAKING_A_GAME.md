@@ -126,6 +126,7 @@ smartObjDefs: {
 | `SIEGE` | attack the king's tower, if near enough to notice it (see §3g) |
 | `WORK` | do the assigned job, or carry goods to a store (villagers; see §3g) |
 | `DEFEND` | answer an alarm: fight crop raiders or whoever attacks the tower (see §3g) |
+| `HUNT` | go after the sacred beast, if ordered to or too drunk to care (see §3g) |
 | `HIDE` | small children run into the nearest home (see §3g) |
 | `DRINK` | go for a beer in the evening, or when poisoned (see §3g) |
 | `FOLLOW` | trail after a performer she is besotted with, or mourn him (see §3g) |
@@ -175,7 +176,10 @@ All optional, set on an entity def:
 | `bigFoes: 1.4` | only a creature at least this many times taller picks a fight with it (`AGGRESSION`) |
 | `herdable: { food: 2 }` | can be led to a pen, and pays that much a day while there |
 | `skins[].bareArt` | sheet used while `ent.bare` (the goat's doing) |
-| `livestock: true` | `village` creatures never strike it; others may |
+| `carryAt: 0.95` | how far up its height it holds a severed piece it carries (default 0.6); the dog's are in his mouth |
+| `sacred: true` | nobody sees it as prey or foe, and shots pass it by; only `HUNT` can touch it (see `village.sacred`, §3g) |
+| `glow: 120` | lights the ground around it at night, this many px at full scale |
+| `livestock: true` | `village` creatures never strike it, and `SURVIVAL` does not make them flee it; others may |
 | `deathTossDelay: 27` | ticks into dying before `deathToss` flies out (default 0) |
 | `deathToss: 'CARROT'` | an object from `smartObjDefs` that flies out as it dies and stays where it lands; it is drawn from the `staticImages` entry named after it in lower case (`carrot`). The killer rabbit uses it |
 | `reach: 40` | strikes from this many px beyond touching (a pike) |
@@ -209,6 +213,8 @@ Optional. Leave `village` out of the config and none of this runs.
 - A job with `becomes: 'SOLDIER'` has no workplace: the villager takes on that entity def's sheet, stats and priorities, but keeps their name and still counts as folk. `only: 'men'` limits it to one name group, and `forLife: true` means they can never change job again. Any job can have `training: { ticks, pace, damage, cheer, ranks }`: over that many ticks they get steadily better, up to `pace` times the working speed, `damage` per hit, or `cheer` times the morale. `ranks` names the steps, worst first (default `RANKS` in constants.js); each step past the first is a star over their head. Changing jobs starts it over. `cheer` is the morale a job brings per day of performing `acts` (§3e); only one performer counts at a time. `idle` is what the scroll says they are doing between acts. `fans: { who, chance, max, complaint }` lets each act win over someone from the name group `who` watching nearby (`chance` each, `max` at once). They need a `FOLLOW` priority, scored above `WORK`, and trail after the performer instead of working; an act marked `swoon: true` makes them faint. "Back to work!" on their scroll holds for half a day, and a day kept away cures them. `complaint` is what the king says when there are `max`. Distances and times are `FANS` in constants.js. `village.founders: { SOLDIER: 2 }` starts some villagers in a job.
 - `village.buildings.<NAME>`: `label`, `color`, `width`, `height`, `slots` (how many can work there), `stores: true` if goods are delivered there. `accepts: ['GRAIN']` makes a store take only those goods, and makes it the only place villagers take them. An image loaded under the lowercase type name replaces the placeholder; `spriteScale` shrinks detailed art.
 - `pen: { holds: 4, lift: 24 }` on a building keeps `herdable` creatures; `lift` is how far above the ground line they stand inside. Images named `<type>_front` and `<type>_gate` are drawn over them, and the gate swings aside when they burst out. Give it a job with that `workplace` and no `makes`, and priority `HERD` fetches strays (`goals.HERD`, `behaviors.HERD`).
+- `attracts: ['PIG', 'GOAT']` on a building brings one of each walking in from the edges when the player builds it. They do not count toward the wanderers' `max`.
+- `village.sacred: { type, event, first, every, rows, company, hunters, favour, spare, offer, feast, wrath }` brings a creature that no one may touch unless the king says so (the white stag). Its def needs `sacred: true`; give soldiers a `HUNT` priority. `first` and `every: [min, max]` are days between visits, and `company: { type, chance }` may bring a friend from the other side. The scroll named by `event` offers choices with `order: 'spare'`, `'hunt'` or `'offer'`; the settings of those names (`feast` for a kill) are resources gained or lost. Callings listed in `hunters` chase it when told to, and when drunk whatever they are told, until the king clicks them and says "Put down the spear!". While it is safe, crops grow an extra `favour` times their tended speed. After a killing, for `wrath.days`, each misfortune (a fire, a pen left open, a monster, a withered plot) has an extra chance a day: `first`, plus `step` for every further killing, up to `most`. Nothing tells the player why. An offering halves the time left.
 - `village.pens`: `slip` is the chance an animal gets away when first caught; `startledBy` lists creature types whose arrival bursts the pens. Fire anywhere, a performer nearby and a drunkard at the gate do it too.
 - `crop` on a building makes its workers grow things, each on their own plot, instead of using `workTicks`: `sowTicks`, `growTicks` (while tended), `reapTicks`, and `untended` (growth speed with nobody there, 0 to 1). Nothing can be reaped until fully grown. It is drawn with images `<art>_1` to `<art>_<stages>`; the last is shown only when ripe. `plants` is how many per plot, `height` their full height.
 - Hungry creatures with `IS_CROP` in their `diet` and a `FOOD` priority raid crops until they ripen. Each bite costs a fifth of full growth; eaten to the ground, a plot must be sown again.
@@ -288,7 +294,7 @@ ambientSpawns: [
 
 ### 3k. Wanderers
 
-`wanderers` in `GAME_CONFIG` brings monsters in from off screen: `{ first, every: [min, max], pairChance, max, layers, types: [{ type, weight, fromDay, pairs }] }`, times in ticks (5400 to a day). One comes at a time, or `pairChance` of two for types with `pairs`; nobody new arrives while `max` of those types are alive. Event spawns also walk in from the edge.
+`wanderers` in `GAME_CONFIG` brings monsters in from off screen: `{ first, every: [min, max], pairChance, max, layers, types: [{ type, weight, fromDay, pairs, unique }] }`, times in ticks (5400 to a day). One comes at a time, or `pairChance` of two for types with `pairs`; nobody new arrives while `max` of those types are alive. A `unique` type (the dog) comes only if there is none alive, and does not count toward `max`. Event spawns also walk in from the edge.
 
 ### 3k-2. Raiders
 

@@ -162,6 +162,7 @@ export class GibSystem {
       rowShift: 0, flight: null, name: frame, bites: 0, morsel: null, eaten: false, fading: 0,
       blood: ent.blood,
       poxy: ent.poxy,
+      of: ent.name ?? null, faction: ent.faction,   // whose it was
       yarn: null,
     };
     if (body.blood !== null) {
@@ -301,7 +302,7 @@ export class GibSystem {
       b.row      = carrier.layerIndex;
       b.rowShift = carrier.rowProgress * carrier.rowDir;
       b.x        = carrier.x + carrier.drawnWidth * (carrier.direction === DIRECTIONS.WEST ? 1 : 0);
-      b.h        = carrier.height * 0.6;
+      b.h        = carrier.height * carrier.carryAt;
       return;
     }
     if (b.mode === 'carried') this._letGo(b, 0, 2);

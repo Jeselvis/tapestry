@@ -70,6 +70,7 @@ export class FireFigure {
 
     for (const { entities } of scene.layers) {
       for (const ent of entities) {
+        if (ent.glow && ent.isAlive && ent.sprite) lights.push([ent.x + ent.drawnWidth / 2, ent.sprite.y - ent.height * scene.layers[ent.layerIndex].scale / 2, ent.glow * scene.layers[ent.layerIndex].scale]);
         if (!(ent.burning > 0 || ent.torch || ent.bucket) || ent.indoors || !ent.sprite) continue;
         const { scale } = scene.layers[ent.layerIndex];
         const g     = this.sheets[ent.layerIndex];

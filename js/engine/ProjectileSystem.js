@@ -130,7 +130,7 @@ export const ProjectileSystem = {
 
       for (const ent of layer.entities) {
         if (proj.mark && proj.mark !== ent) continue;
-        if (ent.id === proj.ownerId || ent.carrier || ent.isLitter || ent.indoors) continue;
+        if (ent.id === proj.ownerId || ent.carrier || ent.isLitter || ent.indoors || ent.sacred) continue;
         if (ent.entState === ENTITY_STATES.DEAD || ent.entState === ENTITY_STATES.DYING) continue;
 
         // Projectile sprites are centred on x; entity sprites start at x
