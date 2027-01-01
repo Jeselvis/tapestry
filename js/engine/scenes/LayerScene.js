@@ -521,7 +521,7 @@ export class LayerScene extends Phaser.Scene {
 
   // The image of this one locked up, if there is any
   _stocksArt(ent) {
-    const key = `${ent.sentence?.building.type}_${ent.skin?.art ?? ent.s_type}`.toLowerCase();
+    const key = `${ent.sentence?.building.type}_${ent.garb?.art ?? ent.skin?.art ?? ent.s_type}`.toLowerCase();
     return this.textures.exists(key) ? key : null;
   }
 

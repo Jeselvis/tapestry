@@ -573,7 +573,7 @@ export const GAME_CONFIG = {
     { key: 'well',       path: 'public/res/well.webp',       smooth: true },
     { key: 'log',        path: 'public/res/log.webp',        smooth: true },
     { key: 'stone',      path: 'public/res/stone.webp',      smooth: true },
-    ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier', '_priest'].map(who => (
+    ...['', '_peasantman', '_peasantwoman', '_bard', '_soldier', '_priest', '_prophet', '_acolyte'].map(who => (
       { key: `stocks${who}`, path: `public/res/stocks${who}.webp`, smooth: true }
     )),
     { key: 'church', path: 'public/res/church.webp', smooth: true },
