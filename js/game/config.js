@@ -438,6 +438,7 @@ export const GAME_CONFIG = {
       spriteScale: 0.3,
       damage: 2, dodge: 0.35,
       deathToss: 'CARROT',      // where was he keeping it?
+      deathTossDelay: 27,       // as he tips over backward
       attackCooldown: 40,
       sight: 10, speed: 1.3,
       rowSight: 2, rowSpeed: 0.025,

@@ -289,6 +289,8 @@ export class LayerScene extends Phaser.Scene {
         if (ent.tossed || (ent.entState !== ENTITY_STATES.DYING && ent.entState !== ENTITY_STATES.DEAD)) continue;
         const type = defs.entityDefs[ent.s_type]?.deathToss;
         if (!type) continue;
+        ent.tossWait = (ent.tossWait ?? 0) + 1;
+        if (ent.tossWait <= (defs.entityDefs[ent.s_type].deathTossDelay ?? 0)) continue;
         ent.tossed = true;
         const obj  = defs.smartObjDefs[type];
         const side = Math.random() < 0.5 ? -1 : 1;

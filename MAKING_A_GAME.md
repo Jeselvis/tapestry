@@ -168,6 +168,7 @@ All optional, set on an entity def:
 | `hitAndRun: 80` | after each hit, flees for this many ticks, then turns back |
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
 | `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
+| `deathTossDelay: 27` | ticks into dying before `deathToss` flies out (default 0) |
 | `deathToss: 'CARROT'` | an object from `smartObjDefs` that flies out as it dies and stays where it lands; it is drawn from the `staticImages` entry named after it in lower case (`carrot`). The killer rabbit uses it |
 | `reach: 40` | strikes from this many px beyond touching (a pike) |
 | `vault: 1/2500`, `vaultTip: [x, y]` | chance each walking tick that the weapon digs in and pole-vaults its owner; `vaultTip` is the point in `ATTACKING` frame 0, in art px from the feet. Needs a `DYING` sheet of 8 frames. `training: { vault }` is the figure for a master |
