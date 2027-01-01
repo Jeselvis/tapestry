@@ -62,3 +62,24 @@ Possible shape: it flies in from off stage, on a later day than the griffin, and
 - **Seasons and taxes:** a winter to survive, and a reason to hoard.
 - **A mob:** at zero morale, the people march on the tower with pitchforks.
 - **Undead rising:** they appear on the spot instead of climbing out of the ground.
+
+## Animals
+
+To do. Each has one bad habit that runs into something already in the game. Start with the goose, pig and dog, using placeholders until there is art.
+
+- [ ] **Goose:** steals hats, fears nothing, and soldiers run from it.
+- [ ] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
+- [ ] **Dog:** fetches loose limbs and proudly drops them at the king's tower, pox and all.
+- [ ] **Goat:** eats anything, including wheat, torches and the tapestry's own border.
+- [ ] **Cat:** sits on whoever is selected, then walks off when needed.
+- [ ] **Rooster:** crows in the middle of the night, so everyone wakes and lights torches.
+- [ ] **Sheep:** follows the bard as a devoted fan, to the other admirers' fury.
+- [ ] **Cow:** stands in the doorway of the mill and won't move.
+- [ ] **Bees:** live by the woodlot until annoyed, then chase the culprit across the rows.
+- [ ] **Hare:** looks harmless, boxes the priest.
+- [ ] **Snail knights:** tiny knights ride snails along the border and joust. Purely for show.
+
+## Turnip of destiny
+
+- [ ] One absurdly large turnip appears. People stop work to worship it, until a satyr eats it.
+- [ ] The priest has views. He denounces it as a false idol and arrests the worshippers ("It is a VEGETABLE."). If enough people gather, he changes his mind, declares it holy and claims he saw it first. When the satyr eats it, he preaches its funeral.
