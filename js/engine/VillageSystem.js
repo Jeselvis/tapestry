@@ -682,7 +682,7 @@ export class VillageSystem {
     }
     const threat = this._threatNear(door.x, building.layerIndex);
     if (threat) {
-      if (building.settled > 0) this.notify(`${workers[0].name} and ${workers[1].name} are disturbed by a ${threat.s_type.toLowerCase()} at the door.`);
+      if (building.settled > 0) this.notify(`${workers[0].name} and ${workers[1].name} are disturbed by a ${this._kindOf(threat.s_type)} at the door.`);
       building.settled = 0;
       return;
     }
@@ -749,7 +749,7 @@ export class VillageSystem {
     const fresh = !this.raids.has(raider);
     this.raids.set(raider, { building, ticks: RAID.ALARM });
     if (!fresh) return;
-    const kind = raider.s_type.toLowerCase();
+    const kind = this._kindOf(raider.s_type);
     const deed = building.crop ? `eating the ${building.crop.label}` : 'attacking my tower';
     this.notify(`${/^[aeiou]/.test(kind) ? 'An' : 'A'} ${kind} is ${deed}!`);
     if (this._isDreaded(raider)) return;
@@ -825,8 +825,13 @@ export class VillageSystem {
     }
   }
 
+  // What people call a type of creature in the news
+  _kindOf(type) {
+    return this.scene.registry.get('config').entityDefs[type]?.called ?? type.toLowerCase().replaceAll('_', ' ');
+  }
+
   _bury(ent) {
-    const killer = ent.memory.src?.replace(/_\d+$/, '').toLowerCase();
+    const killer = ent.memory.src && this._kindOf(ent.memory.src.replace(/_\d+$/, ''));
     const title  = ent.job ? `${ent.name} the ${this.jobs[ent.job].label.toLowerCase()}` : ent.name;
     this.notify(ent.isChild ? `Little ${ent.name} is gone.`
       : ent.causeOfDeath ? `${title} has died of ${ent.causeOfDeath}.`

@@ -304,7 +304,7 @@ ambientSpawns: [
 
 ### 3k-2. Raiders
 
-A creature with `plunder: { resource: amount }` and the `PLUNDER` priority makes for a store, takes up to that much and leaves; killing it first returns the goods. `shoots: 'ARROW'` with the `VOLLEY` priority fires that projectile at enemies in sight. `stays` sends a raider home after that many ticks, `ammo` limits the shots, and `spin` on a projectile turns it in flight. An event's `spawn` may be a function of the kingdom, to size a raid. `tint` recolors a borrowed sprite. On an event, a spawn with `side: -1` or `1` arrives from that edge in file, and `unpaid` names the choice taken when the picked one cannot be afforded.
+A creature with `plunder: { resource: amount }` and the `PLUNDER` priority makes for a store, takes up to that much and leaves; killing it first returns the goods. `shoots: 'ARROW'` with the `VOLLEY` priority fires that projectile at enemies in sight. `stays` sends a raider home after that many ticks, `ammo` limits the shots, and `spin` on a projectile turns it in flight. An event's `spawn` may be a function of the kingdom, to size a raid. `tint` recolors a borrowed sprite. `called: 'viking'` is the name used for it in the news, in place of its type. On an event, a spawn with `side: -1` or `1` arrives from that edge in file, and `unpaid` names the choice taken when the picked one cannot be afforded.
 
 ### 3l. The sky
 

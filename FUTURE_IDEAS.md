@@ -32,7 +32,7 @@ Possible shape: it spreads by watching rather than touching, so a crowd is the d
 
 ## Viking art
 
-The axe thrower, berserker and archer have their own sheets. The axeman still borrows the soldier's, tinted; he needs walking, attacking and dying sheets. Arrows and throwing axes need art too.
+All three raiders (axeman, berserker and archer) have their own sheets. Arrows and throwing axes in flight still need art.
 
 ## Battle of the bards
 

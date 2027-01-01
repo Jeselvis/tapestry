@@ -9,11 +9,11 @@ const warBand = kingdom => {
   const loot = has('gold') + has('food') + has('beer') + (has('wood') + has('stone')) / 2;
   const size = Math.max(2, Math.min(12, Math.round(has('day') / 3 + has('population') / 6 + loot / 120)));
   const berserkers = size >= 10 ? 2 : size >= 6 ? 1 : 0;
-  const throwers   = Math.floor(size / 3);
   const archers    = Math.floor(size / 4);
+  const axemen     = size - berserkers - archers;
   return [
-    { type: 'VIKING',         layer: 5, count: size - berserkers - throwers - archers },
-    { type: 'VIKING_THROWER', layer: 4, count: throwers },
+    { type: 'VIKING_THROWER', layer: 5, count: Math.ceil(axemen / 2) },
+    { type: 'VIKING_THROWER', layer: 4, count: Math.floor(axemen / 2) },
     { type: 'VIKING_ARCHER',  layer: 3, count: archers },
     { type: 'BERSERKER',      layer: 6, count: berserkers },
   ].map(party => ({ ...party, side: -1 }));
@@ -995,27 +995,6 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
-    // Raiders. Both borrow the soldier's sheet, tinted, until they have their own art.
-    VIKING: {
-      e_type: 'Entity',
-      skins: [{ art: 'SOLDIER' }], tint: 0x7fa8d8,
-      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
-      color: 0x3a5a7a,
-      faction: 'vikings', stays: 5400,   // a day, then home
-      initHP: 5, maxHP: 5,
-      height: 67, width: 36,
-      spriteScale: 0.43,
-      attackCooldown: 40,
-      sight: 7, speed: 0.75,
-      rowSight: 2, rowSpeed: 0.018,
-      plunder: { gold: 15, beer: 5, food: 10 },   // the most one can carry off
-      priorities: [
-        { name: PRIORITIES.GRUDGE,     score: 6 },
-        { name: PRIORITIES.PLUNDER,    score: 5 },
-        { name: PRIORITIES.AGGRESSION, score: 4 },
-        { name: PRIORITIES.SIEGE,      score: 1.5 },
-      ],
-    },
     VIKING_ARCHER: {
       e_type: 'Entity',
       skins: [{ art: 'VIKING_ARCHER' }],
@@ -1034,23 +1013,25 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SIEGE,  score: 1.5 },
       ],
     },
-    // Throws his axes, then wades in with what is left
+    // The axeman. Throws his spare axes, then goes for the stores with the one he has left
     VIKING_THROWER: {
       e_type: 'Entity',
-      skins: [{ art: 'VIKING_THROWER' }],
+      skins: [{ art: 'VIKING_THROWER' }], called: 'viking',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING],
       color: 0x7a6a3a,
       faction: 'vikings', stays: 5400,   // a day, then home
-      initHP: 4, maxHP: 4,
+      initHP: 6, maxHP: 6,
       height: 67, width: 36,
       spriteScale: 0.41,
       attackCooldown: 80,
       sight: 8, speed: 0.75,
       rowSight: 2, rowSpeed: 0.018,
-      shoots: 'AXE', ammo: 3,
+      shoots: 'AXE', ammo: 2,
+      plunder: { gold: 15, beer: 5, food: 10 },   // the most one can carry off
       priorities: [
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.VOLLEY,     score: 5 },
+        { name: PRIORITIES.PLUNDER,    score: 4.5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.SIEGE,      score: 1.5 },
       ],
@@ -1269,7 +1250,7 @@ export const GAME_CONFIG = {
     },
     pens: {
       slip: 0.3,   // chance an animal gets away when first caught
-      startledBy: ['VIKING', 'VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'GRIFFIN', 'WYVERN'],
+      startledBy: ['VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'GRIFFIN', 'WYVERN'],
     },
     buildings: {
       // The king lives here. If it falls, the game is over.
