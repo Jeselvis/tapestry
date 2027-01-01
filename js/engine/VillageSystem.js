@@ -11,6 +11,7 @@ import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIE
 const DAY_TICKS  = 5400;
 const SPOT_WIDTH = 10;
 const MAX_NOTICES = 20;
+const TALLY = { QUIET: 600, MOST: 2700 };   // ticks without more news, and the longest it is held
 const BUILD_GAP  = 4;    // px between neighbours on a row, and at the screen edge
 
 // One worker's share of a field. Looks enough like an entity to be seen and eaten
@@ -158,6 +159,7 @@ export class VillageSystem {
     this.seat      = null;   // the king's tower, if there is one
     this.mood      = null;   // { name, ticks }: how the king takes the latest news
     this.pondering = false;  // the king is looking over the Build scroll
+    this.tallies   = new Map();   // key -> { items, tell, quiet, age }: see tally
     this.raids     = new Map();   // raider -> { building, ticks }
     this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
@@ -588,6 +590,13 @@ export class VillageSystem {
       ent.poisonTold = ent.poisoned;
     }
 
+    for (const [key, t] of this.tallies) {
+      t.age++;
+      if (--t.quiet > 0 && t.age < TALLY.MOST) continue;
+      this.tallies.delete(key);
+      this.notify(t.tell(t.items));
+    }
+
     // Crops creep up on their own; tending them is much faster
     for (const { crop, plots } of this.buildings) {
       for (const plot of plots) if (plot.isGrowing) plot.grow(crop.untended / crop.growTicks);
@@ -611,6 +620,16 @@ export class VillageSystem {
   notify(text) {
     this.notices.push({ text, id: ++this._noticeId });
     if (this.notices.length > MAX_NOTICES) this.notices.shift();
+  }
+
+  // Save up news that comes in a rush, and tell it all at once when it lets up.
+  // `tell` turns the list of items into one notice.
+  tally(key, item, tell) {
+    const t = this.tallies.get(key) ?? { items: [], age: 0 };
+    t.items.push(item);
+    t.tell  = tell;
+    t.quiet = TALLY.QUIET;
+    this.tallies.set(key, t);
   }
 
   // ------------------------------------------------------------------ private

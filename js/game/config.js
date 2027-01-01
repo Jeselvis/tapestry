@@ -282,6 +282,30 @@ const GOALS = {
 const PIECES = { UPPER: 'top half', LOWER: 'bottom half', EARS: 'pair of ears', BODY: 'middle', TORSO: 'middle' };
 const pieceName = gib => PIECES[gib.name] ?? gib.name.toLowerCase().replace(/_[a-z]$/, '');
 
+const COUNTS = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const listed = parts => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
+const counted = (thing, n) => {
+  if (n === 1) return `${/^[aeiou]/.test(thing) ? 'an' : 'a'} ${thing}`;
+  const many = /half$/.test(thing) ? thing.replace(/half$/, 'halves') : /^pair /.test(thing) ? thing.replace('pair', 'pairs') : `${thing}s`;
+  return `${COUNTS[n] ?? n} ${many}`;
+};
+
+// Everything the dog has brought lately, in one breath. Neighbours are named, up to a point.
+function dogsGifts(name, gibs) {
+  const owners = new Map(), loose = new Map();
+  for (const gib of gibs) {
+    const thing = pieceName(gib);
+    if (gib.of) owners.set(gib.of, [...(owners.get(gib.of) ?? []), thing]);
+    else loose.set(thing, (loose.get(thing) ?? 0) + 1);
+  }
+  const parts = [...loose].map(([thing, n]) => counted(thing, n));
+  if (owners.size > 2) parts.push(`bits of ${COUNTS[owners.size] ?? owners.size} neighbours`);
+  else for (const [of, things] of owners) parts.push(`${of}'s ${listed(things)}`);
+  const pox = gibs.filter(g => g.poxy).length;
+  const end = !pox ? 'He is very proud.' : gibs.length === 1 ? 'It has the pox.' : pox === gibs.length ? 'It all has the pox.' : 'Some of it has the pox.';
+  return `${name} has brought you ${listed(parts)}. ${end}`;
+}
+
 const BEHAVIORS = {
   FETCH: ({ ent, target, touching, AISystem, scene }) => {
     const { carrying } = ent;
@@ -296,12 +320,11 @@ const BEHAVIORS = {
     // At the king's feet. A piece of an enemy is a trophy. A piece of a neighbour is not.
     const { gib } = carrying;
     const ours  = gib.faction === 'village';
-    const thing = pieceName(gib);
     ent.drop();
     carrying.presented = true;
     scene.kingdom.delta('morale', ours ? -1 : 1);
     scene.village.feel(ours ? 'grief' : 'gloat');
-    scene.village.notify(`${ent.petName} has brought you ${gib.of ? `${gib.of}'s` : /^[aeiou]/.test(thing) ? 'an' : 'a'} ${thing}. ${gib.poxy ? 'It has the pox.' : 'He is very proud.'}`);
+    scene.village.tally(ent.id, gib, gibs => dogsGifts(ent.petName, gibs));
     return true;
   },
 
@@ -757,14 +780,14 @@ export const GAME_CONFIG = {
       QP: [],
       color: 0xf7f2e4,
       faction: 'forest',
-      sacred: true, glow: 120, poxImmune: true,
+      sacred: true, glow: 120, poxImmune: true, dodge: 0.35,
       blood: 0x5f7a4a,          // leaves
       initHP: 6, maxHP: 6,
       height: 84, width: 60,
       spriteScale: 0.4,
       dyingTicks: 160, animFps: { DYING: 3, WALKING: 7 },   // he goes in his own time
       sight: 8, speed: 0.75, stays: 4000,
-      run: { speed: 1.9, distance: 420, rest: 1200 },
+      run: { speed: 1.9, distance: 600, rest: 1200 },
       rowSight: 2, rowSpeed: 0.014,
       actGap: [200, 500],
       acts: [{ name: 'GRAZING', label: 'Grazing', ticks: 290, fps: 1.8, once: true }],
@@ -1153,6 +1176,7 @@ export const GAME_CONFIG = {
       type: 'STAG', event: 'white_stag', first: 4, every: [6, 10], rows: [4, 5, 6],
       company: { type: 'GOOSE', chance: 0.35 },
       hunters: ['SOLDIER', 'PIKEMAN'],
+      chase: 150, lost: 'The stag is gone. There will be no venison.',
       favour: 1,
       spare: { morale: -2 }, offer: { morale: 4 }, feast: { food: 40, morale: 6 },
       wrath: { first: 0.1, step: 0.2, most: 0.9, days: 4, hush: 'The forest has gone very quiet.' },

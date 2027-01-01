@@ -9,6 +9,8 @@ const DAY_TICKS = 5400;
 //
 // cfg: { type, event: id of the scroll shown when it comes, first, every: [min, max] days,
 //        rows, company: { type, chance }, hunters: callings that carry spears,
+//        chase: ticks with hunters close behind before it will leave by the nearest edge,
+//        lost: what is said if a hunt ends without a kill,
 //        favour: how much faster crops grow while it is safe here,
 //        feast: resources for killing it, spare, offer: resources each choice brings,
 //        wrath: { first, step, most: chance a day, days, hush: what is said at the kill } }
@@ -107,6 +109,7 @@ export class SacredSystem {
     if (beast.isAlive) {
       if (!beast.departed) {
         if (this.order && !this.hunterNear(SCREEN.WIDTH)) this._favour();
+        this._flee();
         for (const ent of village.villagers) {
           if (ent.sotted || this.order === 'hunt' || !this.hunts(ent)) continue;
           ent.sotted = true;
@@ -114,6 +117,7 @@ export class SacredSystem {
         }
         return;
       }
+      if (this.order === 'hunt' && this.cfg.lost) village.notify(this.cfg.lost);
     } else if (!beast.avenged) {
       beast.avenged = true;
       // Only the village answers for it. Monsters know better, and stray shots are nobody's
@@ -122,6 +126,14 @@ export class SacredSystem {
     } else if (beast.entState !== ENTITY_STATES.DEAD) return;
     beast.departed = true;   // he leaves no body
     this._leave();
+  }
+
+  // Hunted long enough, it stops doubling back at the edge and is off into the trees
+  _flee() {
+    const { beast } = this;
+    if (!this.cfg.chase || !this.hunterNear(260)) return;
+    beast.hunted = (beast.hunted ?? 0) + 1;
+    if (beast.hunted >= this.cfg.chase && (beast.isAt('left') || beast.isAt('right'))) beast.departed = true;
   }
 
   _leave() {
