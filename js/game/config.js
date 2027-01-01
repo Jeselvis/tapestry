@@ -184,6 +184,7 @@ const LOOT = {
   ORE:         { gold: 12 },
   PEOPLEROCKS: { stone: 10 },
   PLANT:       { food: 8 },
+  CARROT:      { food: 4 },
   GRAIN:       { food: 2 },
   LOG:         { wood: 4 },
   STONE:       { stone: 3 },
@@ -278,7 +279,7 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
@@ -287,6 +288,7 @@ export const GAME_CONFIG = {
   staticImages: [
     { key: 'skull', path: 'public/res/skull.png' },
     { key: 'plant', path: 'public/res/plant.png' },
+    { key: 'carrot', path: 'public/res/carrot.png' },
     { key: 'ore',   path: 'public/res/ore.png'   },
     { key: 'peoplerocks', path: 'public/res/peoplerocks.png' },
     { key: 'mill',       path: 'public/res/mill.png',       smooth: true },
@@ -423,6 +425,28 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 2 },
         { name: PRIORITIES.SIEGE,      score: 1.5 },
         { name: PRIORITIES.GREED,      score: 1 },
+      ],
+    },
+    // Straight out of the margins: small, quick, hard to hit, and armed
+    KILLER_RABBIT: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS],
+      color: 0x9a968c,
+      faction: 'rabbits',
+      initHP: 4, maxHP: 4,
+      height: 32, width: 24,
+      spriteScale: 0.3,
+      damage: 2, dodge: 0.35,
+      deathToss: 'CARROT',      // where was he keeping it?
+      attackCooldown: 40,
+      sight: 10, speed: 1.3,
+      rowSight: 2, rowSpeed: 0.025,
+      diet: [QP.IS_CROP],
+      priorities: [
+        { name: PRIORITIES.GRUDGE,     score: 5 },
+        { name: PRIORITIES.AGGRESSION, score: 4 },
+        { name: PRIORITIES.FOOD,       score: 2 },
+        { name: PRIORITIES.SIEGE,      score: 1 },
       ],
     },
     UNDEAD: {
@@ -685,6 +709,7 @@ export const GAME_CONFIG = {
   smartObjDefs: {
     SKULL:      { e_type: 'SmartObj', burns: 0, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
     PLANT:      { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       spriteScale: 0.5, hp: 2, height: 34, width: 26 },
+    CARROT:     { e_type: 'SmartObj', QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE], color: 0xd67028, spriteScale: 1, hp: 2, height: 18, width: 34 },
     ORE:        { e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
     PEOPLEROCKS:{ e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
     STEIN:      { e_type: 'SmartObj', QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
@@ -712,6 +737,7 @@ export const GAME_CONFIG = {
       { type: 'SATYRLING', weight: 6, pairs: true },
       { type: 'WYVERN',    weight: 4, pairs: true },
       { type: 'SATYR',     weight: 2,   fromDay: 2 },
+      { type: 'KILLER_RABBIT', weight: 1.5, fromDay: 3 },
       { type: 'GRIFFIN',   weight: 0.6, fromDay: 5, omen: true },   // a comet foretells it
     ],
   },

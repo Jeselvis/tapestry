@@ -72,6 +72,8 @@ export const ProjectileSystem = {
     for (const proj of projectiles) {
       if (proj.dead) continue;
 
+      if (proj.lob && ++proj.lob.t >= proj.lob.ticks) { proj.dead = true; continue; }
+
       // Horizontal movement
       proj.x += proj.dx * rowScale(proj.layerIndex);
 
@@ -107,7 +109,8 @@ export const ProjectileSystem = {
     for (const proj of projectiles) {
       const layer = layers[proj.layerIndex];
       if (!proj.sprite || !layer) continue;
-      proj.sprite.setPosition(proj.x, layer.groundY - layer.scale * 20); // hover above ground
+      const rise = proj.lob ? Math.sin(Math.PI * proj.lob.t / proj.lob.ticks) * proj.lob.height : 0;
+      proj.sprite.setPosition(proj.x, layer.groundY - layer.scale * (20 + rise)); // hover above ground
       proj.sprite.setScale(layer.scale * (proj.artScale ?? 1));
       proj.sprite.setDepth(rowDepth(proj.layerIndex + 0.5));
       if (proj.spin) proj.sprite.rotation += proj.spin * Math.sign(proj.dx);

@@ -19,6 +19,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Mind the torches.** Villagers light one at dusk, because without it they see only what is right in front of them. Torches start fires. Build wells, and mend what gets burnt by clicking it. A curfew (on the Build scroll) keeps people home at night.
 - **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit. Or hand him a pike instead: slower, but it strikes first, even past a neighbour. A green one may stab the neighbour instead, or catch the point in the ground and vault over it.
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
+- **Beware the rabbit.** From the third day, something out of the margins may hop in with a club. It is small, quick and very hard to hit. Beat it and it gives up a carrot, which is perfectly good to eat.
 - **Build a church, appoint a priest.** Sermons lift spirits, sober drunkards and cure the lovesick, and the dead he buries do not rise. He also arrests people for sins, real or invented, and he hates the bard.
 - **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.
 - **Bread or beer.** Each farmer chooses between the mill and the brewhouse. Some of them always choose beer.

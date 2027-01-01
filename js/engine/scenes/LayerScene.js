@@ -138,6 +138,7 @@ export class LayerScene extends Phaser.Scene {
       Plunder.weary(layer.entities);
       Plunder.recover(layer.entities, this);
     }
+    this._deathTosses();
     this.gore.tick();
     this._removeGone();
     this._moveBetweenRows();
@@ -278,6 +279,28 @@ export class LayerScene extends Phaser.Scene {
       ? this.throwCarried(ent, target)
       : this._launch('TURNIP', { speed: 5, width: 14, height: 18, texture: 'plant', spriteScale: 0.32 }, ent, target);
     proj.mark = target;
+  }
+
+  // A `deathToss` object flies out of the dying, and stays where it comes down
+  _deathTosses() {
+    const defs = this.registry.get('config');
+    for (const layer of this.layers) {
+      for (const ent of layer.entities) {
+        if (ent.tossed || (ent.entState !== ENTITY_STATES.DYING && ent.entState !== ENTITY_STATES.DEAD)) continue;
+        const type = defs.entityDefs[ent.s_type]?.deathToss;
+        if (!type) continue;
+        ent.tossed = true;
+        const obj  = defs.smartObjDefs[type];
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const proj = this._launch(type, { speed: 2, width: obj.width, height: obj.height, texture: type.toLowerCase() },
+          ent, ent.x + side * 100);
+        if (!proj) continue;
+        proj.mark  = ent;       // hits nobody
+        proj.lands = type;
+        proj.spin  = 0.3;
+        proj.lob   = { t: 0, ticks: 50, height: 90 };
+      }
+    }
   }
 
   // Spawn any entity or SmartObj type at an exact spot.

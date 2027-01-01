@@ -74,7 +74,7 @@ To do. Each has one bad habit that runs into something already in the game. Star
 - [ ] **Sheep:** follows the bard as a devoted fan, to the other admirers' fury.
 - [ ] **Cow:** stands in the doorway of the mill and won't move.
 - [ ] **Bees:** live by the woodlot until annoyed, then chase the culprit across the rows.
-- [ ] **Hare:** looks harmless, boxes the priest.
+- [ ] **Hare:** looks harmless, boxes the priest. (The club-wielding killer rabbit is already in; this is his cousin.)
 - [ ] **Snail knights:** tiny knights ride snails along the border and joust. Purely for show.
 
 ## Turnip of destiny
