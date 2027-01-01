@@ -35,18 +35,22 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `StocksSystem.js`, `SpiritSystem.js` | prisoners and turnips; what morale does |
 | `FireSystem.js`, `FireFigure.js` | night, torches, fire, mending, curfew; drawing them |
 | `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
+| `PenSystem.js` | the corral: catching, leading and keeping animals, and breakouts |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `Vault.js` | the long-weapon pole vault |
 | `Plunder.js` | raiders looting stores and getting away |
-| `SacredSystem.js` | the white stag: visits, the king's order, bad luck after killing him |
+| `SacredSystem.js` | the white stag: visits, the king's order, hunts and escapes, bad luck after killing him |
+| `CultSystem.js` | the prophet: visits, sermons, converts, and holding on to them |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
 | `Kingdom.js`, `EventSystem.js` | resources and days; random events |
+| `scenes/BootScene.js` | loading art and building animations |
 | `scenes/HUDScene.js` | top bar, event scroll, defeat |
 | `scenes/VillagePanel.js` | villager list and Build button, right of the map |
 | `device.js` | whether this is a touch screen, and the `VIEW` units everything but the map is laid out in |
 | `scenes/TouchControls.js`, `scenes/TouchPanel.js` | drag, pinch and tap on the map; the phone's name list and buttons |
 | `scenes/TouchSheet.js` | the phone's full-screen job and building pickers |
+| `scenes/SpeechRibbon.js` | the king's words, on a ribbon from his mouth |
 | `scenes/StitchedScroll.js` | base of `OrderScroll` (jobs) and `BuildScroll` (buildings) |
 
 ## Rules the code relies on
@@ -57,6 +61,8 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 - **Draw order.** Use `rowDepth(row)`, so lower rows cover higher ones. It accepts fractions for things between rows.
 - **Only projectiles cross rows.** Hitting, eating and picking up need the same row, both parties settled on it, and overlap.
 - **Priorities fall through.** Highest score first; a handler returns `false` to pass. Creatures pick targets every `THINK_EVERY` ticks but act every tick.
+- **Running is asked for every tick.** Set `ent.hurry = true` in a handler; `Entity._tickGait` decides whether there is breath for it. Never change `speed` to make something run.
+- **Group news that comes in a rush** with `village.tally` instead of calling `village.notify` each time.
 - **Some jobs change the body.** `becomes` on a job calls `Entity.become`, which swaps the sheet, stats and priorities but keeps the same villager, with the new type in `ent.calling`. Check `ent.calling` or `ent.job` to tell a soldier from a farmer.
 - **The map is `SCREEN.WIDTH` wide.** The panel is added to the right of it (`SCREEN.PANEL`), so ignore world clicks where `pointer.x >= SCREEN.WIDTH`.
 - **Touch screens have a moving camera.** Turn pointer positions into map positions with `LayerScene.toWorld`, and never compare raw `pointer.x` with an entity's `x`. Lay out anything in `HUDScene` with `VIEW`, not `SCREEN`, and check it at 844×390 as well as on a desktop.
@@ -87,6 +93,10 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Harvested wheat waits for a mill or brewhouse. It never counts at the storehouse.
 - The priest arrests only when the stocks are empty, about once a day, and leaves soldiers alone while a monster is about. The king can always pardon.
 - There is one dog at a time, and he stays. Fetching limbs outranks everything, even his own safety. He carries the pox but never catches it, and never rises as undead.
+- Nobody runs forever: a run is short, then they must walk until they get their breath back. Undead and the snail never run.
+- Animals wander in by themselves now and then, and a new corral also draws some.
+- Hunting the stag is about a coin flip with two soldiers. He escapes at the edge of the map once he has been chased for a while.
+- The prophet wins over grown women only. Converts who follow him off the map are gone for good; anyone held until he is out of sight comes round. He is never named after, or said to be, a real person.
 - Nothing in the game says that killing the white stag causes the bad luck. Only the village's killings count, and each makes it worse.
 
 ## Git

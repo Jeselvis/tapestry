@@ -3,6 +3,7 @@ import { ClergySystem } from './ClergySystem.js';
 import { FanSystem } from './FanSystem.js';
 import { FireSystem } from './FireSystem.js';
 import { PenSystem } from './PenSystem.js';
+import { CultSystem } from './CultSystem.js';
 import { SacredSystem } from './SacredSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
@@ -169,6 +170,7 @@ export class VillageSystem {
     this.fire      = cfg.fire ? new FireSystem(this, cfg.fire) : null;
     this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
     this.sacred    = cfg.sacred ? new SacredSystem(this, cfg.sacred) : null;
+    this.cult      = cfg.cult ? new CultSystem(this, cfg.cult) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
     this.notices   = [];     // newest last: { text, id }
@@ -275,7 +277,7 @@ export class VillageSystem {
 
   // Pass a villager to count only the places open to them
   freeSlots(jobName, ent = null) {
-    if (ent?.isChild || (ent && this.jobs[ent.job]?.forLife)) return 0;
+    if (ent?.isChild || ent?.devout || (ent && this.jobs[ent.job]?.forLife)) return 0;
     const { becomes, only } = this.jobs[jobName];
     if (becomes && this.lacks(jobName)) return 0;
     if (becomes) return !only || !ent?.skin?.names || ent.skin.names === only ? Infinity : 0;
@@ -293,7 +295,7 @@ export class VillageSystem {
 
   // Give a villager a job, or none (null). Returns false if there is no room.
   assign(ent, jobName) {
-    if (!ent.isAlive) return false;
+    if (!ent.isAlive || ent.devout) return false;
     if (jobName === ent.job) return true;
     if (this.jobs[ent.job]?.forLife) return false;
     if (jobName && !this.freeSlots(jobName, ent)) return false;
@@ -333,6 +335,8 @@ export class VillageSystem {
     if (ent.leaving)                               return 'Leaving for good';
     const justice = this.stocks.describe(ent);
     if (justice)                                   return justice;
+    const swayed = this.cult?.describe(ent);
+    if (swayed)                                    return swayed;
     const holy = this.clergy?.describe(ent);
     if (holy)                                      return holy;
     const devotion = this.fans?.describe(ent);
@@ -582,6 +586,7 @@ export class VillageSystem {
     this.fans?.tick();
     this.pens?.tick();
     this.sacred?.tick();
+    this.cult?.tick();
     this.stocks.tick(this.scene.timeOfDay);
     this.clergy?.tick();
     this.ale?.tick(this.scene.timeOfDay);
@@ -609,6 +614,9 @@ export class VillageSystem {
     if (kingdom.get('population') !== this._counted) kingdom.set('population', this._counted);
     this.spirits?.tick();
   }
+
+  // Out of a job
+  vacate(ent) { this._leavePost(ent); }
 
   // No longer one of us, though alive and well
   dismiss(ent) {

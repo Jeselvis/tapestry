@@ -131,6 +131,8 @@ export class ClergySystem {
 
   _choose(priest, w) {
     const start = (kind, target, more = {}) => ({ kind, target, ticks: 0, age: 0, begun: false, ...more });
+    const rival = this.village.cult?.heretic;
+    if (rival) return start('denounce', rival);
     const foe = this._foe(priest);
     if (foe && w.feud <= 0 && !foe.sentence && this._near(priest, foe)) return start('denounce', foe);
 
@@ -182,6 +184,8 @@ export class ClergySystem {
       if (!village.stocks.sentence(duty.target, CLERGY.SENTENCE)) return;
       duty.target.sentence.by = priest;
       village.notify(`${duty.target.name} is charged with ${duty.charge}!`);
+    } else if (duty.target === village.cult?.leader) {
+      village.cult.rebuke(priest);
     } else {
       w.feud = CLERGY.FEUD;
       if (w.demand > 0 || ++w.ire < CLERGY.TEMPER || !village.stocks.all.length) return;

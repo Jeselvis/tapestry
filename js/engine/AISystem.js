@@ -62,6 +62,7 @@ export const AISystem = {
     if (name === PRIORITIES.LEAVE)  return [ent.leaving].filter(Boolean);
     if (name === PRIORITIES.PLUNDER) return [Plunder.goalFor(ent, scene)].filter(Boolean);
     if (name === PRIORITIES.HUNT)   return [scene?.village?.sacred?.goalFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.CULT)   return [scene?.village?.cult?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
@@ -433,6 +434,10 @@ export const AISystem = {
       case PRIORITIES.HUNT:
         if (!target || scene?.village?.sacred?.goalFor(ent) !== target) return false;
         return AISystem.chaseAndStrike(ent, target, touching);
+
+      case PRIORITIES.CULT:
+        if (!target || scene?.village?.cult?.goalFor(ent) !== target) return false;
+        return scene.village.cult.act(ent, target, () => AISystem.approach(ent, target));
 
       case PRIORITIES.SIEGE:
         if (scene?.village?.siegeFor(ent) !== target) return false;

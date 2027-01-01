@@ -166,6 +166,23 @@ EVENT_DEFS.push({
   ],
 });
 
+// He has set up in the middle of the village: see `village.cult`
+EVENT_DEFS.push({
+  id: 'prophet',
+  label: 'The Lizard Prophet',
+  description: 'A man with a great deal of hair has stopped in the middle of the village and begun to speak. Nobody asked him to. Three women in flowers gasp at every word, and some of ours are putting down their rakes.',
+  weight: 0,
+  trigger: () => false,
+  spawn: [],
+  unpaid: 0,
+  choices: [
+    { label: 'Let him speak',               cost: {},           outcome: 'nothing', cult: 'welcome' },
+    { label: 'Pay him to move on (15 gold)', cost: { gold: 15 }, outcome: 'nothing', cult: 'pay'     },
+    { label: 'Drive him out',               cost: {},           outcome: 'nothing', cult: 'oust'    },
+    { label: 'To the stocks with him!',     cost: {},           outcome: 'nothing', cult: 'stocks'  },
+  ],
+});
+
 const EVENT_OUTCOMES = {
   fields_cleansed:    (k) => { k.set('filth', 0); k.delta('morale', 5); },
   satyrs_dine:        (k) => { k.set('filth', 0); k.delta('morale', -6); },
@@ -516,7 +533,7 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'BAREMAN', 'BAREWOMAN', 'GOAT', 'STAG', 'DOG'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'BAREMAN', 'BAREWOMAN', 'GOAT', 'STAG', 'DOG', 'PROPHET', 'ACOLYTE'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'GOAT'],
@@ -796,6 +813,38 @@ export const GAME_CONFIG = {
         { name: 'BOW',  score: 5 },
       ],
     },
+    // A wandering prophet. He notices very little.
+    PROPHET: {
+      e_type: 'Entity',
+      QP: [],
+      color: 0xe8dcc0,
+      faction: 'village',       // nobody here would hurt him. Monsters might
+      initHP: 4, maxHP: 4,
+      height: 66, width: 30, spriteScale: 0.48,
+      dyingTicks: 130, animFps: { WALKING: 6.5, PREACHING: 2.2, DYING: 4 },   // one last remark
+      sight: 6, speed: 0.6,
+      rowSight: 1, rowSpeed: 0.015,
+      priorities: [
+        { name: PRIORITIES.SERVE, score: 6 },
+        { name: PRIORITIES.CULT,  score: 5 },
+      ],
+    },
+    ACOLYTE: {
+      e_type: 'Entity',
+      QP: [],
+      color: 0xb7a3d8,
+      faction: 'village',
+      initHP: 2, maxHP: 2,
+      height: 62, width: 30, spriteScale: 0.48,
+      dyingTicks: 90, animFps: { WALKING: 6.5, CHEERING: 3, SWOONING: 4 },
+      sight: 8, speed: 0.68,
+      rowSight: 1, rowSpeed: 0.015,
+      panics: true,
+      priorities: [
+        { name: PRIORITIES.SURVIVAL, score: 5 },
+        { name: PRIORITIES.CULT,     score: 4 },
+      ],
+    },
     UNDEAD: {
       e_type: 'Entity',
       poxImmune: true,
@@ -863,6 +912,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.DOUSE,      score: 4.75 },
         { name: PRIORITIES.SERVE,      score: 4.7 },   // the condemned
         { name: PRIORITIES.LEAVE,      score: 4.6 },   // the fed up
+        { name: PRIORITIES.CULT,       score: 4.55 },  // the converted, and whoever holds on to them
         { name: PRIORITIES.DRINK,      score: 4.2 },
         { name: PRIORITIES.JEER,       score: 4.15 },
         { name: PRIORITIES.LISTEN,     score: 4.12 },
@@ -893,6 +943,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
+        { name: PRIORITIES.CULT,       score: 3.85 },
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -925,6 +976,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.PROTECT,    score: 5 },
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
+        { name: PRIORITIES.CULT,       score: 3.85 },
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -1180,6 +1232,29 @@ export const GAME_CONFIG = {
       favour: 1,
       spare: { morale: -2 }, offer: { morale: 4 }, feast: { food: 40, morale: 6 },
       wrath: { first: 0.1, step: 0.2, most: 0.9, days: 4, hush: 'The forest has gone very quiet.' },
+    },
+    // Serpentyne and his acolytes. Grown women may follow him out of the village for good
+    cult: {
+      name: 'Serpentyne', leader: 'PROPHET', follower: 'ACOLYTE', retinue: 3, event: 'prophet',
+      first: 6, every: [8, 13], rows: [6], stays: 2600,
+      who: 'women', chance: 0.35, convert: 0.3, most: 3, volunteer: 0.35,
+      garb: { art: 'ACOLYTE' },
+      newNames: ['Moonbeam', 'Dewdrop', 'Willow', 'Starling', 'Cloud', 'Also Moonbeam'],
+      sayings: [
+        'The snail... is the road.',
+        'I have SEEN the other side of the cloth. It is mostly knots.',
+        'You are not a farmer. You are a wolf, who farms.',
+        'Close your eyes. Now you are the moon. Now open them. Still the moon.',
+        'Who among us has truly looked at a turnip?',
+        'This is the end. Or possibly the middle.',
+      ],
+      welcome: { morale: 4 }, oust: { morale: -4 }, stocks: 1800,
+      words: {
+        convert: 'NAME has put flowers in her hair. She says her name is NEW now.',
+        lost:    'NAME has followed the prophet over the edge. She is gone for good.',
+        back:    '"Why am I wearing a curtain?" NAME has come to her senses.',
+        slain:   'The prophet is dead. He did not foresee it.',
+      },
     },
     pens: {
       slip: 0.3,   // chance an animal gets away when first caught

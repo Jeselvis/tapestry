@@ -110,7 +110,7 @@ export class HUDScene extends Phaser.Scene {
     const cx = VIEW.MAP_W / 2;
     const cy = VIEW.H / 2 + (TOUCH ? 0 : 20);
     const W  = 540;
-    const H  = 340;
+    const H  = 370;
 
     this._modal = this.add.container(cx, cy);
     this._modal.setVisible(false);
@@ -145,9 +145,9 @@ export class HUDScene extends Phaser.Scene {
     }).setOrigin(0.5, 0);
 
     this._choiceButtons = [];
-    for (let i = 0; i < 3; i++) {
-      const btnY = H / 2 - 126 + i * 46;
-      const btn  = this._makeChoiceButton(0, btnY, W - 60, i);
+    this._lastChoiceY   = H / 2 - 34;
+    for (let i = 0; i < 4; i++) {
+      const btn = this._makeChoiceButton(0, 0, W - 60, i);
       this._choiceButtons.push(btn);
     }
 
@@ -181,7 +181,11 @@ export class HUDScene extends Phaser.Scene {
     this._modalTitle.setText(eventDef.label);
     this._modalBody.setText(eventDef.description);
 
+    const slots = Math.max(3, eventDef.choices.length);
     this._choiceButtons.forEach((btn, i) => {
+      const y = this._lastChoiceY - (slots - 1 - i) * 46;
+      btn.rect.setY(y);
+      btn.text.setY(y);
       const choice = eventDef.choices[i];
       const visible = !!choice;
       btn.rect.setVisible(visible);

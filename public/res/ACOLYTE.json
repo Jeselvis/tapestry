@@ -1,0 +1,673 @@
+{
+  "frames": {
+    "ACOLYTE_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_WALKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_00": {
+      "frame": {
+        "x": 0,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_01": {
+      "frame": {
+        "x": 200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_02": {
+      "frame": {
+        "x": 400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_03": {
+      "frame": {
+        "x": 600,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_04": {
+      "frame": {
+        "x": 800,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_CHEERING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_00": {
+      "frame": {
+        "x": 0,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_01": {
+      "frame": {
+        "x": 200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_02": {
+      "frame": {
+        "x": 400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_03": {
+      "frame": {
+        "x": 600,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_04": {
+      "frame": {
+        "x": 800,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_SWOONING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_01": {
+      "frame": {
+        "x": 200,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_02": {
+      "frame": {
+        "x": 400,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_03": {
+      "frame": {
+        "x": 600,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_04": {
+      "frame": {
+        "x": 800,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "ACOLYTE_DYING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 728,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "ACOLYTE.png",
+    "size": {
+      "w": 2048,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

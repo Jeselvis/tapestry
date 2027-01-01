@@ -127,6 +127,7 @@ smartObjDefs: {
 | `WORK` | do the assigned job, or carry goods to a store (villagers; see §3g) |
 | `DEFEND` | answer an alarm: fight crop raiders or whoever attacks the tower (see §3g) |
 | `HUNT` | go after the sacred beast, if ordered to or too drunk to care (see §3g) |
+| `CULT` | follow a travelling preacher, hold on to someone who is, or chase him off (see §3g) |
 | `HIDE` | small children run into the nearest home (see §3g) |
 | `DRINK` | go for a beer in the evening, or when poisoned (see §3g) |
 | `FOLLOW` | trail after a performer she is besotted with, or mourn him (see §3g) |
@@ -215,7 +216,8 @@ Optional. Leave `village` out of the config and none of this runs.
 - `pen: { holds: 4, lift: 24 }` on a building keeps `herdable` creatures; `lift` is how far above the ground line they stand inside. Images named `<type>_front` and `<type>_gate` are drawn over them, and the gate swings aside when they burst out. Give it a job with that `workplace` and no `makes`, and priority `HERD` fetches strays (`goals.HERD`, `behaviors.HERD`).
 - `attracts: ['PIG', 'GOAT']` on a building brings one of each walking in from the edges when the player builds it. They do not count toward the wanderers' `max`.
 - `village.sacred: { type, event, first, every, rows, company, hunters, chase, lost, favour, spare, offer, feast, wrath }` brings a creature that no one may touch unless the king says so (the white stag). Its def needs `sacred: true`; give soldiers a `HUNT` priority. `first` and `every: [min, max]` are days between visits, and `company: { type, chance }` may bring a friend from the other side. The scroll named by `event` offers choices with `order: 'spare'`, `'hunt'` or `'offer'`; the settings of those names (`feast` for a kill) are resources gained or lost. Callings listed in `hunters` chase it when told to, and when drunk whatever they are told, until the king clicks them and says "Put down the spear!". Once hunters have been close behind it for `chase` ticks, it escapes at the next edge it reaches; `lost` is the notice if that ends a hunt. Its `dodge` and `run` also decide how often it gets away. While it is safe, crops grow an extra `favour` times their tended speed. After a killing, for `wrath.days`, each misfortune (a fire, a pen left open, a monster, a withered plot) has an extra chance a day: `first`, plus `step` for every further killing, up to `most`. Nothing tells the player why. An offering halves the time left.
-- `village.tally(key, item, tell)` saves up news that comes in a rush, such as the dog's gifts. When nothing new has come for 600 ticks, or after 2700 at most, `tell(items)` returns the one notice to show.
+- `village.cult: { name, leader, follower, retinue, event, first, every, rows, stays, who, chance, convert, most, volunteer, garb, newNames, sayings, welcome, oust, stocks, words }` sends a travelling preacher through (the Lizard Prophet). He walks in with `retinue` followers, sets up in the middle of a row from `rows`, shows the scroll `event` and preaches for `stays` ticks. At each sermon, villagers from name group `who` may stop to listen (`chance`); after two, each further one may convert them (`convert`), up to `most` a visit. Low morale raises both, a bard performing nearby halves conversion, and a priest may come and argue. Converts wear `garb: { art, tint }` and leave when he does: over the edge they are lost. The king can order "Back to work!" to a listener and "Hold on to them!" to a convert; `volunteer` is the chance that a man close by grabs one unasked. Choices on the scroll carry `cult: 'welcome'`, `'pay'`, `'oust'` or `'stocks'`; `welcome` and `oust` are resources gained or lost, `stocks` his sentence in ticks. Everyone involved needs a `CULT` priority, and the leader `SERVE` above it. Distances and grip are `CULT` in constants.js.
+- In code, `village.notify(text)` shows a piece of news. `village.tally(key, item, tell)` saves up news that comes in a rush, such as the dog's gifts. When nothing new has come for 600 ticks, or after 2700 at most, `tell(items)` returns the one notice to show.
 - `village.pens`: `slip` is the chance an animal gets away when first caught; `startledBy` lists creature types whose arrival bursts the pens. Fire anywhere, a performer nearby and a drunkard at the gate do it too.
 - `crop` on a building makes its workers grow things, each on their own plot, instead of using `workTicks`: `sowTicks`, `growTicks` (while tended), `reapTicks`, and `untended` (growth speed with nobody there, 0 to 1). Nothing can be reaped until fully grown. It is drawn with images `<art>_1` to `<art>_<stages>`; the last is shown only when ripe. `plants` is how many per plot, `height` their full height.
 - Hungry creatures with `IS_CROP` in their `diet` and a `FOOD` priority raid crops until they ripen. Each bite costs a fifth of full growth; eaten to the ground, a plot must be sown again.
@@ -230,6 +232,8 @@ Optional. Leave `village` out of the config and none of this runs.
 - `village.spirits: { slow, quick, low, high, leave, arrive }` gives morale its effects: working pace at 0 and 100 (1 at 50), the morale below which people leave and above which they come, and how many a day. Leavers need a `LEAVE` priority.
 - `village.ale: { drunkards, morale, dry, evening }` turns on drinking, once a building yields beer. Villagers with a `DRINK` priority drink at `evening` (0 to 1 through the day): `morale` gained per pint, `dry` lost for each one still thirsty at dawn. `drunkards` is the share of newcomers who always choose beer; heavy drinkers join them, and two dry days cure it. The order scroll gains "To the mill!", which drunkards obey for one day.
 - Beer is measured in `ent.pints`. From 0.5, a creature stops fleeing, and a villager attacks enemies that come close; from 2.5 it reels, works at half speed and misses a third of its blows (`ALE` in constants.js). `ale: true` on an object soaks whoever it is thrown at. Optional animations: `STAGGERING` and `DRINKING`. Carriers of a `STEIN` sip it, then drop it.
+- `sails: { art, height }` on a building turns an image about a hub `height` px above the ground, faster just after a delivery (the mill).
+- `village.deathMorale` is the morale lost when a villager dies.
 - `village.startingBuildings`: `{ type, layer, x }`, free. Creatures and projectiles ignore buildings.
 - Anything a villager carries goes to the nearest store, where `onDeliver` decides its worth. Until then it counts for nothing: a carrier cannot strike, only throw; each blow has a 50% chance (`DROP_CHANCE`) of knocking the load loose; and dying drops it, for anyone to pick up. `sturdy: true` on an object means it survives being thrown. Without a store it goes to the screen edge.
 - `family: { couple, ticks, food }` on a building with two `slots` makes it a home: one villager from each name group in `couple` meets at the door (`doorAt`, 0 to 1 across), and after `ticks` inside with no enemy near, a child is born for `food`. `houses` on buildings adds up to the population that births can reach.
@@ -366,7 +370,7 @@ staging/
 
 ```bash
 node scripts/pack-entity.js TROLL
-# → public/res/TROLL.png + public/res/TROLL.json
+# → public/res/TROLL.png, TROLL.json, and the TROLL.webp the game loads
 
 node scripts/pack-entity.js TROLL --preview
 # opens browser preview of all states
@@ -430,7 +434,9 @@ events: {
 }
 ```
 
-A choice may also have its own `spawn` list, spawned when the player picks it.
+An event can have up to four choices. A choice may also have its own `spawn` list, spawned when the player picks it.
+
+An event with `weight: 0` and `trigger: () => false` never comes up by chance, only when code calls `scene.eventSystem.announce(id)`. `scene.eventSystem.onChoice(({ choice }) => ...)` runs a function on every choice made, so a choice can carry extra fields of its own, such as the white stag's `order`.
 
 **Kingdom methods available in triggers and outcomes:**
 
@@ -470,6 +476,8 @@ pauseWhenUpright(game);
 ```
 
 That's it. The engine reads everything else from the registry.
+
+`autoCenter` already centers the game, so do not center it again in the page's CSS, or it ends up off to one side.
 
 ---
 
@@ -564,7 +572,7 @@ A creature looks for targets every 6 ticks (`THINK_EVERY`), or at once when hurt
 | `touching` | true if they overlap on the same row and neither is mid-step between rows. Only projectiles can hit across rows |
 | `sameRow` | true if `target` is on the entity's own row; only matters when `rowSight` > 0 |
 | `AISystem` | full AISystem object (call `AISystem.collision()` etc.) |
-| `ENTITY_STATES` | `{ IDLE, WALK, ATTACK, EAT, WORK, DRINK, DYING, DEAD }` |
+| `ENTITY_STATES` | `IDLE`, `WALK`, `ATTACK`, `EAT`, `WORK`, `DRINK`, `DYING`, `DEAD` and a few more, listed in `constants.js` |
 | `QP` | built-in QP constants for convenience |
 | `scene` | the LayerScene (see §7c) |
 
@@ -684,12 +692,23 @@ Each tick the projectile moves `speed` × row scale px horizontally and, if `dLa
 ```
 js/engine/
   device.js             touch or mouse, layout units, turn-your-phone notice
-  constants.js          SCREEN, LAYERS, QP, PRIORITIES, PALETTE
-  Entity.js             Entity + SmartObj: moving, striking, eating, carrying
+  constants.js          SCREEN, LAYERS, QP, PRIORITIES, RUN and other shared numbers
+  Entity.js             Entity + SmartObj: moving, running, striking, eating, carrying
   AISystem.js           what creatures see, and which priority they act on
-  VillageSystem.js      villagers, jobs, buildings, crops, families, king's tower
+  VillageSystem.js      villagers, jobs, buildings, crops, families, king's tower, news
   AleSystem.js          beer and drunkards
   PoxSystem.js          disease
+  FanSystem.js          a performer's admirers
+  StocksSystem.js       prisoners and turnips
+  SpiritSystem.js       what morale does
+  ClergySystem.js       the priest
+  FireSystem.js         night, torches, fire, mending, curfew
+  FireFigure.js         draws them
+  PenSystem.js          animal pens
+  SacredSystem.js       a beast only the king may have hunted
+  CultSystem.js         a travelling preacher and his converts
+  Plunder.js            raiders looting stores, and visitors going home
+  Vault.js              the long-weapon pole vault
   GibSystem.js          loose body parts
   GoreSystem.js         blood
   ProjectileSystem.js   arrows and thrown things
@@ -704,6 +723,7 @@ js/engine/
     VillagePanel.js     villager list and Build button
     TouchPanel.js       the same for phones and tablets
     TouchControls.js    drag, pinch and tap on the map
+    TouchSheet.js       the phone's full-screen job and building pickers
     StitchedScroll.js   base of the two scrolls below
     OrderScroll.js      gives a villager a job
     BuildScroll.js      buys buildings, mends the tower

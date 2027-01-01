@@ -160,7 +160,7 @@ export class FireSystem {
 
   // Told to be indoors now? Not while there is a fire to fight.
   isKeptIn(ent) {
-    return this.curfew && this.isNight && !ent.isChild && !ent.calling && !ent.sentence && !ent.leaving
+    return this.curfew && this.isNight && !ent.isChild && !ent.calling && !ent.sentence && !ent.leaving && !ent.devout && !ent.holding
       && !ent.post?.building.family && !this.blazes.length;
   }
 

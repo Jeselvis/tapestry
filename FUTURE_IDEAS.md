@@ -52,6 +52,20 @@ A big, rare fire-breather: the worst night the village can have.
 
 Possible shape: it flies in from off stage, on a later day than the griffin, and breathes fire along a row, setting light to buildings, wheat and people (`FireSystem.ignite` and `kindle` do the rest). Soldiers can fight it only when it lands. The comet might announce it. It needs its own flying, breathing, landing and dying sheets.
 
+## Weather
+
+Stitched weather that blows across the cloth and changes what the village can do. The sun and moon already have opinions; this gives them something to do about it.
+
+- [ ] **Rain:** slanting blue threads. Wheat grows faster, and fires and torches go out.
+- [ ] **Storm:** lightning can set a building alight, and frightens animals out of the corral.
+- [ ] **Wind:** fire spreads faster downwind, arrows drift, and hats blow off (the goose is delighted).
+- [ ] **Fog:** everyone sees less, so monsters and sails are close before anyone notices.
+- [ ] **Snow:** people walk slower and crops stop growing. Goes with the seasons idea below.
+- [ ] **Drought:** wheat withers and everything burns more easily.
+- [ ] The priest takes credit for good weather and blames the bard for bad.
+
+**Open questions:** how often it changes, whether the sky gives a warning, and whether the white stag's bad luck should bring storms.
+
 ## Smaller things, not decided
 
 - **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.
@@ -63,7 +77,7 @@ Possible shape: it flies in from off stage, on a later day than the griffin, and
 
 ## Animals
 
-To do. Each has one bad habit that runs into something already in the game. Start with the goose, pig and dog, using placeholders until there is art.
+Each has one bad habit that runs into something already in the game. Ticked ones are in; the rest are to do, using placeholders until there is art.
 
 - [x] **Goose:** Le Petit Empereur is in: steals hats, fears nothing, and everyone runs from him.
 - [x] **Pig:** gets into the beer, becomes a drunkard and sleeps it off in the church.
@@ -109,6 +123,16 @@ Funny bits:
 - [ ] A legendary shield with the king's face: raiders laugh and lose a turn
 
 Art: soldiers and raiders have shields drawn into their bodies. A first version could let only peasants carry a dropped shield, drawn as its own piece on top of them. Soldiers losing theirs means redrawing them without one.
+
+## More for the Lizard Prophet
+
+He is in. Not built:
+
+- [ ] The goose annexes a flower crown, and he declares her the new prophet
+- [ ] The dog brings him a leg in the middle of a sermon, and he takes it as a sign
+- [ ] If the white stag visits too, he walks up and listens
+- [ ] Holding on to people elsewhere: soldiers dragging drunkards to the stocks, guards stopping looters
+- [ ] Someone who was lost comes back, years older, with stories
 
 ## More for the white stag
 

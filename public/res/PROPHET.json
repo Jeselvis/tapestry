@@ -1,0 +1,513 @@
+{
+  "frames": {
+    "PROPHET_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_01": {
+      "frame": {
+        "x": 200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_02": {
+      "frame": {
+        "x": 400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_03": {
+      "frame": {
+        "x": 600,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_04": {
+      "frame": {
+        "x": 800,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_WALKING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 182,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_01": {
+      "frame": {
+        "x": 200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_02": {
+      "frame": {
+        "x": 400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_03": {
+      "frame": {
+        "x": 600,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_04": {
+      "frame": {
+        "x": 800,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_DYING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 364,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_00": {
+      "frame": {
+        "x": 0,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_01": {
+      "frame": {
+        "x": 200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_02": {
+      "frame": {
+        "x": 400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_03": {
+      "frame": {
+        "x": 600,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_04": {
+      "frame": {
+        "x": 800,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_05": {
+      "frame": {
+        "x": 1000,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_06": {
+      "frame": {
+        "x": 1200,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    },
+    "PROPHET_PREACHING_07": {
+      "frame": {
+        "x": 1400,
+        "y": 546,
+        "w": 198,
+        "h": 180
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 198,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 198,
+        "h": 180
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "PROPHET.png",
+    "size": {
+      "w": 2048,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

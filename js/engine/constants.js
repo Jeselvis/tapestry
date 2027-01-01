@@ -124,6 +124,12 @@ export const CLERGY = {
   SENTENCE: 1350, GRAVE: 10800,
 };
 
+// A travelling preacher. SERMON ticks each; REACH is how far he is heard (px at full scale),
+// times MARTYR from the stocks. After HEARD sermons a listener may be converted. The crowd
+// stands GAP px from him and SPACE apart. A convert held by one person moves on one tick in
+// DRAG and wriggles free with chance SLIP per tick; NEAR is how close a volunteer must be.
+export const CULT = { SERMON: 480, REACH: 330, MARTYR: 1.6, HEARD: 2, GAP: 26, SPACE: 36, DRAG: 3, SLIP: 1 / 450, NEAR: 170 };
+
 // Venom builds up bite by bite and wears off at 1 per FADE ticks. At DEADLY it takes
 // hold, costing HURT hp every EVERY ticks until it falls below SAFE. Beer cures it.
 export const VENOM = { DEADLY: 3, SAFE: 2, FADE: 1200, HURT: 0.5, EVERY: 240 };
@@ -170,6 +176,7 @@ export const PRIORITIES = {
   SIEGE:      'SIEGE',
   PLUNDER:    'PLUNDER',
   HUNT:       'HUNT',
+  CULT:       'CULT',
   VOLLEY:     'VOLLEY',
   DRINK:      'DRINK',
   FOLLOW:     'FOLLOW',

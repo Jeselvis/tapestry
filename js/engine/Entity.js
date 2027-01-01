@@ -257,7 +257,7 @@ export class Entity {
   }
 
   // Name of its sprite sheet
-  get art() { return (this.bare && this.skin?.bareArt) || (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
+  get art() { return this.garb?.art || (this.bare && this.skin?.bareArt) || (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
 
   // Width as drawn on its current row
   get drawnWidth() { return this.width * rowScale(this.layerIndex); }

@@ -198,13 +198,15 @@ export class LayerScene extends Phaser.Scene {
         }
 
         // Change of looks: a new calling, caught the pox, was poisoned, or got over it
-        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare) {
+        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare || ent.garb !== ent.shownGarb) {
+          ent.shownGarb  = ent.garb;
           ent.shownBare  = ent.bare;
           ent.shownCalling = ent.calling;
           ent.shownPox   = ent.poxy;
           ent.shownVenom = ent.poisoned;
           if (ent.poisoned) ent.sprite.setTint?.(VENOMOUS);
           else if (ent.poxy && !ent.skin?.poxArt) ent.sprite.setTint?.(SICKLY);
+          else if (ent.garb?.tint) ent.sprite.setTint?.(ent.garb.tint);
           else if (ent.tint) ent.sprite.setTint?.(ent.tint);
           else ent.sprite.clearTint?.();
           if (ent.sprite.anims && this.textures.exists(ent.art)) {
@@ -877,7 +879,7 @@ export class LayerScene extends Phaser.Scene {
 
     if (state === ENTITY_STATES.WALK && entity.isDrunk && this.anims.exists(`${entity.art}_STAGGERING`)) {
       sprite.play(`${entity.art}_STAGGERING`, true);
-    } else if (state === ENTITY_STATES.WALK && entity.focus?.name === PRIORITIES.FOLLOW && !entity.woe && this.anims.exists(`${entity.art}_MOONING`)) {
+    } else if (state === ENTITY_STATES.WALK && (entity.focus?.name === PRIORITIES.FOLLOW || entity.devout) && !entity.woe && this.anims.exists(`${entity.art}_MOONING`)) {
       sprite.play(`${entity.art}_MOONING`, true);
     } else if (this.anims.exists(animKey)) {
       sprite.play(animKey, true);

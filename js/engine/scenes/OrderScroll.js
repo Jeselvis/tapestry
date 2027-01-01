@@ -52,8 +52,11 @@ export class OrderScroll extends StitchedScroll {
     const { selected } = this.village;
     if (job === STOCKS) return this._justice(selected);
     if (job === ORDER && this.village.sacred?.hunts(selected)) return { text: 'Put down the spear!', held: false, open: true };
+    if (job === ORDER && selected.devout) return { text: 'Hold on to them!', held: false, open: true };
+    if (job === ORDER && selected.rapt) return { text: 'Back to work!', held: false, open: true };
     if (job === ORDER && (selected.idol || !this.village.ale)) return { text: 'Back to work!', held: selected.scolded > 0, open: !!selected.idol };
     if (job === ORDER) return { text: 'To the mill!', held: selected.millOrder > 0, open: this._hauls(selected) };
+    if (selected.devout) return { text: job ? this.village.jobs[job].label : 'No job', held: false, open: false };
     const held = selected.job === job;
     const { forLife, only } = this.village.jobs[job] ?? {};
     if (this.village.jobs[selected.job]?.forLife && !held) return { text: job ? this.village.jobs[job].label : 'No job', held, open: false };
@@ -81,6 +84,8 @@ export class OrderScroll extends StitchedScroll {
     if (selected && job === ORDER) {
       if (!this.entry(ORDER).open) return;
       if (this.village.sacred?.hunts(selected)) this.village.sacred.forbid(selected);
+      else if (selected.devout) this.village.cult.hold(selected);
+      else if (selected.rapt) this.village.cult.scold(selected);
       else if (selected.idol) this.village.fans.scold(selected);
       else this.village.ale.toggleOrder(selected);
       this.village.select(null);

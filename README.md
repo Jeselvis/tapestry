@@ -19,9 +19,11 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Mind the torches.** Villagers light one at dusk, because without it they see only what is right in front of them. Torches start fires. Build wells, and mend what gets burnt by clicking it. A curfew (on the Build scroll) keeps people home at night.
 - **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit. Or hand him a pike instead: slower, but it strikes first, even past a neighbour. A green one may stab the neighbour instead, or catch the point in the ground and vault over it.
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
+- **Mind their breath.** People run from danger and charge at enemies, but only for a short way. Then they are winded and have to walk, and so are most of the things chasing them.
 - **Hold on to your tunic.** A goat may eat the clothes off a grown villager, who scurries home behind a fig leaf to dress. He helps himself to wheat too.
 - **Accept the dog's gifts.** A stray turns up, picks a villager to follow and never leaves. Any loose limb he finds goes to your tower: a monster's cheers people up, a neighbour's does not, and some have the pox.
 - **Mind the white stag.** He walks out of the trees now and then, and the soldiers will want to hunt him. Let him pass, bring him an offering, or try to feast on him (he often gets away), and watch for drunk soldiers who do not wait to be asked. The old women say it is bad luck. He bows to nobody but the goose.
+- **Hold on to your women.** Serpentyne the Lizard Prophet drifts in now and then with his acolytes and preaches in the middle of the village. Let him speak, pay him, drive him out or put him in the stocks, where he draws an even bigger crowd. Women who listen too long join him, and when he leaves they follow him away for good. Click one and order "Hold on to them!": one man slows her down, two stop her, and once he is gone she comes round.
 - **Pen them, if you can.** A pig or goat wanders in now and then, and a new corral draws one of each. Give someone the herder's job: they chase the animals down, though some give them the slip. Penned animals bring in food, until a fire, raiders, a loud performance or a nosy drunkard sets them off and they all burst out. The herder will not go near the goose.
 - **Mind the beer.** A pig may wander in, drink from the brewhouse, reel to church to sleep it off, and leave. He is very hard to kill.
 - **Bow to Le Petit Empereur.** A goose may march in and annex your peasants' hats, wearing each on top of the last. A fresh one drops over his eyes, and he blunders about until he shakes it back. Everyone, soldiers included, is terrified of him. Your people treat both as livestock and never attack them; raiders and monsters much bigger than they are will, and either animal can come apart, as can the rabbit.
@@ -90,7 +92,9 @@ js/
   engine/          rules and drawing, shared by any game
   game/            this game's content and balance
 scripts/
-  pack-entity.js   sprite atlas packer
+  pack-entity.js   sprite atlas packer, which also writes the .webp copies
+  webp.js          makes .webp copies of any other image (npm run webp)
+  cut-parts.py     cuts a creature into loose pieces
 art/               original artwork
 staging/           cut frames, ready to pack
 public/
