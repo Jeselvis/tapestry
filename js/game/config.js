@@ -278,7 +278,7 @@ export const GAME_CONFIG = {
   },
 
   // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER'],
+  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN'],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST'],
@@ -524,21 +524,23 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
-    // A soldier with a longer weapon: slower, but strikes first. Borrows the soldier's
-    // sheet, tinted, until he has his own art.
+    // A soldier with a longer weapon: slower, but strikes first.
     PIKEMAN: {
       e_type: 'Entity',
       QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
       color: 0x8a6a3f,
-      skins: [{ art: 'SOLDIER' }], tint: 0xc0d890,
+      skins: [{ art: 'PIKEMAN' }],
       faction: 'village',
       initHP: 6, maxHP: 6,
       height: 67, width: 36,
-      spriteScale: 0.41,        // art pixels to game pixels
+      spriteScale: 0.48,        // art pixels to game pixels
       sight: 8.5, speed: 0.7,
       rowSight: 2, rowSpeed: 0.02,
       attackCooldown: 55,
-      reach: 40,                // the pike lands before anyone can close
+      reach: 60,                // the pike lands before anyone can close
+      mishap: 0.3,              // green: 3 thrusts in 10 past a neighbour find the neighbour
+      vault: 1 / 2500,          // green: the point digs in about once a day on the march
+      vaultTip: [203, 75],      // where the point is in ATTACKING frame 0, from the feet
       priorities: [
         { name: 'SNAIL_DREAD',         score: 20 },
         { name: PRIORITIES.GRUDGE,     score: 6 },
@@ -758,7 +760,7 @@ export const GAME_CONFIG = {
                  training: { ticks: 27000, damage: 2, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },   // five days to double their blows
       // A soldier on the same terms, who reaches further and swings slower
       PIKEMAN: { label: 'Pikeman', color: 0x8a6a3f, becomes: 'PIKEMAN', only: 'men', forLife: true,
-                 training: { ticks: 27000, damage: 2, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },
+                 training: { ticks: 27000, damage: 2, mishap: 0.03, vault: 1 / 20000, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },
       // Lifts spirits while performing, and brings satyrs from far and wide. Also for life.
       BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience',
                  training: { ticks: 21600, cheer: 1.6 },

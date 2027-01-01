@@ -1,0 +1,513 @@
+{
+  "frames": {
+    "PIKEMAN_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_01": {
+      "frame": {
+        "x": 482,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_02": {
+      "frame": {
+        "x": 964,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_03": {
+      "frame": {
+        "x": 1446,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_04": {
+      "frame": {
+        "x": 1928,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_05": {
+      "frame": {
+        "x": 2410,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_06": {
+      "frame": {
+        "x": 2892,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_WALKING_07": {
+      "frame": {
+        "x": 3374,
+        "y": 190,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_01": {
+      "frame": {
+        "x": 482,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_02": {
+      "frame": {
+        "x": 964,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_03": {
+      "frame": {
+        "x": 1446,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_04": {
+      "frame": {
+        "x": 1928,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_05": {
+      "frame": {
+        "x": 2410,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_06": {
+      "frame": {
+        "x": 2892,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_ATTACKING_07": {
+      "frame": {
+        "x": 3374,
+        "y": 380,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_01": {
+      "frame": {
+        "x": 482,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_02": {
+      "frame": {
+        "x": 964,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_03": {
+      "frame": {
+        "x": 1446,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_04": {
+      "frame": {
+        "x": 1928,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_05": {
+      "frame": {
+        "x": 2410,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_06": {
+      "frame": {
+        "x": 2892,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    },
+    "PIKEMAN_DYING_07": {
+      "frame": {
+        "x": 3374,
+        "y": 570,
+        "w": 480,
+        "h": 188
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 188
+      },
+      "sourceSize": {
+        "w": 480,
+        "h": 188
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "PIKEMAN.png",
+    "size": {
+      "w": 4096,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

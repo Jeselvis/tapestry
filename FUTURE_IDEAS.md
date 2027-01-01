@@ -32,7 +32,7 @@ Possible shape: it spreads by watching rather than touching, so a crowd is the d
 
 ## Viking art
 
-The axe thrower, berserker and archer have their own sheets. The pikeman (villager) also borrows it and needs sheets and a pike. The axeman still borrows the soldier's, tinted; he needs walking, attacking and dying sheets. Arrows and throwing axes need art too.
+The axe thrower, berserker and archer have their own sheets. The axeman still borrows the soldier's, tinted; he needs walking, attacking and dying sheets. Arrows and throwing axes need art too.
 
 ## Battle of the bards
 

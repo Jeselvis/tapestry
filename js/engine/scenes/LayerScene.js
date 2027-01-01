@@ -12,6 +12,7 @@ import { VillageSystem } from '../VillageSystem.js';
 import { PoxSystem } from '../PoxSystem.js';
 import { SkyFigure } from '../SkyFigure.js';
 import { KingFigure } from '../KingFigure.js';
+import { Vault } from '../Vault.js';
 import { ProjectileSystem, throwStats } from '../ProjectileSystem.js';
 
 const SICKLY     = 0xb4c98a;   // tint for the poxy with no poxy art of their own
@@ -639,6 +640,9 @@ export class LayerScene extends Phaser.Scene {
     ent.sprite.setPosition(ent.x + centring, y - lift);
     if (ent.isDrunk || ent.sprite.angle) ent.sprite.setAngle(ent.isDrunk && ent.isAlive ? 7 * Math.sin(ent.reel) : 0);
     ent.sprite.setScale(scale * (ent.size ?? 1) * (ent.spriteScale ?? 1));
+    if (ent.vault && ent.isAlive) {
+      Vault.pose(ent, ent.sprite);
+    }
     const row   = host.layerIndex + (host.rowDir ?? 0) * t;
     // Carried objects sit just in front of their carrier
     ent.sprite.setDepth(rowDepth(row) + (ent.carrier ? 0.001 : 0));

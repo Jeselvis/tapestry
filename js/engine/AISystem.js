@@ -1,4 +1,5 @@
 import { Plunder } from './Plunder.js';
+import { Vault } from './Vault.js';
 import { SCREEN, ALE, ENTITY_STATES, DIRECTIONS, LAYERS, PANIC, PRIORITIES, QP, SHUN_GAP, THINK_EVERY, rowScale } from './constants.js';
 
 // States that last only while something is being acted on
@@ -87,7 +88,17 @@ export const AISystem = {
     return gap < a.reach * rowScale(a.layerIndex);
   },
 
+  // A grown villager standing between a fighter and what he is jabbing at
+  inTheWay(ent, target) {
+    const mid = e => e.x + e.drawnWidth / 2;
+    const a = mid(ent), b = mid(target);
+    return (AISystem._row ?? []).find(o => o !== ent && o !== target && o.villager && !o.isChild && !o.indoors
+      && o.isAlive && !o.isBetweenRows && ent.isAlly(o)
+      && mid(o) > Math.min(a, b) && mid(o) < Math.max(a, b)) ?? null;
+  },
+
   processLayer(entities, config = {}, scene = null) {
+    AISystem._row = entities;
     for (const ent of entities) {
       if (ent.e_type === 'SmartObj') continue;
 
@@ -115,6 +126,7 @@ export const AISystem = {
         ent.entState = ENTITY_STATES.IDLE;
         continue;
       }
+      if (Vault.tick(ent, scene)) continue;
       ent.advanceRow();
 
       // Stand by a fresh kill until it is a corpse, unless hurt or frightened
@@ -429,7 +441,11 @@ export const AISystem = {
     if (!touching && !AISystem.inReach(ent, target)) return AISystem.approach(ent, target);
     ent.face(target);
     ent.entState = ENTITY_STATES.ATTACK;
-    ent.strike(target);
+    // The clumsy sometimes skewer whoever is in between instead
+    const friend = ent.mishap && ent.cooldown <= 0 ? AISystem.inTheWay(ent, target) : null;
+    if (friend && Math.random() < ent.mishap) {
+      if (ent.strike(friend)) ent.oops = friend;
+    } else ent.strike(target);
     return true;
   },
 };

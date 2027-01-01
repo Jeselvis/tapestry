@@ -169,6 +169,8 @@ All optional, set on an entity def:
 | `venomous: 1` | each hit adds this much venom. Three points before it wears off (1 per 1200 ticks) is poison: 0.5 HP every 240 ticks, until it fades or the victim drinks beer |
 | `dodge: 0.6` | chance that a blow misses it (thrown things do not) |
 | `reach: 40` | strikes from this many px beyond touching (a pike) |
+| `vault: 1/2500`, `vaultTip: [x, y]` | chance each walking tick that the weapon digs in and pole-vaults its owner; `vaultTip` is the point in `ATTACKING` frame 0, in art px from the feet. Needs a `DYING` sheet of 8 frames. `training: { vault }` is the figure for a master |
+| `mishap: 0.3` | chance a blow hits a grown villager standing between; a job's `training: { mishap }` is the figure for a master |
 | `acts: [{ name, ticks, fps, weight, once, move, defiant }]` | stops now and then to perform one, picked by `weight`, playing the animation called `name`. `once` plays it a single time, `defiant` marks the one played back at a priest who denounces him. `move` slides forward mid-act. Danger or a blow interrupts. `actGap: [240, 600]` sets the ticks between acts. The bard is the example |
 | `hover: 24` | drawn flying this high; lands to eat |
 | `hungerTicks: 3600` | ticks from fed to starving (raises `FOOD`; does not hurt) |

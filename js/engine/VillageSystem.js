@@ -551,6 +551,11 @@ export class VillageSystem {
     for (const ent of this.villagers) if (ent.isChild) this._raise(ent);
 
     for (const ent of this.villagers) if (this.jobs[ent.job]?.training) this._train(ent);
+    for (const ent of this.villagers) {
+      if (!ent.oops) continue;
+      this.notify(`${ent.name} stabbed ${ent.oops.name ?? 'a neighbour'}! Sorry!`);
+      ent.oops = null;
+    }
     // One performer lifts the village. A second is just noise.
     const star = this.villagers.find(e => e.act && this.jobs[e.job]?.cheer);
     if (star) kingdom.delta('morale', this.jobs[star.job].cheer * this.practised(star, 'cheer') / DAY_TICKS);
@@ -740,12 +745,20 @@ export class VillageSystem {
 
   // Practice makes perfect, up to a limit. Nobody learns in the stocks, or in love.
   _train(ent) {
-    const { ticks, damage } = this.jobs[ent.job].training;
+    const { ticks, damage, mishap, vault } = this.jobs[ent.job].training;
     if (ent.served >= ticks || ent.sentence || ent.idol) return;
     ent.served++;
     if (damage) {
       const { damage: green = 1 } = this.scene.registry.get('config').entityDefs[ent.calling ?? ent.s_type];
       ent.damage = green + (damage - green) * this.skillOf(ent);
+    }
+    if (mishap !== undefined) {
+      const { mishap: green = 0 } = this.scene.registry.get('config').entityDefs[ent.calling ?? ent.s_type];
+      ent.mishap = green + (mishap - green) * this.skillOf(ent);
+    }
+    if (vault !== undefined) {
+      const { vault: green = 0 } = this.scene.registry.get('config').entityDefs[ent.calling ?? ent.s_type];
+      ent.vaultChance = green + (vault - green) * this.skillOf(ent);
     }
     if (ent.served === ticks) this.notify(`${ent.name} is a ${this.rankOf(ent)} ${this.jobs[ent.job].label.toLowerCase()} now.`);
   }

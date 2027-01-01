@@ -36,6 +36,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `FireSystem.js`, `FireFigure.js` | night, torches, fire, mending, curfew; drawing them |
 | `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
+| `Vault.js` | the long-weapon pole vault |
 | `Plunder.js` | raiders looting stores and getting away |
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |

@@ -42,6 +42,9 @@ export class Entity {
     this.shoots   = def.shoots ?? null;
     this.reach    = def.reach ?? 0;   // px at full scale it can strike beyond touching
     this.tint     = def.tint ?? null;
+    this.mishap   = def.mishap ?? 0;   // chance a long weapon finds a friend in the way
+    this.vaultChance = def.vault ?? 0;   // per walking tick: see Vault.js
+    this.vaultTip    = def.vaultTip ?? null;
     this.stays    = def.stays ?? 0;
     this.ammo     = def.ammo ?? Infinity;
 
@@ -227,6 +230,9 @@ export class Entity {
     this.skin  = { art: def.skins?.[0]?.art ?? type, names: this.skin?.names };
     this.tint  = def.tint ?? null;
     this.reach = def.reach ?? 0;
+    this.mishap = def.mishap ?? 0;
+    this.vaultChance = def.vault ?? 0;
+    this.vaultTip    = def.vaultTip ?? null;
     this.drop();
     this.lookAgain();
   }
