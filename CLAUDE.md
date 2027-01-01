@@ -44,7 +44,8 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `ProjectileSystem.js` | arrows and thrown things |
 | `KingFigure.js`, `SkyFigure.js` | the king's poses; sun, moon, hills, comet |
 | `Kingdom.js`, `EventSystem.js` | resources and days; random events |
-| `scenes/BootScene.js` | loading art and building animations |
+| `ArtLoader.js` | creature art: what loads before the start, what loads during play, and animations |
+| `scenes/BootScene.js` | the loading screen, and loading what the start needs |
 | `scenes/HUDScene.js` | top bar, event scroll, defeat |
 | `scenes/VillagePanel.js` | villager list and Build button, right of the map |
 | `device.js` | whether this is a touch screen, and the `VIEW` units everything but the map is laid out in |
@@ -68,6 +69,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 - **Touch screens have a moving camera.** Turn pointer positions into map positions with `LayerScene.toWorld`, and never compare raw `pointer.x` with an entity's `x`. Lay out anything in `HUDScene` with `VIEW`, not `SCREEN`, and check it at 844×390 as well as on a desktop.
 - **`DIRECTIONS.WEST` moves right** (+x). The names are backwards; the code is consistent about it.
 - **A building must be sound to be used.** Check `building.isSound` before letting anyone work, store, shelter or pray there; burnt ones stay in `village.buildings`.
+- **Art may not have arrived yet.** Only `loadFirst` sheets are there at the start; the rest load during play so the game starts quickly on phones. Draw with `ent.shownArt`, not `ent.art`, ask `art.ready(name)` before using a sheet, and skip creatures that are `unseen`.
 - **Asset paths are relative** (`public/res/...`, no leading slash), because GitHub Pages serves the game from `/tapestry/`.
 - **Missing art must not crash.** Anything without an image falls back to a colored rectangle or is skipped.
 

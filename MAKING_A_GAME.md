@@ -31,7 +31,8 @@ export const GAME_CONFIG = {
     background: 'public/my-bg.png',    // horizon image (optional)
   },
 
-  atlasEntities: ['TROLL'],   // packed with pack-entity.js
+  loadFirst:     ['HERO'],    // sheets loaded before the game starts
+  atlasEntities: ['HERO', 'TROLL'],   // every packed sheet; the rest load during play, in this order
   frameSheet:    {},           // legacy individual-frame entities (see §5)
 
   staticImages: [              // passive world objects loaded as images
@@ -386,6 +387,26 @@ Done. Engine auto-builds animations from the atlas frame names.
 
 Draw creatures facing **right**, with every frame the same size, the body centred and the feet on the bottom edge. Frames may be wider than the def's `width` (weapons, a fallen body). `SOLDIER` is a complete example: `staging/SOLDIER` holds its frames and `art/SOLDIER` the originals.
 
+### When art loads
+
+**What.** Only the sheets in `loadFirst` are downloaded before the game starts. The rest of `atlasEntities` follow during play, one at a time, in the order listed. Each sheet brings its `goreParts` pieces with it. Scenery in `staticImages` always loads at the start.
+
+**Why.** Creature art is most of the download, and most of it is for things that happen days into the game. In *Peasant* this cut the download before play from 9.2 MB to 2.4 MB. On a 10 Mbps connection the wait fell from about 27 seconds to 6. Loading ahead of need, rather than when a creature appears, means visitors are rarely held up.
+
+**How to use it**
+
+- Put in `loadFirst` only what is on the map from the first minute. Every sheet added makes everybody wait longer.
+- Keep `atlasEntities` soonest first. A new creature needs nothing else: it loads later by default.
+- Leave `loadFirst` out to load everything before the start.
+
+**If something is needed early**, its sheet goes to the front of the queue. Meanwhile:
+
+- A new creature is `unseen`: in the world, but not drawn, not acting, and not noticed by others.
+- A villager who changes looks (new job, pox, lost clothes) keeps the old ones. `ent.art` is what they should wear, and `ent.shownArt` is what they are wearing.
+- A sheet that fails three times is given up on, and the creature is drawn as a colored rectangle.
+
+`ArtLoader.js` does this. It fetches through `HUDScene`, because Phaser stops the loader of a paused scene and the map is paused while an event scroll is open. Once everything has arrived, the game uses as much memory as if it had all loaded at the start.
+
 ### Legacy: individual frames
 
 If sprites are already individual PNGs named `ENTITY_STATE_00.png`:
@@ -678,7 +699,7 @@ Each tick the projectile moves `speed` × row scale px horizontally and, if `dLa
 - [ ] Edit `config.js`: title, assets, kingdom resources
 - [ ] Define `entityDefs` for your creatures
 - [ ] Add sprite frames to `staging/` and pack them
-- [ ] Add entity names to `atlasEntities`
+- [ ] Add entity names to `atlasEntities`, soonest needed first, and to `loadFirst` if they are there from the start
 - [ ] Set `startingSpawns`
 - [ ] Write event `defs` and `outcomes`
 - [ ] Add `behaviors` map for any custom priority logic
@@ -694,6 +715,7 @@ js/engine/
   device.js             touch or mouse, layout units, turn-your-phone notice
   constants.js          SCREEN, LAYERS, QP, PRIORITIES, RUN and other shared numbers
   Entity.js             Entity + SmartObj: moving, running, striking, eating, carrying
+  ArtLoader.js          loads creature art, at the start and during play, and builds its animations
   AISystem.js           what creatures see, and which priority they act on
   VillageSystem.js      villagers, jobs, buildings, crops, families, king's tower, news
   AleSystem.js          beer and drunkards
@@ -717,7 +739,7 @@ js/engine/
   Kingdom.js            resource model + drain logic
   EventSystem.js        weighted random events
   scenes/
-    BootScene.js        loads assets, builds animations, reads config from registry
+    BootScene.js        loads what the start needs, reads config from registry
     LayerScene.js       world, main loop, spawning, drawing
     HUDScene.js         top bar, event scroll, defeat
     VillagePanel.js     villager list and Build button

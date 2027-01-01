@@ -35,7 +35,7 @@ export const Vault = {
   // Pose the sprite, which has already been placed standing at (ent.x)
   pose(ent, sprite) {
     const { t } = ent.vault;
-    const art = ent.art;
+    const art = ent.shownArt ?? ent.art;
     const flying = t < PLANT + SWING;
     sprite.anims?.stop();
     sprite.setFrame(flying ? `${art}_ATTACKING_00` : `${art}_DYING_07`);

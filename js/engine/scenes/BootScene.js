@@ -1,7 +1,5 @@
+import { ArtLoader, FRAME_RATES } from '../ArtLoader.js';
 import { PALETTE } from '../constants.js';
-
-const FRAME_RATES = { WALKING: 8, ATTACKING: 15, DYING: 8, WORKING: 7, STAGGERING: 5, SLEEPING: 3, DRINKING: 2.5, MOONING: 8, CHEERING: 9, SWOONING: 3.3, WEEPING: 5, PREACHING: 3.5, DENOUNCING: 7 };
-const PLAY_ONCE = ['ATTACKING', 'DYING', 'SWOONING'];
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -13,20 +11,10 @@ export class BootScene extends Phaser.Scene {
 
     this._buildLoadingScreen(cfg.title ?? 'LOADING');
 
-    // Atlas-based entities
-    for (const entity of (cfg.atlasEntities ?? [])) {
-      this.load.atlas(
-        entity,
-        `${cfg.assets.base}/${entity}.webp`,
-        `${cfg.assets.base}/${entity}.json`,
-      );
-    }
-
-    // Loose heads and limbs
-    for (const entity of (cfg.goreParts ?? [])) {
-      const key = `${entity}_PARTS`;
-      this.load.atlas(key, `${cfg.assets.base}/${key}.webp`, `${cfg.assets.base}/${key}.json`);
-    }
+    // Only the creatures the opening needs. The rest load during play: see ArtLoader
+    this.art = new ArtLoader(this.game, cfg);
+    this.registry.set('art', this.art);
+    for (const name of this.art.first) this.art.queue(this.load, name);
 
     // Individual-frame entities
     for (const [entity, states] of Object.entries(cfg.frameSheet ?? {})) {
@@ -85,46 +73,7 @@ export class BootScene extends Phaser.Scene {
       if (smooth && this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
     }
 
-    for (const entity of (cfg.goreParts ?? [])) {
-      const key = `${entity}_PARTS`;
-      if (this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    }
-
-    // Atlas-based animations
-    for (const entity of (cfg.atlasEntities ?? [])) {
-      if (!this.textures.exists(entity)) continue;
-      const texture = this.textures.get(entity);
-
-      // Detailed art is drawn scaled down: smooth it instead of dropping pixels
-      const wearers = Object.values(cfg.entityDefs).filter(d => d.skins?.some(s => s.art === entity));
-      if ([cfg.entityDefs[entity], ...wearers].some(d => d?.spriteScale)) texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
-
-      const states = {};
-      for (const key of texture.getFrameNames()) {
-        const match = key.match(/^[A-Z]+_([A-Z]+)_\d+$/);
-        if (!match) continue;
-        const state = match[1];
-        states[state] = (states[state] ?? 0) + 1;
-      }
-
-      for (const [state, count] of Object.entries(states)) {
-        const act       = cfg.entityDefs[entity]?.acts?.find(a => a.name === state);
-        const frameRate = act?.fps ?? cfg.entityDefs[entity]?.animFps?.[state] ?? FRAME_RATES[state] ?? 10;
-        const repeat    = (PLAY_ONCE.includes(state) || act?.once) ? 0 : -1;
-
-        this.anims.create({
-          key:    `${entity}_${state}`,
-          frames: this.anims.generateFrameNames(entity, {
-            prefix:  `${entity}_${state}_`,
-            start:   0,
-            end:     count - 1,
-            zeroPad: 2,
-          }),
-          frameRate,
-          repeat,
-        });
-      }
-    }
+    this.art.open();
 
     // Individual-frame animations
     for (const [entity, states] of Object.entries(cfg.frameSheet ?? {})) {

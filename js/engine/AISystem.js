@@ -69,7 +69,7 @@ export const AISystem = {
   },
 
   isTargetable(other) {
-    return !other.carrier && !other.indoors && !other.isGone && other.entState !== ENTITY_STATES.DYING;
+    return !other.carrier && !other.unseen && !other.indoors && !other.isGone && other.entState !== ENTITY_STATES.DYING;
   },
 
   // Horizontal overlap as drawn. Says nothing about rows: see canTouch.
@@ -106,6 +106,7 @@ export const AISystem = {
     AISystem._row = entities;
     for (const ent of entities) {
       if (ent.e_type === 'SmartObj') continue;
+      if (ent.unseen) continue;   // its art is on the way, and so is it
 
       if (ent.entState === ENTITY_STATES.DEAD) {
         if (--ent.decayTicks === 0 && ent.corpseHP > 0) config.onCorpseDecay?.({ ent, scene });

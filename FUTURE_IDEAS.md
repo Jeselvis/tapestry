@@ -66,6 +66,10 @@ Stitched weather that blows across the cloth and changes what the village can do
 
 **Open questions:** how often it changes, whether the sky gives a warning, and whether the white stag's bad luck should bring storms.
 
+## Unloading art
+
+Creature art now loads during play, which makes the start quicker but saves no memory once it has all arrived. If phones struggle, drop sheets nobody on the map is using, such as the prophet's between visits, and fetch them again before they are needed.
+
 ## Smaller things, not decided
 
 - **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.

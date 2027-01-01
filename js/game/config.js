@@ -532,8 +532,19 @@ export const GAME_CONFIG = {
     background: 'public/background-flat.webp',
   },
 
-  // Entities packed as atlas (run: node scripts/pack-entity.js <NAME>)
-  atlasEntities: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'VIKING_THROWER', 'BERSERKER', 'VIKING_ARCHER', 'PIKEMAN', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'BAREMAN', 'BAREWOMAN', 'GOAT', 'STAG', 'DOG', 'PROPHET', 'ACOLYTE'],
+  // Sheets loaded before the game starts. Only what is on the map from the first minute
+  // belongs here: every one added makes everybody wait longer.
+  loadFirst: ['PEASANTMAN', 'PEASANTWOMAN', 'SOLDIER'],
+
+  // Every creature with a sheet. Those not above load during play in this order, so keep
+  // it soonest first. Anything needed early jumps the queue.
+  atlasEntities: [
+    'PEASANTMAN', 'PEASANTWOMAN', 'SOLDIER',
+    'POXYMAN', 'POXYWOMAN', 'BARD', 'PRIEST', 'PIKEMAN',      // the first day: illness and new jobs
+    'SATYR', 'DOG', 'GOAT', 'BAREMAN', 'BAREWOMAN', 'PIG', 'GOOSE', 'UNDEAD',
+    'KILLER_RABBIT', 'STAG', 'GRIFFIN', 'PROPHET', 'ACOLYTE',
+    'VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'SNAIL', 'WYVERN',
+  ],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
   goreParts: ['SATYR', 'SOLDIER', 'SNAIL', 'PEASANTMAN', 'PEASANTWOMAN', 'POXYMAN', 'POXYWOMAN', 'UNDEAD', 'GRIFFIN', 'WYVERN', 'BARD', 'PRIEST', 'KILLER_RABBIT', 'GOOSE', 'PIG', 'GOAT'],

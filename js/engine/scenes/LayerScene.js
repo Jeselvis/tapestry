@@ -36,6 +36,7 @@ export class LayerScene extends Phaser.Scene {
 
   create() {
     const cfg = this.registry.get('config');
+    this.art  = this.registry.get('art');
 
     this.kingdom     = new Kingdom(cfg.kingdom.defaults, cfg.kingdom.rates);
     this.eventSystem = new EventSystem(this.kingdom, cfg.events.defs, cfg.events.outcomes);
@@ -176,10 +177,11 @@ export class LayerScene extends Phaser.Scene {
     for (const layer of this.layers) {
       for (const ent of layer.entities) {
         if (!ent.sprite) continue;
+        if (ent.unseen && !this._unveil(ent)) continue;
         this._placeSprite(ent);
         // Dismembered: its pieces stand in for it
         // A staggering drunk is drawn with a stein already in hand
-        const inArt = ent.s_type === 'STEIN' && ent.carrier?.isDrunk && this.anims.exists(`${ent.carrier.art}_STAGGERING`);
+        const inArt = ent.s_type === 'STEIN' && ent.carrier?.isDrunk && this.anims.exists(`${ent.carrier.shownArt ?? ent.carrier.art}_STAGGERING`);
         if (ent.dismembered || ent.indoors || inArt || this._drawnInStocks(ent)) ent.sprite.setVisible(false);
         else if (!ent.sprite.visible) ent.sprite.setVisible(true);
 
@@ -198,7 +200,10 @@ export class LayerScene extends Phaser.Scene {
         }
 
         // Change of looks: a new calling, caught the pox, was poisoned, or got over it
-        if (ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare || ent.garb !== ent.shownGarb) {
+        const changed = ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare || ent.garb !== ent.shownGarb;
+        // New clothes may still be on their way. Until then the old ones will do
+        if (changed && !this.art.ready(ent.art)) this.art.request(ent.art);
+        else if (changed) {
           ent.shownGarb  = ent.garb;
           ent.shownBare  = ent.bare;
           ent.shownCalling = ent.calling;
@@ -211,6 +216,7 @@ export class LayerScene extends Phaser.Scene {
           else ent.sprite.clearTint?.();
           if (ent.sprite.anims && this.textures.exists(ent.art)) {
             ent.sprite.setTexture(ent.art);
+            ent.shownArt   = ent.art;
             ent.shownState = null;
           }
         }
@@ -791,25 +797,40 @@ export class LayerScene extends Phaser.Scene {
       entity.kind    = def.kind;
     }
     this.pox?.arrive(entity);
-    const sprY   = layer.groundY;
-
-    let sprite;
-    const { art }  = entity;
-    const idleKey = `${art}_IDLE_0`;
-    if (this.textures.exists(idleKey) || this.textures.exists(art)) {
-      const texKey = this.textures.exists(art) ? art : idleKey;
-      sprite = this.add.sprite(x, sprY, texKey);
-      sprite.setOrigin(0.5, 1);   // art may be wider than the body: centre it
-      this._playAnim(entity, sprite);
-    } else {
-      sprite = this._drawPlaceholder(type, x, sprY, def, layer.scale, def.color);
-    }
-
-    if (def.tint) sprite.setTint?.(def.tint);
-    sprite.setDepth(rowDepth(layerIndex));
-    entity.sprite = sprite;
+    this._dress(entity, def, layer);
     layer.entities.push(entity);
     return entity;
+  }
+
+  // Give a creature its sprite. If its art has not arrived it is left out of the world,
+  // unseen and doing nothing, until it has.
+  _dress(entity, def, layer) {
+    const y   = layer.groundY;
+    const art = [entity.art, entity.skin?.art].find(a => a && this.art.ready(a));   // the poxy can look well for now
+    let sprite;
+    entity.unseen = !art;
+    if (!art) {
+      this.art.request(entity.art);
+      sprite = this._drawPlaceholder(entity.s_type, entity.x, y, def, layer.scale, def.color).setVisible(false);
+    } else if (this.textures.exists(art) || this.textures.exists(`${art}_IDLE_0`)) {
+      sprite = this.add.sprite(entity.x, y, this.textures.exists(art) ? art : `${art}_IDLE_0`);
+      sprite.setOrigin(0.5, 1);   // art may be wider than the body: centre it
+      entity.shownArt = art;
+      this._playAnim(entity, sprite);
+    } else {
+      sprite = this._drawPlaceholder(entity.s_type, entity.x, y, def, layer.scale, def.color);
+    }
+    if (def.tint) sprite.setTint?.(def.tint);
+    sprite.setDepth(rowDepth(entity.layerIndex));
+    entity.sprite = sprite;
+  }
+
+  // Returns false while the art is still on its way
+  _unveil(ent) {
+    if (!this.art.ready(ent.art)) return false;
+    ent.sprite.destroy();
+    this._dress(ent, this.registry.get('config').entityDefs[ent.s_type], this.layers[ent.layerIndex]);
+    return true;
   }
 
   _createSmartObj(type, layerIndex, x) {
@@ -866,10 +887,11 @@ export class LayerScene extends Phaser.Scene {
     if (!sprite?.anims) return;
 
     const state   = entity.entState;
-    const animKey = `${entity.art}_${state === ENTITY_STATES.ACT ? entity.act?.def.name : state}`;
+    const art     = entity.shownArt ?? entity.art;   // what it is wearing, not what it is waiting for
+    const animKey = `${art}_${state === ENTITY_STATES.ACT ? entity.act?.def.name : state}`;
 
     if (state === ENTITY_STATES.DEAD) {
-      const deadKey = `${entity.art}_DEAD`;
+      const deadKey = `${art}_DEAD`;
       if (this.textures.exists(deadKey)) {
         sprite.setTexture(deadKey);
         sprite.anims?.stop();
@@ -877,17 +899,17 @@ export class LayerScene extends Phaser.Scene {
       return;
     }
 
-    if (state === ENTITY_STATES.WALK && entity.isDrunk && this.anims.exists(`${entity.art}_STAGGERING`)) {
-      sprite.play(`${entity.art}_STAGGERING`, true);
-    } else if (state === ENTITY_STATES.WALK && (entity.focus?.name === PRIORITIES.FOLLOW || entity.devout) && !entity.woe && this.anims.exists(`${entity.art}_MOONING`)) {
-      sprite.play(`${entity.art}_MOONING`, true);
+    if (state === ENTITY_STATES.WALK && entity.isDrunk && this.anims.exists(`${art}_STAGGERING`)) {
+      sprite.play(`${art}_STAGGERING`, true);
+    } else if (state === ENTITY_STATES.WALK && (entity.focus?.name === PRIORITIES.FOLLOW || entity.devout) && !entity.woe && this.anims.exists(`${art}_MOONING`)) {
+      sprite.play(`${art}_MOONING`, true);
     } else if (this.anims.exists(animKey)) {
       sprite.play(animKey, true);
-    } else if (state === ENTITY_STATES.EAT && this.anims.exists(`${entity.art}_${ENTITY_STATES.ATTACK}`)) {
+    } else if (state === ENTITY_STATES.EAT && this.anims.exists(`${art}_${ENTITY_STATES.ATTACK}`)) {
       // No EATING frames: reuse the attack animation
-      sprite.play(`${entity.art}_${ENTITY_STATES.ATTACK}`, true);
-    } else if ([ENTITY_STATES.CHEER, ENTITY_STATES.SWOON, ENTITY_STATES.WEEP].includes(state) && this.anims.exists(`${entity.art}_IDLE`)) {
-      sprite.play(`${entity.art}_IDLE`, true);
+      sprite.play(`${art}_${ENTITY_STATES.ATTACK}`, true);
+    } else if ([ENTITY_STATES.CHEER, ENTITY_STATES.SWOON, ENTITY_STATES.WEEP].includes(state) && this.anims.exists(`${art}_IDLE`)) {
+      sprite.play(`${art}_IDLE`, true);
     }
   }
 

@@ -48,7 +48,7 @@ It is cheerfully gory. Set `gore: 0` in `js/game/config.js` to turn that off.
 npm start        # → http://localhost:3001
 ```
 
-Playing needs an internet connection, since Phaser and the fonts load from the web. Run `npm install` only if you want to pack sprites.
+Playing needs an internet connection, since Phaser and the fonts load from the web. To start quickly, the game first downloads only the art it opens with (about 2.4 MB of 9.2 MB) and fetches the rest while you play. Run `npm install` only if you want to pack sprites.
 
 It also runs on phones and tablets, held sideways: drag to look around, pinch to zoom, tap to choose. The hammer in the corner builds, and the game pauses while you pick a job, a building or a spot for it. The button in the other corner goes full screen, except on iPhone. To try it on a phone on the same Wi-Fi, open the network address that `npm start` prints.
 

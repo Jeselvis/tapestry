@@ -34,6 +34,9 @@ export class HUDScene extends Phaser.Scene {
     this._villagePanel = this.village ? new (TOUCH ? TouchPanel : VillagePanel)(this, this.village) : null;
     this._buildScrollModal();
 
+    // This scene keeps running while the map is paused, so it does the fetching
+    this.registry.get('art').begin(this);
+
     this.kingdom.onChange(() => this._refreshHUD());
     this.eventSystem.onEvent(eventDef => this._showScroll(eventDef));
   }
