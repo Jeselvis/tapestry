@@ -21,10 +21,7 @@ export class TouchControls {
     this.moved   = false;       // this touch has become a drag or a pinch
     this.spot    = null;        // where the building being placed is, in map px
 
-    const top = VIEW.BAR * VIEW.K;
-    this.camera.setViewport(0, top, VIEW.W * VIEW.K, VIEW.H * VIEW.K - top);
-    // Never so far out that there is nothing to show at the edges
-    this.minZoom = Math.max(this.camera.width / SCREEN.WIDTH, this.camera.height / (SCREEN.HEIGHT - LAYERS.HUD_OFFSET));
+    this.layout();
     this.camera.setZoom(this.minZoom);
     this.lookAt(SCREEN.WIDTH / 2, 0);   // opens on the king and his sky
 
@@ -32,6 +29,18 @@ export class TouchControls {
     scene.input.on('pointerdown', p => this._down(p));
     scene.input.on('pointermove', p => this._move(p));
     scene.input.on('pointerup',   p => this._up(p));
+  }
+
+  // Size the map to the screen, keeping what was in the middle there
+  layout() {
+    const { camera } = this;
+    const at  = this.minZoom ? this._centre() : null;
+    const top = VIEW.BAR * VIEW.K;
+    camera.setViewport(0, top, VIEW.W * VIEW.K, VIEW.H * VIEW.K - top);
+    // Never so far out that there is nothing to show at the edges
+    this.minZoom = Math.max(camera.width / SCREEN.WIDTH, camera.height / (SCREEN.HEIGHT - LAYERS.HUD_OFFSET));
+    camera.setZoom(Math.max(camera.zoom, this.minZoom));
+    if (at) this.lookAt(at.x, at.y);
   }
 
   // Centre the map on a point, or as near as its edges allow

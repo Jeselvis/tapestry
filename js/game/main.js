@@ -3,7 +3,7 @@ import { BootScene  } from '../engine/scenes/BootScene.js';
 import { LayerScene } from '../engine/scenes/LayerScene.js';
 import { HUDScene   } from '../engine/scenes/HUDScene.js';
 import { SCREEN, PALETTE } from '../engine/constants.js';
-import { TOUCH, VIEW, pauseWhenUpright } from '../engine/device.js';
+import { TOUCH, VIEW, pauseWhenUpright, refitOnResize } from '../engine/device.js';
 
 const game = new Phaser.Game({
   type:            Phaser.AUTO,
@@ -27,3 +27,10 @@ const game = new Phaser.Game({
 });
 
 pauseWhenUpright(game);
+refitOnResize(() => {
+  const hud = game.scene.getScene('HUDScene');
+  if (!hud.kingdom) return;   // still loading
+  game.scale.setGameSize(Math.round(VIEW.W * VIEW.K), Math.round(VIEW.H * VIEW.K));
+  game.scene.getScene('LayerScene').touch?.layout();
+  hud.relayout();
+});

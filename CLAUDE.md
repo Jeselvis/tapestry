@@ -43,6 +43,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `scenes/VillagePanel.js` | villager list and Build button, right of the map |
 | `device.js` | whether this is a touch screen, and the `VIEW` units everything but the map is laid out in |
 | `scenes/TouchControls.js`, `scenes/TouchPanel.js` | drag, pinch and tap on the map; the phone's name list and buttons |
+| `scenes/TouchSheet.js` | the phone's full-screen job and building pickers |
 | `scenes/StitchedScroll.js` | base of `OrderScroll` (jobs) and `BuildScroll` (buildings) |
 
 ## Rules the code relies on

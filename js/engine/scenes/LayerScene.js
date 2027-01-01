@@ -65,6 +65,12 @@ export class LayerScene extends Phaser.Scene {
       this._fallDown(delta);
       return;
     }
+    // With fingers, choosing a spot to build takes a while, so the world waits
+    if (this.touch && this.village.placing) {
+      this.tickDebt = 0;
+      this._render(delta);
+      return;
+    }
     this.tickDebt = Math.min(this.tickDebt + delta, TICK_MS * MAX_TICKS_PER_FRAME);
     while (this.tickDebt >= TICK_MS) {
       this.tickDebt -= TICK_MS;

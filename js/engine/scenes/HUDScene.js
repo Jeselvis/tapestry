@@ -42,6 +42,24 @@ export class HUDScene extends Phaser.Scene {
     this._villagePanel?.update(delta);
   }
 
+  // Build everything again for a screen that has changed size
+  relayout() {
+    const { lastNews = 0, hintLeft = 0 } = this._villagePanel ?? {};
+    this.village?.select(null);
+    this._villagePanel?._hold?.(false);
+    this.tweens.killAll();
+    this.children.removeAll(true);
+    this.cameras.main.setSize(this.scale.width, this.scale.height).setZoom(VIEW.K);
+    this._resTexts = {};
+    this._buildHUD();
+    if (this.village) {
+      this._villagePanel = new TouchPanel(this, this.village);
+      Object.assign(this._villagePanel, { lastNews, hintLeft });
+    }
+    this._buildScrollModal();
+    if (this._activeEvent) this._showScroll(this._activeEvent);
+  }
+
   // ------------------------------------------------------------------ HUD
 
   _buildHUD() {

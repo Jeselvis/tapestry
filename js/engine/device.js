@@ -43,6 +43,23 @@ function sideways() {
   });
 }
 
+// Fit the layout to a screen that has changed size: full screen, or the browser's bars
+// coming and going. `apply` is called only if it did change.
+export function refitOnResize(apply) {
+  if (!TOUCH) return;
+  let timer;
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (matches(PORTRAIT)) return;
+      const next = touchView();
+      if (next.W === VIEW.W && next.H === VIEW.H) return;
+      Object.assign(VIEW, next);
+      apply();
+    }, SETTLE_MS);
+  });
+}
+
 // Nothing happens to the kingdom while the request to turn the phone hides it
 export function pauseWhenUpright(game) {
   if (!TOUCH) return;
