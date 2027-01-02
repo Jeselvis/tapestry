@@ -7,6 +7,7 @@ import { CultSystem } from './CultSystem.js';
 import { SacredSystem } from './SacredSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
+import { TradeSystem } from './TradeSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
 
 const DAY_TICKS  = 5400;
@@ -122,6 +123,9 @@ export class Building {
     this.water      = def.water ?? false;
     this.around     = [0.02, 0.98, 0.2, 0.8, 0.4, 0.6].map(at => this._spot(at));   // places to fight it from
     this.bustle     = 0;      // 1 just after a delivery, fading to 0
+    // Craftsmen (see TradeSystem)
+    this.stock      = 0;      // loads put by to be worked on
+    this.fresh      = 0;      // ticks a new batch stays news, counting down
     // A crop gives each worker a plot
     this.crop       = def.crop ?? null;
     this.plots      = this.crop ? this.workers.map((_, i) => new Plot(this, i)) : [];
@@ -166,6 +170,7 @@ export class VillageSystem {
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
     this.pens      = Object.values(cfg.buildings ?? {}).some(b => b.pen) ? new PenSystem(this) : null;
     this.stocks    = new StocksSystem(this);
+    this.trades    = Object.values(this.jobs).some(j => j.craft) ? new TradeSystem(this) : null;
     this.clergy    = Object.values(this.jobs).some(j => j.clergy) ? new ClergySystem(this) : null;
     this.fire      = cfg.fire ? new FireSystem(this, cfg.fire) : null;
     this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
@@ -223,6 +228,24 @@ export class VillageSystem {
     return this.placement;
   }
 
+  // Clear ground for a building, as near (layerIndex, px) as it can be had. Rows
+  // in front of the picture and in the far distance are left alone.
+  openGround(type, layerIndex, px) {
+    const rows = [...new Set([layerIndex, 5, 6, 4, 3])].filter(r => r >= 3 && r <= 6);
+    for (const row of rows) {
+      const width = this.cfg.buildings[type].width * rowScale(row);
+      for (let off = 0; off < SCREEN.WIDTH; off += 40) {
+        for (const side of [-1, 1]) {
+          const x = px + off * side - width / 2;
+          if (x < BUILD_GAP || x + width > SCREEN.WIDTH - BUILD_GAP) continue;
+          if (!this.buildings.some(b => b.layerIndex === row
+            && x < b.x + b.drawnWidth + BUILD_GAP && x + width + BUILD_GAP > b.x)) return { layerIndex: row, x };
+        }
+      }
+    }
+    return null;
+  }
+
   // Everyone out: the family inside, the curfewed, the prisoner
   evacuate(building) {
     for (const ent of this.villagers) {
@@ -234,8 +257,9 @@ export class VillageSystem {
     if (building.prisoner) this.stocks.release(building.prisoner);
   }
 
-  // Gone for good. Its workers are out of a job, and the ground is free.
-  razeBuilding(building) {
+  // Gone for good. Its workers are out of a job, and the ground is free. Unless
+  // `scorch` is off it leaves a black patch; otherwise it just pops.
+  razeBuilding(building, { scorch = true } = {}) {
     this.evacuate(building);
     for (const worker of building.workers) if (worker) this._leavePost(worker);
     this.buildings = this.buildings.filter(b => b !== building);
@@ -244,7 +268,7 @@ export class VillageSystem {
       if (ent.errand?.store === building) ent.errand = null;
       ent.lookAgain();
     }
-    this.scene.clearBuilding(building);
+    this.scene.clearBuilding(building, scorch);
   }
 
   // Pay for the building and raise it at the last placement tried
@@ -315,6 +339,10 @@ export class VillageSystem {
       building.workers[slot] = ent;
       ent.job  = jobName;
       ent.post = { building, slot };
+      const { wears, craft } = this.jobs[jobName];
+      ent.uniform = wears ?? null;
+      // Some of them are not to be trusted
+      if (craft?.cheat) ent.crook ??= Math.random() < 0.5;
     }
     ent.lookAgain();
     return true;
@@ -346,6 +374,8 @@ export class VillageSystem {
       const { growth } = this._plotOf(ent);
       return growth === null ? `Sowing ${crop.label}` : growth < 1 ? `Tending the ${crop.label}` : `Harvesting ${crop.label}`;
     }
+    const trade = this.trades?.describe(ent);
+    if (trade)                                     return trade;
     if (ent.leading)                               return `Leading ${ent.leading.petName ?? 'a stray'} home`;
     if (ent.focus?.name === 'HERD')                return 'Chasing a stray';
     if (ent.entState === ENTITY_STATES.WORK)       return `Working at the ${ent.post?.building.label.toLowerCase()}`;
@@ -429,6 +459,7 @@ export class VillageSystem {
   // crop until it is ripe, then reap it.
   work(ent) {
     const job  = this.jobs[ent.job];
+    if (job.craft) { this.trades.work(ent); return; }
     const plot = this._plotOf(ent);
     if (ent.post.building.family) {
       // Wait on the doorstep for the other half
@@ -463,6 +494,8 @@ export class VillageSystem {
 
   // How far along the current task is, 0 to 1
   progress(ent) {
+    const crafted = this.trades?.progress(ent);
+    if (crafted != null) return crafted;
     const plot = this._plotOf(ent);
     return plot?.isGrowing ? plot.growth : ent.workDone / this._taskTicks(ent);
   }
@@ -589,6 +622,7 @@ export class VillageSystem {
     this.cult?.tick();
     this.stocks.tick(this.scene.timeOfDay);
     this.clergy?.tick();
+    this.trades?.tick();
     this.ale?.tick(this.scene.timeOfDay);
     for (const ent of this.villagers) {
       if (ent.poisoned && !ent.poisonTold) this.notify(`${ent.name} is poisoned! Beer is the only cure.`);
@@ -649,7 +683,10 @@ export class VillageSystem {
   // Can this one take that slot? Hovels want one man, one woman, and spare beds.
   _admits(building, slot, ent) {
     if (building.workers[slot]) return false;
-    if (!building.family) return true;
+    if (!building.family) {
+      const { only } = Object.values(this.jobs).find(j => j.craft && j.workplace === building.type) ?? {};
+      return !only || !ent?.skin?.names || ent.skin.names === only;
+    }
     if (this.villagers.length + this._expected(building) >= this.beds) return false;
     return !ent?.skin?.names || building.family.couple[slot] === ent.skin.names;
   }
@@ -763,6 +800,7 @@ export class VillageSystem {
   _leavePost(ent) {
     if (ent.post) ent.post.building.workers[ent.post.slot] = null;
     ent.post     = null;
+    if (ent.isAlive) ent.uniform = null;   // the dead are buried in what they wore
     ent.job      = null;
     ent.indoors  = null;
     ent.workDone = 0;

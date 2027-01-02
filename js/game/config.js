@@ -9,12 +9,10 @@ const warBand = kingdom => {
   const loot = has('gold') + has('food') + has('beer') + (has('wood') + has('stone')) / 2;
   const size = Math.max(2, Math.min(12, Math.round(has('day') / 3 + has('population') / 6 + loot / 120)));
   const berserkers = size >= 10 ? 2 : size >= 6 ? 1 : 0;
-  const archers    = Math.floor(size / 4);
-  const axemen     = size - berserkers - archers;
+  const axemen     = size - berserkers;
   return [
     { type: 'VIKING_THROWER', layer: 5, count: Math.ceil(axemen / 2) },
     { type: 'VIKING_THROWER', layer: 4, count: Math.floor(axemen / 2) },
-    { type: 'VIKING_ARCHER',  layer: 3, count: archers },
     { type: 'BERSERKER',      layer: 6, count: berserkers },
   ].map(party => ({ ...party, side: -1 }));
 };
@@ -98,13 +96,13 @@ const EVENT_DEFS = [
   },
   {
     id: 'new_settlers',
-    label: 'Settlers Arrive',
-    description: 'A family of settlers asks to join your kingdom, seeking safety and land.',
+    label: 'Stray Property',
+    description: 'A family of unclaimed peasants wanders up, looking for an owner.',
     weight: 10,
     trigger: (k) => k.get('morale') > 50 && k.get('food') > 30,
     spawn: [],
     choices: [
-      { label: 'Welcome them (10 food)', cost: { food: 10 }, outcome: 'population_grows' },
+      { label: 'Claim them (10 food)', cost: { food: 10 }, outcome: 'population_grows' },
       { label: 'Turn them away',         cost: {},           outcome: 'morale_dip'       },
     ],
   },
@@ -219,6 +217,8 @@ const LOOT = {
   PLANT:       { food: 8 },
   CARROT:      { food: 4 },
   GRAIN:       { food: 2 },
+  FLOUR:       { food: 2 },
+  BREAD:       { food: 6 },
   LOG:         { wood: 4 },
   STONE:       { stone: 3 },
   SKULL:       { morale: 1 },
@@ -226,7 +226,7 @@ const LOOT = {
 };
 
 // Made by the village, and counted only once delivered: a thief costs nothing but the load
-const HARVEST = { GRAIN: 'a sheaf of wheat', LOG: 'a log', STONE: 'a block of stone' };
+const HARVEST = { GRAIN: 'a sheaf of wheat', FLOUR: 'a sack of flour', BREAD: 'a loaf', LOG: 'a log', STONE: 'a block of stone' };
 
 const RISE_CHANCE  = 0.2;
 const SKULL_CHANCE = 0.5;
@@ -238,7 +238,7 @@ function onDeliver({ ent, obj, scene, store }) {
     scene.village?.notify(`A ${ent.s_type.toLowerCase()} made off with ${HARVEST[obj.s_type]}!`);
     return;
   }
-  for (const [res, amount] of Object.entries(store?.yields?.[obj.s_type] ?? LOOT[obj.s_type] ?? {})) {
+  for (const [res, amount] of Object.entries(obj.worth ?? store?.yields?.[obj.s_type] ?? LOOT[obj.s_type] ?? {})) {
     scene.kingdom.delta(res, sign * amount);
   }
 }
@@ -542,8 +542,9 @@ export const GAME_CONFIG = {
     'PEASANTMAN', 'PEASANTWOMAN', 'SOLDIER',
     'POXYMAN', 'POXYWOMAN', 'BARD', 'PRIEST', 'PIKEMAN',      // the first day: illness and new jobs
     'SATYR', 'DOG', 'GOAT', 'BAREMAN', 'BAREWOMAN', 'PIG', 'GOOSE', 'UNDEAD',
+    'MILLER', 'BAKER', 'ALEWIFE',                             // trades
     'KILLER_RABBIT', 'STAG', 'GRIFFIN', 'PROPHET', 'ACOLYTE',
-    'VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'SNAIL', 'WYVERN',
+    'ARCHER', 'VIKING_THROWER', 'BERSERKER', 'SNAIL', 'WYVERN',
   ],
 
   // Entities that can be taken apart (public/res/<NAME>_PARTS.png)
@@ -559,6 +560,7 @@ export const GAME_CONFIG = {
     { key: 'peoplerocks', path: 'public/res/peoplerocks.webp' },
     { key: 'mill',       path: 'public/res/mill.webp',       smooth: true },
     { key: 'mill_sails', path: 'public/res/mill_sails.webp', smooth: true },
+    ...['bakehouse', 'flour', 'bread', 'ale_stake'].map(key => ({ key, path: `public/res/${key}.webp`, smooth: true })),
     { key: 'tower',      path: 'public/res/tower.webp',      smooth: true },
     ...['flag', 'body', 'arm', 'gloat', 'grief', 'up', 'wave', 'fury', 'cower'].map(part => (
       { key: `king_${part}`, path: `public/res/king/${part}.webp`, smooth: true }
@@ -955,6 +957,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
+        { name: PRIORITIES.ESCORT,     score: 4.5 },   // marching someone to the stocks
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
         { name: PRIORITIES.CULT,       score: 3.85 },
@@ -988,6 +991,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.GRUDGE,     score: 6 },
         { name: PRIORITIES.DEFEND,     score: 5.5 },
         { name: PRIORITIES.PROTECT,    score: 5 },
+        { name: PRIORITIES.ESCORT,     score: 4.5 },   // marching someone to the stocks
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
         { name: PRIORITIES.CULT,       score: 3.85 },
@@ -998,22 +1002,33 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
-    VIKING_ARCHER: {
+    // A soldier on the same terms, with a bow. A green one sometimes puts an arrow
+    // into a neighbour on the way.
+    ARCHER: {
       e_type: 'Entity',
-      skins: [{ art: 'VIKING_ARCHER' }],
-      QP: [QP.IS_DANGEROUS],
-      color: 0x4a6a4a,
-      faction: 'vikings', stays: 5400,   // a day, then home
-      initHP: 3, maxHP: 3,
+      QP: [QP.IS_DANGEROUS, QP.IS_BLOCKING, QP.IS_FRIENDLY],
+      color: 0x8a7a2a,
+      skins: [{ art: 'ARCHER' }],
+      faction: 'village',
+      initHP: 4, maxHP: 4,
       height: 67, width: 36,
       spriteScale: 0.41,
       attackCooldown: 120,
-      sight: 11, speed: 0.7,
-      rowSight: 3, rowSpeed: 0.012,
+      sight: 11, speed: 0.75,
+      rowSight: 3, rowSpeed: 0.02,
       shoots: 'ARROW',
+      mishap: 0.25,             // green: 1 arrow in 4 will hit whoever is in the way
       priorities: [
-        { name: PRIORITIES.VOLLEY, score: 5 },
-        { name: PRIORITIES.SIEGE,  score: 1.5 },
+        { name: 'BEAST_DREAD',         score: 25 },
+        { name: 'SNAIL_DREAD',         score: 20 },
+        { name: PRIORITIES.VOLLEY,     score: 5 },
+        { name: PRIORITIES.ESCORT,     score: 4.5 },
+        { name: PRIORITIES.CULT,       score: 3.85 },
+        { name: PRIORITIES.SERVE,      score: 3.8 },
+        { name: PRIORITIES.DOUSE,      score: 3.7 },
+        { name: PRIORITIES.DRINK,      score: 3.5 },
+        { name: PRIORITIES.SHUN,       score: 3 },
+        { name: PRIORITIES.SURVIVAL,   score: 1 },
       ],
     },
     // The axeman. Throws his spare axes, then goes for the stores with the one he has left
@@ -1120,6 +1135,8 @@ export const GAME_CONFIG = {
     // A hat blown off. Not worth picking up, unless you have a bare head, or are the goose
     CAP:        { e_type: 'SmartObj', burns: 0, weight: 0.3, QP: [], color: 0x8a3a2a, hp: 2, height: 10, width: 16, called: 'hat' },
     GRAIN:      { e_type: 'SmartObj', weight: 0.6, called: 'load of wheat', prized: true, QP: [QP.IS_CARRYABLE], color: 0xd9a520, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 20 },
+    FLOUR:      { e_type: 'SmartObj', weight: 0.6, called: 'sack of flour', prized: true, QP: [QP.IS_CARRYABLE], color: 0xe8dcc0, spriteScale: 0.5, sturdy: true, hp: 2, height: 32, width: 34 },
+    BREAD:      { e_type: 'SmartObj', weight: 0.5, called: 'loaf', prized: true, QP: [QP.IS_CARRYABLE], color: 0xa86a2a, spriteScale: 0.5, sturdy: true, hp: 2, height: 18, width: 25 },
     GRAVE:      { e_type: 'SmartObj', burns: 0, QP: [], color: 0x7a5a3a, spriteScale: 0.5, hp: 2, height: 32, width: 40 },
     LOG:        { e_type: 'SmartObj', weight: 0.85, prized: true, QP: [QP.IS_CARRYABLE], color: 0x7a4a2c, spriteScale: 0.5, sturdy: true, hp: 2, height: 22, width: 39 },
     STONE:      { e_type: 'SmartObj', weight: 0.9, prized: true, burns: 0, QP: [QP.IS_CARRYABLE], color: 0xb9b4a0, spriteScale: 0.5, sturdy: true, hp: 2, height: 21, width: 26 },
@@ -1222,6 +1239,20 @@ export const GAME_CONFIG = {
       FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN', training: { ticks: 21600, pace: 1.6 } },   // four days to master
       WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900, training: { ticks: 21600, pace: 1.6 } },
       QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200, training: { ticks: 21600, pace: 1.6 } },
+      // Optional trades. Each works on what is delivered to their building, and some cheat
+      MILLER: { label: 'Miller', color: 0xbfae84, workplace: 'MILL', needs: 'MILL', only: 'men', wears: 'MILLER',
+                training: { ticks: 21600, pace: 1.6 },
+                craft: { takes: 'GRAIN', makes: 'FLOUR', ticks: 600, plain: { food: 2 },
+                         wind: { calm: 0.6, gust: 1.2, furl: 0.85 },
+                         cheat: { chance: 0.25, skim: true, says: 'NAME the miller has his thumb on the scales!' } } },
+      BAKER:  { label: 'Baker', color: 0xb8743a, workplace: 'BAKEHOUSE', needs: 'BAKEHOUSE', only: 'women', wears: 'BAKER',
+                training: { ticks: 21600, pace: 1.6 },
+                craft: { takes: 'FLOUR', makes: 'BREAD', ticks: 600, plain: { food: 2 }, spark: 0.02,
+                         cheat: { chance: 0.35, worth: { food: 3 }, says: 'NAME the baker is selling short loaves!' } } },
+      ALEWIFE: { label: 'Alewife', color: 0x9a4a2c, workplace: 'BREWHOUSE', needs: 'BREWHOUSE', only: 'women', wears: 'ALEWIFE',
+                 training: { ticks: 21600, pace: 1.6 },
+                 craft: { takes: 'GRAIN', yields: { beer: 8 }, ticks: 600, plain: { beer: 6 }, sample: 0.25, stake: 'ale_stake',
+                          cheat: { chance: 0.35, yields: { beer: 12, morale: -2 }, says: 'NAME the alewife is watering the ale!' } } },
       // Fetches strays home to the pen
       HERDER: { label: 'Herder', color: 0x8a7a4a, workplace: 'CORRAL' },
       PARENT: { label: 'Parent', color: 0xb5412c, workplace: 'HOVEL' },
@@ -1231,6 +1262,9 @@ export const GAME_CONFIG = {
       // A soldier on the same terms, who reaches further and swings slower
       PIKEMAN: { label: 'Pikeman', color: 0x8a6a3f, becomes: 'PIKEMAN', only: 'men', forLife: true,
                  training: { ticks: 27000, damage: 2, mishap: 0.03, vault: 1 / 20000, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },
+      // Shoots from a distance. Practice makes the arrows hurt more and stray less
+      ARCHER:  { label: 'Archer', color: 0x8a7a2a, becomes: 'ARCHER', only: 'men', forLife: true,
+                 training: { ticks: 27000, damage: 2, mishap: 0.03, ranks: ['recruit', 'seasoned', 'hardened', 'veteran'] } },
       // Lifts spirits while performing, and brings satyrs from far and wide. Also for life.
       BARD:    { label: 'Bard', color: 0x6b3a6b, becomes: 'BARD', only: 'men', forLife: true, cheer: 5, idle: 'Seeking an audience',
                  training: { ticks: 21600, cheer: 1.6 },
@@ -1257,7 +1291,7 @@ export const GAME_CONFIG = {
     sacred: {
       type: 'STAG', event: 'white_stag', first: 4, every: [6, 10], rows: [4, 5, 6],
       company: { type: 'GOOSE', chance: 0.35 },
-      hunters: ['SOLDIER', 'PIKEMAN'],
+      hunters: ['SOLDIER', 'PIKEMAN'],   // not the archer: the stag is taken on foot
       chase: 150, lost: 'The stag is gone. There will be no venison.',
       favour: 1,
       spare: { morale: -2 }, offer: { morale: 4 }, feast: { food: 40, morale: 6 },
@@ -1288,7 +1322,7 @@ export const GAME_CONFIG = {
     },
     pens: {
       slip: 0.3,   // chance an animal gets away when first caught
-      startledBy: ['VIKING_ARCHER', 'VIKING_THROWER', 'BERSERKER', 'GRIFFIN', 'WYVERN'],
+      startledBy: ['VIKING_THROWER', 'BERSERKER', 'GRIFFIN', 'WYVERN'],
     },
     buildings: {
       // The king lives here. If it falls, the game is over.
@@ -1318,15 +1352,17 @@ export const GAME_CONFIG = {
       QUARRY:     { burns: 0.1, label: 'Quarry', color: 0x7f8a8c, width: 109, height: 105, spriteScale: 0.5, slots: 2, cost: { gold: 40 } },
       STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true,
                     cost: { wood: 30, stone: 10 } },
-      MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
+      MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'], slots: 1,
                     sails: { art: 'mill_sails', height: 105 }, cost: { wood: 40, stone: 20 } },
       // Farmers choose between this and the mill
-      BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'],
+      BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'], slots: 1,
                     yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 } },
+      BAKEHOUSE:  { burns: 0.9, label: 'Bakehouse', color: 0xb8743a, width: 112, height: 110, spriteScale: 0.5, stores: true, accepts: ['FLOUR'], slots: 1,
+                    cost: { wood: 30, stone: 20 } },
       CHURCH:     { burns: 0.3, label: 'Church', color: 0xcfc4a4, width: 137, height: 129, spriteScale: 0.5, doorAt: 0.58, cost: { wood: 30, stone: 25 } },
       // Half a day of turnips. Sobers up drunkards and cures the besotted.
-      STOCKS:     { burns: 0.5, label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5, cost: { wood: 10 },
-                    holds: { ticks: 2700, pelt: 0.25, most: 4 } },
+      STOCKS:     { burns: 0.5, label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5,
+                    holds: { ticks: 2700, pelt: 0.25, most: 4, raise: true } },
       HOVEL: {
         burns: 1.3,
         label: 'Hovel', color: 0xd8c49a, width: 95, height: 80, spriteScale: 0.5, slots: 2, doorAt: 0.42, houses: 4,
@@ -1344,6 +1380,7 @@ export const GAME_CONFIG = {
       { type: 'HOVEL',      layer: 3, x: 910 },
       { type: 'HOVEL',      layer: 4, x: 1050 },
       { type: 'WELL',       layer: 5, x: 600 },
+      { type: 'STOCKS',     layer: 5, x: 430 },
       { type: 'FIELD',      layer: 5, x: 180 },
       { type: 'FIELD',      layer: 6, x: 820 },
     ],

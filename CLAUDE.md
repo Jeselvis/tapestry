@@ -38,6 +38,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `PenSystem.js` | the corral: catching, leading and keeping animals, and breakouts |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `WindSystem.js`, `RainSystem.js` | weather; `WindFigure.js` and `RainFigure.js` draw it |
+| `TradeSystem.js` | craftsmen: working on deliveries, and cheating |
 | `Vault.js` | the long-weapon pole vault |
 | `Plunder.js` | raiders looting stores and getting away |
 | `SacredSystem.js` | the white stag: visits, the king's order, hunts and escapes, bad luck after killing him |
@@ -87,13 +88,15 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 ## Decisions to keep
 
 - Children who are killed simply disappear: no blood, no body, no undead.
-- Soldiers and pikemen are villagers who took the job: men only, for life, and they still eat. Two of the first villagers start as soldiers; no other fighters come free. The bard is a job on the same terms, and none exists until the king appoints one.
+- Vikings fight at range with thrown axes. The archer is the village's own.
+- Soldiers, pikemen and archers are villagers who took the job: men only, for life, and they still eat. Two of the first villagers start as soldiers; no other fighters come free. The bard is a job on the same terms, and none exists until the king appoints one.
 - Undead burst into pieces when killed. Only dead villagers rise, and all share one look.
 - Monsters are mostly small, wander in from off screen, and are never placed at the start.
 - Wheat counts for nothing until it is delivered. Its carrier chooses mill or brewhouse, and can throw but not strike.
 - Drunkards are not labeled until the king works out who they are.
-- Skill belongs to the job, not the person: changing jobs starts it over. Children never go in the stocks, and pelting does no harm.
+- Skill belongs to the job, not the person: changing jobs starts it over. Children never go in the stocks, and pelting does no harm. Stocks are free: there is always somewhere to send an offender, and only one stays standing once the extras are empty.
 - Fire put out in time leaves a building useless until mended with resources; too late and it is gone, and its ground is free. Children never catch fire.
+- Miller, baker and alewife are optional: without them the mill and brewhouse count wheat at once. Bread is never the only food.
 - Harvested wheat waits for a mill or brewhouse. It never counts at the storehouse.
 - The priest arrests only when the stocks are empty, about once a day, and leaves soldiers alone while a monster is about. The king can always pardon.
 - There is one dog at a time, and he stays. Fetching limbs outranks everything, even his own safety. He carries the pox but never catches it, and never rises as undead.

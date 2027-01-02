@@ -56,6 +56,7 @@ export const AISystem = {
     if (name === PRIORITIES.FOLLOW) return [scene?.village?.fans?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SERVE)  return [scene?.village?.stocks.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.JEER)   return [scene?.village?.stocks.targetFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.ESCORT) return [scene?.village?.stocks.escortFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DOUSE)  return [scene?.village?.fire?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DUTY)   return [scene?.village?.clergy?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.LISTEN) return [scene?.village?.clergy?.sermonFor(ent)].filter(Boolean);
@@ -206,6 +207,11 @@ export const AISystem = {
   deliver(ent, config, scene, store = null) {
     const obj = ent.drop();
     obj.hp = 0;
+    // A craftsman may want it to work on, rather than have it counted now
+    if (store && scene.village.trades?.take(store, obj)) {
+      scene.village.ale?.delivered(ent, store);
+      return;
+    }
     config.onDeliver({ ent, obj, scene, store });
     if (store) scene.village.ale?.delivered(ent, store);
   },
@@ -389,9 +395,14 @@ export const AISystem = {
 
       case PRIORITIES.SERVE:
         if (!target || scene?.village?.stocks.goalFor(ent) !== target) return false;
+        if (ent.sentence.guard) return scene.village.stocks.resist(ent, (a, b) => AISystem.approach(a, b));
         if (!touching) return AISystem.approach(ent, target);
         scene.village.stocks.lock(ent);
         return true;
+
+      case PRIORITIES.ESCORT:
+        if (!target || scene?.village?.stocks.escortFor(ent) !== target) return false;
+        return scene.village.stocks.escort(ent, target, touching, (a, b) => AISystem.approach(a, b));
 
       case PRIORITIES.JEER:
         if (!target || scene?.village?.stocks.targetFor(ent) !== target) return false;
@@ -426,10 +437,19 @@ export const AISystem = {
 
       // Stand off and shoot. Shots cross rows, so there is no need to close in.
       case PRIORITIES.VOLLEY:
-        if (!scene || ent.x < 0 || ent.x > SCREEN.WIDTH || !target.isAlive || target.e_type === 'SmartObj' || ent.isAlly(target) || !target.faction) return false;
+        if (!scene || ent.x < 0 || ent.x > SCREEN.WIDTH || !target.isAlive || target.e_type === 'SmartObj' || ent.isAlly(target) || (target.livestock && ent.faction === 'village')) return false;
+        // Raiders leave wild things be. The village shoots whatever is dangerous
+        if (!target.faction && !(ent.faction === 'village' && target.QP.includes(QP.IS_DANGEROUS))) return false;
         if (ent.ammo <= 0) return false;
         AISystem.stand(ent, target, ENTITY_STATES.ATTACK);
-        if (ent.tryAct() && ent.ammo--) scene.spawnProjectile(ent.shoots, ent, target);
+        if (ent.tryAct() && ent.ammo--) {
+          const shot = scene.spawnProjectile(ent.shoots, ent, target);
+          if (shot) {
+            shot.damage *= ent.damage;
+            // The village's arrows find their way past friends, unless the aim is off
+            if (ent.faction === 'village' && Math.random() >= ent.mishap) shot.spares = ent.faction;
+          }
+        }
         return true;
 
       case PRIORITIES.HUNT:

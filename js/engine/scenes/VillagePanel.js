@@ -14,6 +14,9 @@ const BUILD_H   = 38;
 const BUILD_Y   = SCREEN.HEIGHT - MARGIN - BUILD_H;
 const NOTICE_MS = 6000;
 
+// Opens beside the game, which holds still while its tab is out of sight
+export const openHelp = () => window.open('how-to-play.html', '_blank');
+
 // Column to the right of the map naming everyone in the village, with the Build
 // button at its foot. Selecting anyone, here or in the world, unrolls the order
 // scroll. News is spoken by the king, or shown under the resource bar if there is none.
@@ -45,6 +48,7 @@ export class VillagePanel {
     ));
 
     this._addBuild(LEFT + MARGIN, BUILD_Y, W, BUILD_H);
+    this._addHelp(22, VIEW.BAR / 2, 15);
 
     this.hint = this._text(LEFT + SCREEN.PANEL / 2, BUILD_Y - 8, 13, '#c8a84b').setOrigin(0.5, 1)
       .setAlign('center').setWordWrapWidth(W);
@@ -55,6 +59,12 @@ export class VillagePanel {
     this.build = this._button(x, y, w, h, () => this._toggleBuild(), 17);
     this.build.rect.setFillStyle(PALETTE.bloodRed);
     this.buildScroll = new BuildScroll(this.scene, this.village, VIEW.H - 4);
+  }
+
+  _addHelp(x, y, radius) {
+    const rect = this.scene.add.circle(x, y, radius, PALETTE.bloodRed).setStrokeStyle(2, PALETTE.sepia).setDepth(40);
+    rect.setInteractive({ cursor: 'pointer' }).on('pointerdown', openHelp);
+    this.help = { rect, text: this._text(x, y, radius + 4, '#f3eadb').setText('?').setOrigin(0.5).setDepth(41) };
   }
 
   _idleHint() { return 'Click a villager to give them a job.'; }

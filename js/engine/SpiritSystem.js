@@ -36,7 +36,7 @@ export class SpiritSystem {
     }
     if (!this.told) {
       this.told = true;
-      village.notify('The people are miserable. Some talk of leaving.');
+      village.notify('Your property is miserable. Some of it talks of leaving.');
     }
     if (villagers.length <= FEW || villagers.some(e => e.leaving) || Math.random() >= cfg.leave / DAY_TICKS) return;
     const able = villagers.filter(e => !e.isChild && !e.calling && !e.indoors && !e.sentence);

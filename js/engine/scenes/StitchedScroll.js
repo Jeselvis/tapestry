@@ -29,6 +29,9 @@ export class StitchedScroll {
     const columns   = Math.ceil(items.length / LINES) || 1;
     this.rowHeight  = rowHeight = Math.max(ROW_MIN, TOUCH ? Math.min(42, rowHeight) : rowHeight);
     this.lines      = Math.ceil(items.length / columns);
+    // A long list is squeezed rather than run off the bottom
+    const room      = bottomEdge - VIEW.BAR - 4 - ROLLER * 2 - HEADER - 6;
+    if (!TOUCH) this.rowHeight = rowHeight = Math.min(rowHeight, Math.floor(room / this.lines));
     this.extra      = (columns - 1) * (INNER_W + GUTTER);   // px the art is widened by
     this.width      = ROLL_W + this.extra;
     this.opened     = false;

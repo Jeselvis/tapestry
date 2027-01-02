@@ -248,6 +248,8 @@ export class Entity {
     // A calling with no art of its own can borrow another's, tinted
     this.skin  = { art: def.skins?.[0]?.art ?? type, names: this.skin?.names };
     this.tint  = def.tint ?? null;
+    this.shoots = def.shoots ?? null;
+    this.ammo   = def.ammo ?? Infinity;
     this.reach = def.reach ?? 0;
     this.mishap = def.mishap ?? 0;
     this.vaultChance = def.vault ?? 0;
@@ -257,7 +259,7 @@ export class Entity {
   }
 
   // Name of its sprite sheet
-  get art() { return this.garb?.art || (this.bare && this.skin?.bareArt) || (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
+  get art() { return this.garb?.art || (this.bare && this.skin?.bareArt) || this.uniform || (this.poxy && this.skin?.poxArt) || this.skin?.art || this.s_type; }
 
   // Width as drawn on its current row
   get drawnWidth() { return this.width * rowScale(this.layerIndex); }

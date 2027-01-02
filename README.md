@@ -10,14 +10,16 @@ Inspired by the Bayeux Tapestry and the opening animation of *Upstart Crow*.
 
 ## The game: Peasant
 
+New to it? Read [how to play](https://jeselvis.github.io/tapestry/how-to-play.html), or press **?** in the game.
+
 You are the king, and not a nice one. From your tower you order peasants about, buy buildings, and try to keep everyone fed while things wander in from the edge of the cloth to eat them.
 
 - **Give orders.** Click a villager, or their name on the right, and pick a job from the scroll.
 - **Leave them to it.** People get better at a job the longer they do it, and wear stars to show it. Give them a new one and they start over.
-- **Mind their mood.** High morale makes people work faster and draws settlers. Low morale makes them slack, then leave.
-- **Use the stocks.** Half a day of flying turnips cheers everyone up, sobers drunkards and cures the lovesick.
+- **Mind their mood.** High morale makes people work faster and draws in stray property. Low morale makes them slack, then leave.
+- **Use the stocks.** You start with one, and more are knocked up free whenever they are all taken, then pop out of existence when done with. A soldier, if one can be spared, ropes the offender and marches them there. Half a day of flying turnips cheers everyone up, sobers drunkards and cures the lovesick.
 - **Mind the torches.** Villagers light one at dusk, because without it they see only what is right in front of them. Torches start fires. Build wells, and mend what gets burnt by clicking it. A curfew (on the Build scroll) keeps people home at night.
-- **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit. Or hand him a pike instead: slower, but it strikes first, even past a neighbour. A green one may stab the neighbour instead, or catch the point in the ground and vault over it.
+- **Raise soldiers.** Any grown man can take up arms, but it is for life: every spear is one less farmer. The longer they serve, the harder they hit. Or a bow: arrows reach other rows, though a green archer may hit a neighbour. Or hand him a pike instead: slower, but it strikes first, even past a neighbour. A green one may stab the neighbour instead, or catch the point in the ground and vault over it.
 - **Appoint a bard.** He lifts spirits and calms the frightened. Satyrs love him too, which is a problem. So do some of the women, who stop working to follow him about, which is another.
 - **Mind their breath.** People run from danger and charge at enemies, but only for a short way. Then they are winded and have to walk, and so are most of the things chasing them.
 - **Hold on to your tunic.** A goat may eat the clothes off a grown villager, who scurries home behind a fig leaf to dress. He helps himself to wheat too.
@@ -32,12 +34,13 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Beware the rabbit.** From the third day, something out of the margins may hop in with a club. It is small, quick and very hard to hit. Beat it and it gives up a carrot, which is perfectly good to eat.
 - **Build a church, appoint a priest.** Sermons lift spirits, sober drunkards and cure the lovesick, and the dead he buries do not rise. He also arrests people for sins, real or invented, and he hates the bard.
 - **Grow wheat.** Farmers sow, tend, reap and carry it. It counts for nothing until it is delivered.
+- **Work the chain.** A miller turns wheat into flour, a baker turns flour into bread worth far more, and an alewife brews more ale. Some of them cheat; the stocks cure it.
 - **Bread or beer.** Each farmer chooses between the mill and the brewhouse. Some of them always choose beer.
 - **Cut wood, quarry stone.** Buy a woodlot and a quarry with gold, then send people to work them.
 - **Build.** Buy fields, hovels, storehouses, mills and brewhouses with wood and stone. Right-click or Esc cancels.
 - **Grow the village.** Send a man and a woman to a hovel. If nothing disturbs them, they come out with a child.
 - **Mind the pox.** It spreads by touch, including from loose limbs.
-- **Watch for sails.** Vikings come ashore from one side: axemen loot your stores and run, archers shoot from other rows, others throw their axes, and a berserker takes a lot of killing and may go for his own side. The richer and fuller the kingdom, the bigger the raid. Survivors sail home after a day. Catch a looter before he gets away and you get it all back. Or pay them to stay away.
+- **Watch for sails.** Vikings come ashore from one side: axemen loot your stores and run, throwing their spare axes from other rows, and a berserker takes a lot of killing and may go for his own side. The richer and fuller the kingdom, the bigger the raid. Survivors sail home after a day. Catch a looter before he gets away and you get it all back. Or pay them to stay away.
 - **Defend the tower.** If it falls, the game is over. Mend it from the Build scroll.
 
 It is cheerfully gory. Set `gore: 0` in `js/game/config.js` to turn that off.

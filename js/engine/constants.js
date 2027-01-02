@@ -181,6 +181,7 @@ export const PRIORITIES = {
   DRINK:      'DRINK',
   FOLLOW:     'FOLLOW',
   SERVE:      'SERVE',
+  ESCORT:     'ESCORT',
   JEER:       'JEER',
   LEAVE:      'LEAVE',
   DUTY:       'DUTY',

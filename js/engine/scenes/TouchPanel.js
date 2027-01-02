@@ -66,6 +66,9 @@ export class TouchPanel extends VillagePanel {
     this.folk = this._button(VIEW.W - BUTTONS_W + GAP, 4, BUTTONS_W - GAP * 2, VIEW.BAR - 8, () => this._list(!this.listed), 16);
     this._addBuild();
     this._addFullscreen();
+    // Beside the full-screen button, and hidden along with it
+    const before = this.full?.length ? 12 + FAB * 2 + 10 : 12;
+    this._addHelp(before + FAB * 0.7, VIEW.H - FAB - 12, FAB * 0.7);
 
     const free = VIEW.H - VIEW.BAR;
     this.sheet = scene.add.rectangle(0, VIEW.BAR, VIEW.W, free, PALETTE.ink, 0.72)
@@ -95,6 +98,8 @@ export class TouchPanel extends VillagePanel {
     if (placing && this.listed) this._list(false);
     super.update(delta);
     this.sheet.setVisible(this.listed);
+    const busy = this.listed || this.scroll.opened || !!this.buildScroll?.opened || !!placing;
+    for (const part of [this.help.rect, this.help.text]) part.setVisible(!busy);
     this.folk.text.setText(this.listed ? 'Close' : 'Folk');
     if (this.sells) {
       this.build.text.setText('⚒');

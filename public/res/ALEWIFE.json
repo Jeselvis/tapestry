@@ -1,0 +1,513 @@
+{
+  "frames": {
+    "ALEWIFE_IDLE_00": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_01": {
+      "frame": {
+        "x": 266,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_02": {
+      "frame": {
+        "x": 532,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_03": {
+      "frame": {
+        "x": 798,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_04": {
+      "frame": {
+        "x": 1064,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_05": {
+      "frame": {
+        "x": 1330,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_06": {
+      "frame": {
+        "x": 1596,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WALKING_07": {
+      "frame": {
+        "x": 1862,
+        "y": 186,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_00": {
+      "frame": {
+        "x": 0,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_01": {
+      "frame": {
+        "x": 266,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_02": {
+      "frame": {
+        "x": 532,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_03": {
+      "frame": {
+        "x": 798,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_04": {
+      "frame": {
+        "x": 1064,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_05": {
+      "frame": {
+        "x": 1330,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_06": {
+      "frame": {
+        "x": 1596,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_WORKING_07": {
+      "frame": {
+        "x": 1862,
+        "y": 372,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_00": {
+      "frame": {
+        "x": 0,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_01": {
+      "frame": {
+        "x": 266,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_02": {
+      "frame": {
+        "x": 532,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_03": {
+      "frame": {
+        "x": 798,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_04": {
+      "frame": {
+        "x": 1064,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_05": {
+      "frame": {
+        "x": 1330,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_06": {
+      "frame": {
+        "x": 1596,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    },
+    "ALEWIFE_DYING_07": {
+      "frame": {
+        "x": 1862,
+        "y": 558,
+        "w": 264,
+        "h": 184
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 264,
+        "h": 184
+      },
+      "sourceSize": {
+        "w": 264,
+        "h": 184
+      }
+    }
+  },
+  "meta": {
+    "app": "peasant-packer",
+    "image": "ALEWIFE.png",
+    "size": {
+      "w": 4096,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

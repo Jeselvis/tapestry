@@ -32,7 +32,7 @@ Possible shape: it spreads by watching rather than touching, so a crowd is the d
 
 ## Viking art
 
-All three raiders (axeman, berserker and archer) have their own sheets. Arrows and throwing axes in flight still need art.
+Both raiders (axeman and berserker) have their own sheets. Arrows and throwing axes in flight still need art.
 
 ## Battle of the bards
 
@@ -72,7 +72,7 @@ Creature art now loads during play, which makes the start quicker but saves no m
 
 ## Smaller things, not decided
 
-- **Miller and baker:** wheat becomes flour, flour becomes bread, and only bread feeds people.
+- **Trades follow-ups:** sails flung off in a gale, pelting the baker with short loaves, the goose stealing bread.
 - **More beer trouble:** hangovers, punch-ups, and satyrs who come for the brewhouse.
 - **An empty village:** everyone can die without the game ending, as long as the tower stands.
 - **Seasons and taxes:** a winter to survive, and a reason to hoard.

@@ -31,21 +31,22 @@ export class OrderScroll extends StitchedScroll {
     return { x: x / VIEW.K, y: y / VIEW.K };
   }
 
-  // Only those who carry wheat can be told where to take it
+  // Telling someone where to take a load only matters if their work could end up as ale
   _hauls(ent) {
-    return !ent.isChild && !ent.calling;
+    const made = this.village.jobs[ent.job]?.makes;
+    return !!made && this.village.buildings.some(b => b.isSound && b.yields?.[made]);
   }
 
   _justice(ent) {
     const { stocks } = this.village;
     if (ent.sentence) return { text: ent.locked ? 'Let them out' : 'Pardon', held: true, open: true };
-    const why = ent.isChild ? null : !stocks.all.length ? 'none built' : !stocks.free.length ? 'in use' : null;
+    const why = ent.isChild || stocks.spare ? null : !stocks.all.length ? 'none built' : !stocks.free.length ? 'in use' : null;
     return { text: why ? `Stocks, ${why}` : 'To the stocks!', held: false, open: stocks.canSentence(ent) };
   }
 
   heading() {
     const { selected } = this.village;
-    return { title: selected.knownDrunk ? `${selected.name}, drunkard` : selected.name, status: this.village.describe(selected) };
+    return { title: selected.knownDrunk ? `${selected.name}, drunkard` : selected.caught ? `${selected.name}, cheat` : selected.name, status: this.village.describe(selected) };
   }
 
   entry(job) {
@@ -54,16 +55,16 @@ export class OrderScroll extends StitchedScroll {
     if (job === ORDER && this.village.sacred?.hunts(selected)) return { text: 'Put down the spear!', held: false, open: true };
     if (job === ORDER && selected.devout) return { text: 'Hold on to them!', held: false, open: true };
     if (job === ORDER && selected.rapt) return { text: 'Back to work!', held: false, open: true };
-    if (job === ORDER && (selected.idol || !this.village.ale)) return { text: 'Back to work!', held: selected.scolded > 0, open: !!selected.idol };
-    if (job === ORDER) return { text: 'To the mill!', held: selected.millOrder > 0, open: this._hauls(selected) };
+    if (job === ORDER && (selected.idol || !this.village.ale || !this._hauls(selected))) return { text: 'Back to work!', held: selected.scolded > 0, open: !!selected.idol };
+    if (job === ORDER) return { text: 'To the mill!', held: selected.millOrder > 0, open: true };
     if (selected.devout) return { text: job ? this.village.jobs[job].label : 'No job', held: false, open: false };
     const held = selected.job === job;
     const { forLife, only } = this.village.jobs[job] ?? {};
     if (this.village.jobs[selected.job]?.forLife && !held) return { text: job ? this.village.jobs[job].label : 'No job', held, open: false };
     const free = job ? this.village.freeSlots(job, selected) : 1;
-    const { needs } = this.village.jobs[job] ?? {};
-    const missing = needs && !free && this.village.lacks(job) && `no ${this.village.cfg.buildings[needs].label.toLowerCase()}`;
-    const room = missing || (forLife && free ? 'for life' : only && !free ? `${only} only` : free ? `${free} free` : 'full');
+    const { needs, craft } = this.village.jobs[job] ?? {};
+    const missing = needs && !free && (craft ? !this.village.buildings.some(b => b.type === needs && b.isSound) : this.village.lacks(job)) && `no ${this.village.cfg.buildings[needs].label.toLowerCase()}`;
+    const room = missing || (forLife && free ? 'for life' : only && !free && selected.skin?.names !== only ? `${only} only` : free ? `${free} free` : 'full');
     const text = job ? `${this.village.jobs[job].label}${held ? '' : `, ${room}`}` : 'No job';
     return { text, held, open: held || free > 0 };
   }

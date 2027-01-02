@@ -100,7 +100,8 @@ export class ArtLoader {
     // Detailed art is drawn scaled down: smooth it instead of dropping pixels
     const def     = cfg.entityDefs[name];
     const wearers = Object.values(cfg.entityDefs).filter(d => d.skins?.some(s => s.art === name));
-    if ([def, ...wearers].some(d => d?.spriteScale)) smooth(name);
+    const uniform = Object.values(cfg.village?.jobs ?? {}).some(j => j.wears === name);
+    if (uniform || [def, ...wearers].some(d => d?.spriteScale)) smooth(name);
 
     const states = {};
     for (const key of textures.get(name).getFrameNames()) {

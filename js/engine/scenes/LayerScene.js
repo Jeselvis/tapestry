@@ -212,11 +212,12 @@ export class LayerScene extends Phaser.Scene {
         }
 
         // Change of looks: a new calling, caught the pox, was poisoned, or got over it
-        const changed = ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare || ent.garb !== ent.shownGarb;
+        const changed = ent.poxy !== ent.shownPox || ent.poisoned !== ent.shownVenom || ent.calling !== ent.shownCalling || ent.bare !== ent.shownBare || ent.garb !== ent.shownGarb || ent.uniform !== ent.shownUniform;
         // New clothes may still be on their way. Until then the old ones will do
         if (changed && !this.art.ready(ent.art)) this.art.request(ent.art);
         else if (changed) {
           ent.shownGarb  = ent.garb;
+          ent.shownUniform = ent.uniform;
           ent.shownBare  = ent.bare;
           ent.shownCalling = ent.calling;
           ent.shownPox   = ent.poxy;
@@ -394,10 +395,18 @@ export class LayerScene extends Phaser.Scene {
   }
 
   // Burned down: nothing is left but a black patch
-  clearBuilding(building) {
+  clearBuilding(building, scorch = true) {
     for (const plot of building.plots) for (const { sprite } of plot.plants) sprite.destroy();
-    for (const part of [building.sprite, building.front, building.gate, building.sails, building.sign]) part?.destroy();
-    this.fires?.scorch(building);
+    const parts = [building.sprite, building.front, building.gate, building.sails, building.stakeSprite, building.sign].filter(Boolean);
+    if (scorch) {
+      for (const part of parts) part.destroy();
+      this.fires?.scorch(building);
+      return;
+    }
+    // Bloop: a little swell, then down to nothing
+    for (const part of parts) {
+      this.tweens.add({ targets: part, scaleX: 0, scaleY: 0, duration: 300, ease: 'Back.easeIn', onComplete: () => part.destroy() });
+    }
   }
 
   // A click or tap on the map: choose a villager, or have a burnt building mended
@@ -561,7 +570,21 @@ export class LayerScene extends Phaser.Scene {
     this._renderGhost();
     this.king?.render();
     const g = this.villageMarks.clear();
+    // The rope the guard hauls on
+    for (const ent of this.village.villagers) {
+      const { guard, collared } = ent.sentence ?? {};
+      if (!collared || ent.locked || !ent.sprite || !guard.sprite) continue;
+      const waist = who => [who.sprite.x, who.sprite.y - 30 * rowScale(who.layerIndex)];   // follows them between rows
+      g.lineStyle(2, 0x7a5a3a, 1).lineBetween(...waist(guard), ...waist(ent));
+    }
     for (const building of this.village.buildings) {
+      // A sign hung out while the batch is fresh
+      if (building.fresh > 0 && !building.stakeSprite && this.textures.exists(building.stake)) {
+        const row = this.layers[building.layerIndex];
+        building.stakeSprite = this.add.image(building.x + building.drawnWidth, row.groundY, building.stake)
+          .setOrigin(0.6, 1).setScale(row.scale * 0.5).setDepth(rowDepth(building.layerIndex) - 0.019);
+      }
+      building.stakeSprite?.setVisible(building.fresh > 0 && building.isSound);
       if (building.sails) {
         // Idling in the breeze, whirling when grain comes in
         building.sails.angle += 0.25 + building.bustle * 4 + (this.wind?.force ?? 0) * 3;
@@ -937,6 +960,8 @@ export class LayerScene extends Phaser.Scene {
       sprite.play(`${art}_${ENTITY_STATES.ATTACK}`, true);
     } else if ([ENTITY_STATES.CHEER, ENTITY_STATES.SWOON, ENTITY_STATES.WEEP].includes(state) && this.anims.exists(`${art}_IDLE`)) {
       sprite.play(`${art}_IDLE`, true);
+    } else if (entity.uniform === art && this.anims.exists(`${art}_IDLE`)) {
+      sprite.play(`${art}_IDLE`, true);   // a work outfit has only a few poses
     }
   }
 

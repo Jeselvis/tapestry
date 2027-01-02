@@ -84,6 +84,15 @@ export class AleSystem {
 
   // ------------------------------------------------------------------ drinking
 
+  // A fresh batch: the drunkards have heard
+  fetch() {
+    for (const ent of this.village.villagers) if (ent.drunkard && !ent.thirst) this._thirst(ent, 1);
+  }
+
+  offer(ent, pints) {
+    this._thirst(ent, pints);
+  }
+
   // The door of the nearest brewhouse, for the thirsty, while the beer lasts
   tapFor(ent) {
     if (!ent.villager || !(ent.thirst > 0) || ent.carrying || this.kingdom.get('beer') < 1) return null;
