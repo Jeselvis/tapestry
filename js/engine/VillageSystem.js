@@ -447,7 +447,7 @@ export class VillageSystem {
     const pace = (this.spirits?.pace ?? 1) * this.practised(ent, 'pace');
     if (plot?.isGrowing) {
       const { crop } = ent.post.building;
-      plot.grow(pace * (1 - crop.untended) / crop.growTicks);
+      plot.grow(pace * (this.scene.rain?.growth ?? 1) * (1 - crop.untended) / crop.growTicks);
       return;
     }
     if ((ent.workDone += pace) < this._taskTicks(ent)) return;
@@ -604,7 +604,7 @@ export class VillageSystem {
 
     // Crops creep up on their own; tending them is much faster
     for (const { crop, plots } of this.buildings) {
-      for (const plot of plots) if (plot.isGrowing) plot.grow(crop.untended / crop.growTicks);
+      for (const plot of plots) if (plot.isGrowing) plot.grow(crop.untended * (this.scene.rain?.growth ?? 1) / crop.growTicks);
     }
     for (const [raider, raid] of this.raids) {
       if (--raid.ticks <= 0 || !raider.isAlive) this.raids.delete(raider);

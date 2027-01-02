@@ -1175,6 +1175,22 @@ export const GAME_CONFIG = {
     hat: { type: 'CAP', from: 0.55 },
   },
 
+  // Rain, from a drizzle to a downpour. Days throughout, except `quench`.
+  rain: {
+    first: 1.5, every: [1.5, 3.5], lasts: [0.2, 0.5],
+    peaks: [{ strength: 0.35, weight: 4 }, { strength: 0.65, weight: 4 }, { strength: 1, weight: 2 }],
+    stages: [
+      { from: 0.1, says: 'It is raining. The wheat is delighted.' },
+      { from: 0.8, says: 'A downpour! Torches give up.', mood: 'weep' },
+    ],
+    over: 'The rain has stopped.',
+    grow: 1.5,     // wheat grows this much faster again in a downpour
+    quench: 500,   // ticks for a downpour to put out a full blaze
+    snuffs: 0.5,   // strength that puts torches out
+    welcome: 2,    // morale when it sets in
+    dreary: 0.5, gloom: 14,   // harder than this, morale drips away
+  },
+
   // Spreads by touch: from the sick, their corpses and their loose limbs
   pox: { startChance: 0.1, spread: 0.1, days: 1, deathChance: 0.3 },
 

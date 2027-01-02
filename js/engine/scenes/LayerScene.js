@@ -10,6 +10,8 @@ import { FireFigure } from '../FireFigure.js';
 import { GoreSystem } from '../GoreSystem.js';
 import { VillageSystem } from '../VillageSystem.js';
 import { PoxSystem } from '../PoxSystem.js';
+import { RainSystem } from '../RainSystem.js';
+import { RainFigure } from '../RainFigure.js';
 import { WindSystem } from '../WindSystem.js';
 import { WindFigure } from '../WindFigure.js';
 import { SkyFigure } from '../SkyFigure.js';
@@ -53,6 +55,8 @@ export class LayerScene extends Phaser.Scene {
     this.sky = new SkyFigure(this);
     this.wind = cfg.wind ? new WindSystem(this, cfg.wind) : null;
     this.gale = this.wind && new WindFigure(this, this.wind);
+    this.rain    = cfg.rain ? new RainSystem(this, cfg.rain) : null;
+    this.shower  = this.rain && new RainFigure(this, this.rain);
     this.fires = this.village?.fire ? new FireFigure(this, this.village) : null;
     this.touch = TOUCH && this.village ? new TouchControls(this, this.village) : null;
     this._wireEvents();
@@ -145,6 +149,7 @@ export class LayerScene extends Phaser.Scene {
     }
     this._deathTosses();
     this.wind?.tick();
+    this.rain?.tick();
     this.gore.tick();
     this._removeGone();
     this._moveBetweenRows();
@@ -176,6 +181,7 @@ export class LayerScene extends Phaser.Scene {
   _render(delta = 0) {
     this.sky.render(this.timeOfDay, delta);
     this.gale?.render(delta);
+    this.shower?.render(delta);
     for (const b of this.village.buildings) {
       // A burst gate swings half out of sight
       if (b.gate) b.gate.setCrop(0, 0, b.gate.width * (b.gateOpen > 0 ? 0.47 : 1), b.gate.height);

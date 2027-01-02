@@ -37,6 +37,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
 | `PenSystem.js` | the corral: catching, leading and keeping animals, and breakouts |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
+| `WindSystem.js`, `RainSystem.js` | weather; `WindFigure.js` and `RainFigure.js` draw it |
 | `Vault.js` | the long-weapon pole vault |
 | `Plunder.js` | raiders looting stores and getting away |
 | `SacredSystem.js` | the white stag: visits, the king's order, hunts and escapes, bad luck after killing him |

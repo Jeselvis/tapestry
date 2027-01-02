@@ -331,6 +331,17 @@ Things in the air hit whoever is in their row, stop at walls over 40 px tall, an
 
 The faces are `sky_wind_asleep`, `_puffing`, `_straining` and `_furious`.
 
+### 3k-4. Rain
+
+`rain` in the config makes it rain every few days, from a drizzle (near 0) to a downpour (1). Leave it out for none. `first`, `every` and `lasts` are in days; `peaks` is how hard it can fall, and how often. `stages` works as for wind (`from`, `says`, `mood`), with `over` when it stops.
+
+- `grow`: crops grow `1 + grow × strength` times as fast.
+- `quench`: ticks a downpour takes to put out a full blaze. Wet buildings also catch and spread fire less.
+- `snuffs`: strength that puts out torches and burning people, and stops torches being lit.
+- `welcome`: morale gained when rain sets in. `gloom`: morale lost per day of rain, times its strength, while it is stronger than `dreary`.
+
+Wind slants the rain. To start it from code, call `scene.rain.pour(strength)`.
+
 ### 3l. The sky
 
 Sun and moon ride a wheel behind the hills, once round per day, the moon up for the second half. Each has four faces, images `sky_sun_<mood>` and `sky_moon_<mood>`: `calm`, `laugh`, `horror`, `weep`. Call `scene.sky.react('horror', { ticks, weight, x })` from any handler to make them react; a heavier `weight` interrupts a lighter one, and the moon looks towards `x`. `scene.sky.sendComet()` sends a comet across; `omen: true` on a wanderer type does it when one arrives. Scenery images: `sky_hills`, `sky_cloud_1`, `sky_cloud_2`, `sky_star`, `sky_comet`. Without the art, only the sky's color changes.
@@ -760,6 +771,8 @@ js/engine/
   GoreSystem.js         blood
   WindSystem.js         gusts, what they shift, and who gets hit
   WindFigure.js         the wind's face, and threads of breath
+  RainSystem.js         when it rains, and what that puts out
+  RainFigure.js         threads of rain and splashes
   ProjectileSystem.js   arrows and thrown things
   KingFigure.js         the king's poses
   SkyFigure.js          sun, moon, hills, comet

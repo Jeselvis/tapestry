@@ -56,9 +56,10 @@ export class FireSystem {
   // How readily a building would catch now. A field is only as dry as its wheat.
   tinder(building) {
     if (building.fire > 0 || building.broken) return 0;
-    if (!building.crop) return building.burns;
+    const wet = 1 - 0.8 * (this.village.scene.rain?.strength ?? 0);   // sodden things catch badly
+    if (!building.crop) return building.burns * wet;
     const dry = building.plots.map(p => (p.growth === null ? 0 : p.growth < 1 ? 0.4 * p.growth : 1));
-    return building.burns * dry.reduce((a, b) => a + b, 0) / dry.length;
+    return wet * building.burns * dry.reduce((a, b) => a + b, 0) / dry.length;
   }
 
   ignite(building, news = `The ${building.label.toLowerCase()} is on fire!`) {
@@ -188,6 +189,14 @@ export class FireSystem {
     building.fire  = Math.min(1, building.fire + 1 / FIRE.GROW);
     building.char += building.fire / FIRE.DEVOUR;
     if (building.splash > 0) building.splash--;
+    const { rain } = this.village.scene;
+    if (rain?.strength) {
+      building.fire -= rain.strength / rain.cfg.quench;
+      if (building.fire <= 0) {
+        this._quench(building);
+        return;
+      }
+    }
     if (building.fire > 0.3) for (const plot of building.plots) plot.growth = null;
     if (building.char >= 1) {
       this._lose(building);

@@ -56,7 +56,7 @@ Possible shape: it flies in from off stage, on a later day than the griffin, and
 
 Stitched weather that blows across the cloth and changes what the village can do. The sun and moon already have opinions; this gives them something to do about it.
 
-- [ ] **Rain:** slanting blue threads. Wheat grows faster, and fires and torches go out.
+- [x] **Rain:** in: slanting blue threads, faster wheat, and fires and torches go out. Still to do: puddles, and people running for cover.
 - [ ] **Storm:** lightning can set a building alight, and frightens animals out of the corral.
 - [x] **Wind:** in, from a breeze to a gale, with a face in the sky. Still to do: cloth, flags and smoke that blow about, and a hat chase.
 - [ ] **Fog:** everyone sees less, so monsters and sails are close before anyone notices.
