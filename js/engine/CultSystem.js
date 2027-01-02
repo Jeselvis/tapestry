@@ -42,6 +42,7 @@ export class CultSystem {
     for (const ent of this.village.villagers) if (ent.holding) this._keepHold(ent);
     this._sober();
     if (!this.leader) {
+      if (!this.village.villagers.length) return;   // nobody to preach to
       // He likes to arrive in the morning, and not while something holier is about
       if (--this.next <= 0 && this.village.scene.timeOfDay < 0.15 && !this.village.sacred?.beast) this.arrive();
       return;

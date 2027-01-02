@@ -7,6 +7,7 @@ import { PenSystem } from './PenSystem.js';
 import { CultSystem } from './CultSystem.js';
 import { SacredSystem } from './SacredSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
+import { SolitudeSystem } from './SolitudeSystem.js';
 import { StocksSystem } from './StocksSystem.js';
 import { TradeSystem } from './TradeSystem.js';
 import { ENTITY_STATES, LAYERS, PRIORITIES, BOOT, DIRECTIONS, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
@@ -185,6 +186,7 @@ export class VillageSystem {
     this.spirits   = cfg.spirits ? new SpiritSystem(this, cfg.spirits) : null;
     this.sacred    = cfg.sacred ? new SacredSystem(this, cfg.sacred) : null;
     this.cult      = cfg.cult ? new CultSystem(this, cfg.cult) : null;
+    this.solitude  = cfg.solitude ? new SolitudeSystem(this, cfg.solitude) : null;
     this.selected  = null;
     this.selection = null;   // { x, y }: a new object for every selection
     this.notices   = [];     // newest last: { text, id }
@@ -690,6 +692,7 @@ export class VillageSystem {
     this._counted = this.villagers.length;
     if (kingdom.get('population') !== this._counted) kingdom.set('population', this._counted);
     this.spirits?.tick();
+    this.solitude?.tick();
   }
 
   // Out of a job

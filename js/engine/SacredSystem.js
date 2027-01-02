@@ -37,7 +37,7 @@ export class SacredSystem {
   tick() {
     if (this.wrath > 0) this._misfortune();
     if (this.beast) this._watch();
-    else if (--this.next <= 0) this.arrive();
+    else if (this.village.villagers.length && --this.next <= 0) this.arrive();   // not to an empty village
   }
 
   arrive() {

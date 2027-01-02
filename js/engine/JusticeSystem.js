@@ -177,7 +177,7 @@ export class JusticeSystem {
   _stocks({ accused, hoard }) {
     this._fetchOut(accused);
     if (hoard) accused.keepsakes = [];
-    this.village.notify(this.village.stocks.sentence(accused) ? `To the stocks with ${accused.name}!` : `${accused.name} is nowhere to be found.`);
+    this.village.notify(this.village.stocks.sentence(accused) ? `To the stocks with ${accused.name}!` : this.village.stocks.forbidden ? 'You promised. No stocks.' : `${accused.name} is nowhere to be found.`);
   }
 
   _banish({ accused }) {

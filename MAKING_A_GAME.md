@@ -232,6 +232,7 @@ Optional. Leave `village` out of the config and none of this runs.
 - `needs: 'CHURCH'` on a job means one such building per worker.
 - `clergy: { cheer, most, burial, grave, hates, crimes, inventions }` on a job makes a priest. Once a day he preaches at his church: `cheer` is morale per listener, up to `most`. He buries dead villagers for `burial` morale each and leaves a `grave` object. He denounces whoever holds the job he `hates`, and in time demands the stocks for them. When the stocks are empty he charges someone he can see: `crimes` names each offence (`lute`, `drunk`, `swoon`, `greed`, `heads`, `sloth`), worst first, and `inventions` are used when nobody has sinned for two days. His creature needs `DUTY` and `SERVE` priorities and `PREACHING` and `DENOUNCING` animations; villagers need `LISTEN`. Timings are `CLERGY` in `constants.js`.
 - `holds: { ticks, pelt, most }` on a building makes it the stocks. The king sends anyone but a child there from their scroll, for `ticks`. Creatures need a `SERVE` priority to go, and villagers a `JEER` one to throw things: `pelt` is the morale gained per hit, `most` the limit per prisoner. Images named `<building>_<sheet>`, such as `stocks_bard`, show who is locked in.
+- `village.solitude: { days, mutters, event, price, pay, again, bring, mercy, larder, spirits, sorry, truceOver, over }` decides what happens when the last villager is gone. Without it the king just rules nobody. He says the `mutters` over `days`, while monsters lose interest and leave. Then `event` is shown, whose choices carry `solitude`: `'terms'` (first time only; costs him `mercy.beer` of the beer, as a share, and the use of the stocks for `mercy.days`), `'pay'` (`price` gold, doubling each time, left out if he cannot afford it) or `'refuse'`. `bring` is how many come for each. They start with at least `larder` food and `spirits` morale. Refusing, or having no way to get anyone, shows `over: { label, description }` and ends the game.
 - `village.spirits: { slow, quick, low, high, leave, arrive }` gives morale its effects: working pace at 0 and 100 (1 at 50), the morale below which people leave and above which they come, and how many a day. Leavers need a `LEAVE` priority.
 - `village.ale: { drunkards, morale, dry, evening }` turns on drinking, once a building yields beer. Villagers with a `DRINK` priority drink at `evening` (0 to 1 through the day): `morale` gained per pint, `dry` lost for each one still thirsty at dawn. `drunkards` is the share of newcomers who always choose beer; heavy drinkers join them, and two dry days cure it. The order scroll offers "To the mill!" to those whose loads could go to a brewhouse, which drunkards obey for one day.
 - Beer is measured in `ent.pints`. From 0.5, a creature stops fleeing, and a villager attacks enemies that come close; from 2.5 it reels, works at half speed and misses a third of its blows (`ALE` in constants.js). `ale: true` on an object soaks whoever it is thrown at. Optional animations: `STAGGERING` and `DRINKING`. Carriers of a `STEIN` sip it, then drop it.
@@ -334,7 +335,7 @@ wind: {
 
 Each entry in `smartObjDefs` may have:
 
-- `weight`: the strength of wind that shifts it. Without one it never moves. Loose limbs weigh by size.
+- `weight`: the strength of wind that shifts it. Without one it never moves, and if it is also 24 px tall or more, it stops loose things like a wall and shelters what lies just behind it. Loose limbs weigh by size.
 - `called`: its name in the news. `prized: true` makes its loss news.
 
 Things in the air hit whoever is in their row, stop at walls over 40 px tall, and are gone for good past the edge. Carried things are safe. Wind also slows anyone walking into it, bends the speed of arrows, and makes fire spread faster downwind. To start one from code, call `scene.wind.blow(strength, direction)`; direction 1 blows to the right.
@@ -785,6 +786,7 @@ js/engine/
   FanSystem.js          a performer's admirers
   StocksSystem.js       prisoners and turnips
   SpiritSystem.js       what morale does
+  SolitudeSystem.js     what happens when everybody is gone
   ClergySystem.js       the priest
   FireSystem.js         night, torches, fire, mending, curfew
   FireFigure.js         draws them

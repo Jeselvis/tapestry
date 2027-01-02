@@ -44,6 +44,7 @@ You are the king, and not a nice one. From your tower you order peasants about, 
 - **Judge wisely.** Accusations come to you as a scroll: pardon, stocks, banish, or let the family decide. Mind who saw it and who only heard. Stories grow as they pass from mouth to mouth, settle on the wrong person, and often blame the goose. Judge badly and people stop telling you things. Some witnesses prefer a daily beer to justice, and families hold grudges: they will not work beside whoever did it, and children remember when they grow up.
 - **Mind the pox.** It spreads by touch, including from loose limbs.
 - **Watch for sails.** Vikings come ashore from one side: axemen loot your stores and run, throwing their spare axes from other rows, and a berserker takes a lot of killing and may go for his own side. The richer and fuller the kingdom, the bigger the raid. Survivors sail home after a day. Catch a looter before he gets away and you get it all back. Or pay them to stay away.
+- **Try not to run out of people.** If everyone dies, you get two days alone with your thoughts. Then a family turns up, and wants promises or gold. Your promises only work once, and the price doubles every time. Send them away, or have nothing to offer, and your reign is over.
 - **Defend the tower.** If it falls, the game is over. Mend it from the Build scroll.
 
 It is cheerfully gory. Set `gore: 0` in `js/game/config.js` to turn that off.

@@ -5,13 +5,15 @@ const DAY_TICKS = 5400;
 const RISE      = 1 / 1200;   // change in strength per tick, as it gets up or dies down
 const GRAVITY   = 0.16;
 const WALL      = 40;         // px tall: anything lower does not stop what is flying
+const ROCK      = 24;         // px tall: what no wind can shift is a wall too, if it is this big
+const NOOK      = 30;         // px: this close to a wall or behind a rock, things lie still
 const MAX_HATS  = 4;          // lost in one blow
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
 // Wind, from a breeze to a gale. It blows one way along the rows, in gusts. Loose things
 // have a `weight`, from 0 to 1: the strength of wind it takes to shift them. They tumble
-// along their row into whoever is in the way, pile up against walls, or leave the cloth
+// along their row into whoever is in the way, pile up against walls and rocks and lie still, or leave the cloth
 // for good. What is carried is safe. Rules only: WindFigure draws it.
 export class WindSystem {
   constructor(scene, cfg) {
@@ -122,14 +124,15 @@ export class WindSystem {
         if (obj.e_type !== 'SmartObj' || obj.gib || obj.isGone) continue;
         if (obj.carrier) this._settle(obj);
         else if (obj.blown) this._fly(obj, force);
-        else if (this._lifts(obj.weight, force)) obj.blown = this._launch(obj.weight);
+        else if (this._lifts(obj.weight, force) && !this._sheltered(obj.layerIndex, obj.x, obj.drawnWidth)) obj.blown = this._launch(obj.weight);
       }
     }
     for (const b of this.scene.gore.gibs.bodies) {
       if (b.owner || b.fading || b.eaten) continue;
       if (b.mode !== 'tumble') b.blown = null;
       if (b.blown) this._flyGib(b, force);
-      else if (b.mode === 'rest' && this._lifts(this._weigh(b), force)) {
+      else if (b.mode === 'rest' && this._lifts(this._weigh(b), force)
+        && !this._sheltered(b.row, b.x - b.w * rowScale(b.row) / 2, b.w * rowScale(b.row))) {
         b.blown = this._launch(this._weigh(b));
         b.mode  = 'tumble';
         b.vx    = b.blown.vx;
@@ -155,7 +158,7 @@ export class WindSystem {
 
   _fly(obj, force) {
     const b = obj.blown;
-    b.vx  = this._push(b.vx, b.weight, force);
+    if (!b.pinned) b.vx = this._push(b.vx, b.weight, force);
     b.vh -= GRAVITY;
     obj.loft = (obj.loft ?? 0) + b.vh;
     obj.tilt = (obj.tilt ?? 0) + b.vx * 3;
@@ -164,7 +167,7 @@ export class WindSystem {
     if (obj.loft <= 0) {
       obj.loft = 0;
       b.vx *= 0.8;
-      b.vh  = force > b.weight ? rand(0.8, 2.6) : b.vh < -1 ? -b.vh * 0.35 : 0;
+      b.vh  = force > b.weight && !b.pinned ? rand(0.8, 2.6) : b.vh < -1 ? -b.vh * 0.35 : 0;
     }
     if (obj.x + obj.drawnWidth < 0 || obj.x > SCREEN.WIDTH) {
       obj.hp = 0;
@@ -176,7 +179,7 @@ export class WindSystem {
   }
 
   _flyGib(b, force) {
-    b.vx = this._push(b.vx, b.blown.weight, force);
+    if (!b.blown.pinned) b.vx = this._push(b.vx, b.blown.weight, force);
     const width = b.w * rowScale(b.row);
     if (b.x <= 0 || b.x >= SCREEN.WIDTH) {
       b.eaten = true;
@@ -199,13 +202,32 @@ export class WindSystem {
     obj.tilt  = 0;
   }
 
+  // What stops loose things on a row: buildings, and rocks too heavy for any wind
+  _walls(row) {
+    const buildings = (this.scene.village?.buildings ?? []).filter(b => b.layerIndex === row && b.height > WALL && !b.plots.length && !b.pen);
+    const rocks     = this.scene.layers[row].entities.filter(o => o.e_type === 'SmartObj' && o.weight === Infinity
+      && o.height >= ROCK && !o.gib && !o.carrier && !o.isGone);
+    return { buildings, rocks };
+  }
+
+  // Blown up against something already, or lying behind a rock
+  _sheltered(row, x, width) {
+    const nook  = NOOK * rowScale(row);
+    const ahead = w => (this.dir > 0 ? w.x - x - width : x - w.x - w.drawnWidth);
+    const { buildings, rocks } = this._walls(row);
+    const near  = gap => gap > -width && gap < nook;
+    return [...buildings, ...rocks].some(w => near(ahead(w)))
+      || rocks.some(w => near(this.dir > 0 ? x - w.x - w.drawnWidth : w.x - x - width));
+  }
+
   // Walls stop it, and people feel it. Returns where it was stopped, or null.
   _meet(row, from, to, width, loft, blown, name, thing) {
     const right = blown.vx > 0;
-    const wall  = (this.scene.village?.buildings ?? []).find(b => b.layerIndex === row && b.height > WALL && !b.plots.length && !b.pen
-      && (right ? from + width <= b.x && to + width > b.x : from >= b.x + b.drawnWidth && to < b.x + b.drawnWidth));
+    const { buildings, rocks } = this._walls(row);
+    const wall  = [...buildings, ...rocks.filter(o => loft < o.height)].find(b => (right ? from + width <= b.x && to + width > b.x : from >= b.x + b.drawnWidth && to < b.x + b.drawnWidth));
     if (wall) {
-      blown.vx *= -0.25;
+      blown.vx *= -rand(0.15, 0.5);          // so that a pile spreads out
+      if (right === this.dir > 0) blown.pinned = true;   // the wind holds it there
       return right ? wall.x - width - 1 : wall.x + wall.drawnWidth + 1;   // just clear of it
     }
     for (const ent of this.scene.layers[row].entities) {

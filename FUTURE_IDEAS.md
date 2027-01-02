@@ -107,6 +107,14 @@ Each has one bad habit that runs into something already in the game. Ticked ones
 - [ ] One absurdly large turnip appears. People stop work to worship it, until a satyr eats it.
 - [ ] The priest has views. He denounces it as a false idol and arrests the worshippers ("It is a VEGETABLE."). If enough people gather, he changes his mind, declares it holy and claims he saw it first. When the satyr eats it, he preaches its funeral.
 
+## When everyone is dead
+
+The king is already left alone for two days, and then a family offers terms or takes money. Other things that could happen instead, or as well:
+
+- [ ] **The king comes down:** he has to farm his own turnips, badly and in full regalia, until somebody pities him. Needs new art of the king on foot.
+- [ ] **They come back:** the dead return as subjects. They work slowly, never eat and never complain, but bits fall off them. Undead are enemies now, so these would have to be told apart.
+- [ ] **The heir:** years pass under a dark sky. A new king takes the same tower, with the graves and ruins where the last one left them. Goes well with the saga.
+
 ## Miracles
 
 One of the happenings that come along during ordinary play, like the weather, the Lizard Prophet and the white stag. Now and then something holy happens, or something the priest says is holy. It draws a crowd and stops work, runs its course in a few days, and the village goes back to normal.

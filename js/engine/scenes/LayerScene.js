@@ -709,6 +709,9 @@ export class LayerScene extends Phaser.Scene {
   }
 
   // The next wanderer is on its way now
+  // Keep new monsters away for at least this many ticks
+  holdWanderers(ticks) { this.nextWanderer = Math.max(this.nextWanderer ?? 0, ticks); }
+
   hastenWanderer() { if (this.registry.get('config').wanderers) this.nextWanderer = 1; }
 
   _tickWanderers() {

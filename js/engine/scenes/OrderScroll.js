@@ -40,7 +40,7 @@ export class OrderScroll extends StitchedScroll {
   _justice(ent) {
     const { stocks } = this.village;
     if (ent.sentence) return { text: ent.locked ? 'Let them out' : 'Pardon', held: true, open: true };
-    const why = ent.isChild || stocks.spare ? null : !stocks.all.length ? 'none built' : !stocks.free.length ? 'in use' : null;
+    const why = stocks.forbidden ? 'you promised' : ent.isChild || stocks.spare ? null : !stocks.all.length ? 'none built' : !stocks.free.length ? 'in use' : null;
     return { text: why ? `Stocks, ${why}` : 'To the stocks!', held: false, open: stocks.canSentence(ent) };
   }
 

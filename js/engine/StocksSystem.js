@@ -22,8 +22,11 @@ export class StocksSystem {
     return Object.keys(this.village.cfg.buildings).find(t => this.village.cfg.buildings[t].holds?.raise) ?? null;
   }
 
+  // The king has given his word, for now
+  get forbidden() { return this.village.solitude?.truce > 0; }
+
   canSentence(ent) {
-    return !ent.sentence && !ent.isChild && !ent.indoors && ent.isAlive && (this.free.length > 0 || !!this.spare);
+    return !(this.forbidden && ent.villager) && !ent.sentence && !ent.isChild && !ent.indoors && ent.isAlive && (this.free.length > 0 || !!this.spare);
   }
 
   // Send someone to the nearest empty stocks. They walk there themselves.

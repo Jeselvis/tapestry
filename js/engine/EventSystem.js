@@ -32,7 +32,8 @@ export class EventSystem {
   }
 
   resolveChoice(eventId, choiceIndex) {
-    const def = this.eventDefs.find(e => e.id === eventId);
+    // As it was announced, which may not be as it was written
+    const def = this.pendingEvents.find(e => e.id === eventId) ?? this.eventDefs.find(e => e.id === eventId);
     if (!def) return;
     let choice = def.choices[choiceIndex];
     if (!choice) return;

@@ -226,13 +226,14 @@ export class HUDScene extends Phaser.Scene {
     });
   }
 
-  // The tower has fallen. The only way on is a fresh start.
-  showDefeat() {
+  // The tower has fallen, or `ending` has happened: { label, description }, where DAYS is how
+  // long he ruled. The only way on is a fresh start.
+  showDefeat(ending = null) {
     const days  = this.kingdom.get('day');
     const folk  = Math.floor(this.kingdom.get('population'));
     this._showScroll({
-      label:       'The Tower Has Fallen',
-      description: `The king is buried under his own battlements after ${days} ${days === 1 ? 'day' : 'days'} of rule. `
+      label:       ending?.label ?? 'The Tower Has Fallen',
+      description: ending?.description.replace('DAYS', `${days} ${days === 1 ? 'day' : 'days'}`) ?? `The king is buried under his own battlements after ${days} ${days === 1 ? 'day' : 'days'} of rule. `
         + `${folk || 'No'} ${folk === 1 ? 'soul remains' : 'souls remain'} in the village. They do not seem very upset.`,
       choices:     [{ label: 'Begin again' }],
       onChoose:    () => window.location.reload(),

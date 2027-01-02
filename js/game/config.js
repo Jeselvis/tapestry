@@ -194,6 +194,18 @@ EVENT_DEFS.push({
 // Somebody is accused of killing a neighbour. The description is whatever the accuser
 // says: see `village.conscience`
 EVENT_DEFS.push({
+  id: 'alone',
+  label: 'Somebody at the Gate',
+  description: 'A family, with a handcart. They know what happened to everyone else. They will stay, on terms: say sorry, pour them half thy beer, and put nobody in the stocks for seven days.',
+  weight: 0,
+  trigger: () => false,
+  spawn: [],
+  choices: [
+    { label: 'Agree to their terms',   cost: {}, outcome: 'nothing', solitude: 'terms' },
+    { label: 'Pay them instead',       cost: {}, outcome: 'nothing', solitude: 'pay' },
+    { label: 'A king does not haggle', cost: {}, outcome: 'nothing', solitude: 'refuse' },
+  ],
+}, {
   id: 'judgment',
   label: "The King's Judgment",
   description: '',
@@ -301,7 +313,7 @@ const GOALS = {
     if (ent.carrying) return scene?.village?.seat?.building.door ?? null;
     const far = o => Math.abs(o.x - ent.x) + Math.abs(o.layerIndex - ent.layerIndex) * 80;
     return scene?.layers.flatMap(l => l.entities)
-      .filter(o => o.gib && !o.presented && !o.carrier && !o.isGone && o.gib.mode === 'rest' && o.x > 30 && o.x < SCREEN.WIDTH - 80)
+      .filter(o => o.gib && ent.canPickUp(o) && !o.presented && !o.carrier && !o.isGone && o.gib.mode === 'rest' && o.x > 30 && o.x < SCREEN.WIDTH - 80)
       .sort((a, b) => far(a) - far(b))[0] ?? null;
   },
   // And whoever he has decided is his
@@ -385,7 +397,9 @@ const BEHAVIORS = {
 
   HEEL: ({ ent, target, AISystem, ENTITY_STATES }) => {
     if (ent.pal !== target || !target.isAlive) return false;
-    if (target.indoors || AISystem.beside(ent, target, 24)) return AISystem.stand(ent, target, ENTITY_STATES.IDLE);
+    // Sat down, he lets them get a little way off before he is up again
+    ent.sitting = target.indoors || AISystem.beside(ent, target, ent.sitting ? 75 : 24);
+    if (ent.sitting) return AISystem.stand(ent, target, ENTITY_STATES.IDLE);
     ent.hurry = !AISystem.beside(ent, target, 160);   // wait for me
     return AISystem.approach(ent, target);
   },
@@ -1345,6 +1359,27 @@ export const GAME_CONFIG = {
                  mischief: { every: [0.6, 1.4], ticks: 360, cross: 240 } },
     // Needs a building that yields beer. They drink at `evening`, 0 to 1 through the day.
     ale: { drunkards: 0.12, morale: 0.3, dry: 0.4, evening: 0.6 },
+    // Nobody left to rule
+    solitude: {
+      days: 2, event: 'alone', price: 150, bring: { terms: 3, pay: 4 },
+      mercy: { days: 7, beer: 0.5 }, larder: 30, spirits: 50,
+      mutters: [
+        'Farmer! ... Farmer? ... Anyone?',
+        'I have appointed a turnip Captain of the Guard. It is doing well.',
+        'I raised taxes this morning. I paid them. I resent it.',
+        'Has it always been this quiet?',
+        'The turnip and I are no longer speaking.',
+        'I think I see someone on the road! Act popular!',
+      ],
+      sorry: 'I am s... I am sss... I am SORRY. There. Who wants a job?',
+      truceOver: 'Seven days! The stocks are open again!',
+      pay: 'Pay them GOLD gold, and promise nothing',
+      again: 'Another family at the gate. They have heard about the last lot, and the lot before that. Thy word is worth nothing now. They will take money.',
+      over: {
+        label: 'Long Live the King',
+        description: 'After DAYS of rule there is nobody left to say it. The tower still stands. At night a voice can be heard from the top, telling a turnip to sit up straight.',
+      },
+    },
     // Working pace at morale 0 and 100. Below `low` people leave; above `high`, if there
     // are beds, they come. `leave` and `arrive` are how many a day.
     spirits: { slow: 0.6, quick: 1.3, low: 25, high: 75, leave: 1, arrive: 0.5 },

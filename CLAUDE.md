@@ -33,6 +33,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `VillageSystem.js` | villagers, jobs, buildings, crops, families, king's tower |
 | `AleSystem.js`, `PoxSystem.js`, `FanSystem.js` | beer and drunkards; disease; the bard's admirers |
 | `StocksSystem.js`, `SpiritSystem.js` | prisoners and turnips; what morale does |
+| `SolitudeSystem.js` | the king with no subjects left: being alone, the family's terms, and the end |
 | `FireSystem.js`, `FireFigure.js` | night, torches, fire, mending, curfew; drawing them |
 | `ClergySystem.js` | the priest: sermons, burials, arrests, his feud with the bard |
 | `PenSystem.js` | the corral: catching, leading and keeping animals, and breakouts |
@@ -109,6 +110,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - The prophet wins over grown women only. Converts who follow him off the map are gone for good; anyone held until he is out of sight comes round. He is never named after, or said to be, a real person.
 - Wind shifts loose things, never people, and what it blows off the map is gone for good. It never hurts children.
 - The king is never told who killed a villager, or who has no conscience, until someone confesses or reports it. Judgment scrolls give the accuser's version, which may be wrong, and the game never says so outright. Witnesses weigh the circumstances; they do not follow a rule. Those without a conscience never target children or keep anything of theirs.
+- Losing every villager is not the end at once: the king is alone for two days, then can win a new family over with promises (once only) or gold (the price doubles each time). Refusing or being unable to pay ends the game.
 - Nothing in the game says that killing the white stag causes the bad luck. Only the village's killings count, and each makes it worse.
 
 ## Git
