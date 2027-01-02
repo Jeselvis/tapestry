@@ -226,7 +226,7 @@ export class StocksSystem {
       return;
     }
     if (--ent.sentence.ticks > 0) return;
-    const cures = [village.ale?.reform(ent), village.fans?.reform(ent), village.trades?.reform(ent)].filter(Boolean);
+    const cures = [village.ale?.reform(ent), village.fans?.reform(ent), village.trades?.reform(ent), village.conscience?.reform(ent)].filter(Boolean);
     this.release(ent);
     village.notify(`${ent.name} is out of the stocks${cures.length ? `, ${cures.join(' and ')}` : ''}.`);
   }

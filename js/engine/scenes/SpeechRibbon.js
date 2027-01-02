@@ -8,6 +8,21 @@ const WRAP  = 300;
 const PAD   = { X: 20, Y: 7 };
 const NOTCH = 11;    // depth of the swallowtail ends
 
+// A linen ribbon with swallowtail ends and a stitched hem
+export function weaveRibbon(g, x, y, w, h) {
+  const mid = y + h / 2;
+  const outline = [
+    { x, y }, { x: x + w, y }, { x: x + w - NOTCH, y: mid }, { x: x + w, y: y + h }, { x, y: y + h }, { x: x + NOTCH, y: mid },
+  ];
+  g.fillStyle(STITCH.linen, 1).fillPoints(outline, true);
+  g.lineStyle(2, STITCH.navy, 1).strokePoints(outline, true, true);
+  g.lineStyle(1, STITCH.terracotta, 0.9);
+  for (let px = x + 9; px < x + w - 12; px += 7) {
+    g.lineBetween(px, y + 3.5, px + 4, y + 3.5);
+    g.lineBetween(px, y + h - 3.5, px + 4, y + h - 3.5);
+  }
+}
+
 // The king's words on a linen ribbon, unfurled from his mouth
 export class SpeechRibbon {
   constructor(scene, seat) {
@@ -40,22 +55,12 @@ export class SpeechRibbon {
   // ------------------------------------------------------------------ private
 
   _weave(x, y, w, h, mouthX, mouthY, facing) {
-    const mid  = y + h / 2;
     const near = facing > 0 ? x : x + w;
     const g    = this.cloth.clear();
 
     // Thread from his lips, clear of his head if he turns away
     if (!TOUCH) g.lineStyle(2, STITCH.terracotta, 1).lineBetween(mouthX, mouthY, near + facing * NOTCH, Math.min(y + h - 6, mouthY));
 
-    const outline = [
-      { x, y }, { x: x + w, y }, { x: x + w - NOTCH, y: mid }, { x: x + w, y: y + h }, { x, y: y + h }, { x: x + NOTCH, y: mid },
-    ];
-    g.fillStyle(STITCH.linen, 1).fillPoints(outline, true);
-    g.lineStyle(2, STITCH.navy, 1).strokePoints(outline, true, true);
-    g.lineStyle(1, STITCH.terracotta, 0.9);
-    for (let px = x + 9; px < x + w - 12; px += 7) {
-      g.lineBetween(px, y + 3.5, px + 4, y + 3.5);
-      g.lineBetween(px, y + h - 3.5, px + 4, y + h - 3.5);
-    }
+    weaveRibbon(g, x, y, w, h);
   }
 }

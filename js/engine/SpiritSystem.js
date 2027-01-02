@@ -27,7 +27,7 @@ export class SpiritSystem {
     const { village, morale, cfg } = this;
     const { villagers } = village;
     if (morale >= cfg.low) {
-      for (const ent of villagers) if (ent.leaving) this._stay(ent);
+      for (const ent of villagers) if (ent.leaving && !ent.banished) this._stay(ent);
       if (morale > cfg.low + 5) this.told = false;
       if (morale > cfg.high && villagers.length < village.beds && Math.random() < cfg.arrive / DAY_TICKS) {
         village.scene.kingdom.delta('population', 1);
@@ -42,11 +42,15 @@ export class SpiritSystem {
     const able = villagers.filter(e => !e.isChild && !e.calling && !e.indoors && !e.sentence);
     const ent  = able[Math.floor(Math.random() * able.length)];
     if (!ent) return;
-    const right = ent.x > SCREEN.WIDTH / 2;
-    ent.leaving = { layerIndex: ent.layerIndex, x: right ? SCREEN.WIDTH - 12 : 2, drawnWidth: 10, isBetweenRows: false, QP: [] };
-    ent.drop();
-    ent.lookAgain();
+    this._send(ent);
     village.notify(`${ent.name} has had enough and is leaving!`);
+  }
+
+  // By order of the king, whatever the mood
+  banish(ent) {
+    ent.banished = true;
+    this._send(ent);
+    this.village.notify(`${ent.name} is banished.`);
   }
 
   // Over the edge of the cloth and away
@@ -55,6 +59,13 @@ export class SpiritSystem {
     village.dismiss(ent);
     ent.departed = true;
     village.notify(`${ent.name} is gone for good.`);
+  }
+
+  _send(ent) {
+    const right = ent.x > SCREEN.WIDTH / 2;
+    ent.leaving = { layerIndex: ent.layerIndex, x: right ? SCREEN.WIDTH - 12 : 2, drawnWidth: 10, isBetweenRows: false, QP: [] };
+    ent.drop();
+    ent.lookAgain();
   }
 
   _stay(ent) {

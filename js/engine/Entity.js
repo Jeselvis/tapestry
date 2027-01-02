@@ -83,6 +83,28 @@ export class Entity {
     this.indoors  = null;      // building it is inside: unseen and untouchable
     this.maturity = 1;         // 0 newborn, 1 adult
     this.scared   = 0;         // ticks a child will keep hiding
+    // Accidents and what they leave behind, managed by ConscienceSystem
+    this.conscience = undefined;   // 0 to 1, once they live here
+    this.guilt     = 0;
+    this.deeds     = [];
+    this.keepsakes = [];
+    this.matter    = null;     // what they mean to do about it
+    this.murmur    = null;     // { words, ticks, left } said aloud
+    this.fret      = 0;        // ticks until it gets to them again
+    this.admiring  = 0;
+    this.tales     = [];       // what they have heard: see GossipSystem
+    this.chat      = 0;        // ticks until they pass something on again
+    this.grudges   = [];       // { against, victim, left }: see JusticeSystem
+    this.squeeze   = null;     // { by, deed, next }: who is being paid to keep quiet
+    this.banished  = false;
+    this.harmed    = null;     // { by, tool }: struck by one of their own
+    this.hitBy     = null;     // what the next blow is struck with, if thrown
+
+    this.cross    = 0;         // ticks too annoyed by a child to work
+    this.bored    = null;      // ticks of idleness until a child looks for mischief
+    this.visiting = null;      // building a child is about to walk into, unwelcome
+    this.shooed   = null;      // building it was last thrown out of
+    this.booted   = null;      // { ticks, dir } while flying out of the door
 
     // Beer, managed by AleSystem. Anyone can be drunk, but only villagers drink.
     this.pints      = 0;       // still in the blood
@@ -475,6 +497,8 @@ export class Entity {
       this.corpseHP -= amount;
       return;
     }
+    this.harmed = src && src !== this && src.villager && this.villager ? { by: src, tool: this.hitBy } : null;
+    this.hitBy  = null;
     this.currentHP -= amount;
     this.stopAct();
     if (this.carrying && Math.random() < DROP_CHANCE) this.drop();

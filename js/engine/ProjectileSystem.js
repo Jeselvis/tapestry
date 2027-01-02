@@ -1,4 +1,4 @@
-import { ENTITY_STATES, SCREEN, rowScale, rowDepth } from './constants.js';
+import { CHILD_RISK, ENTITY_STATES, SCREEN, rowScale, rowDepth } from './constants.js';
 
 let _pid = 0;
 
@@ -45,6 +45,7 @@ export const ProjectileSystem = {
     const proj = new Projectile(defName, def, sourceEntity.layerIndex, sourceEntity.x, dx, rowDrift, sourceEntity.id);
     proj.owner = sourceEntity;
     proj.spin  = def.spin;
+    proj.stray = Math.random() < CHILD_RISK;
     if (isEntity && dLayer === undefined) proj.targetLayer = target.layerIndex;
     return proj;
   },
@@ -131,6 +132,8 @@ export const ProjectileSystem = {
       for (const ent of layer.entities) {
         if (proj.mark && proj.mark !== ent) continue;
         if (proj.spares && (ent.faction === proj.spares || ent.livestock)) continue;
+        // People take care around their own children. It is not always enough
+        if (ent.isChild && !proj.stray && proj.owner && ent.isAlly(proj.owner)) continue;
         if (ent.id === proj.ownerId || ent.carrier || ent.isLitter || ent.indoors || ent.sacred) continue;
         if (ent.entState === ENTITY_STATES.DEAD || ent.entState === ENTITY_STATES.DYING) continue;
 

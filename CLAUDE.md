@@ -38,6 +38,8 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `PenSystem.js` | the corral: catching, leading and keeping animals, and breakouts |
 | `GibSystem.js`, `GoreSystem.js` | loose body parts; blood |
 | `WindSystem.js`, `RainSystem.js` | weather; `WindFigure.js` and `RainFigure.js` draw it |
+| `ConscienceSystem.js` | accidents between villagers: guilt, witnesses, blackmail, and the few who feel nothing |
+| `GossipSystem.js`, `JusticeSystem.js` | rumours and who gets blamed; the king's rulings, trust in him, and grudges |
 | `TradeSystem.js` | craftsmen: working on deliveries, and cheating |
 | `Vault.js` | the long-weapon pole vault |
 | `Plunder.js` | raiders looting stores and getting away |
@@ -55,6 +57,7 @@ There is no build step: the browser loads ES modules directly, and Phaser and th
 | `scenes/TouchControls.js`, `scenes/TouchPanel.js` | drag, pinch and tap on the map; the phone's name list and buttons |
 | `scenes/TouchSheet.js` | the phone's full-screen job and building pickers |
 | `scenes/SpeechRibbon.js` | the king's words, on a ribbon from his mouth |
+| `scenes/DoorRibbon.js` | ribbons of words on the map: shouted from a building, or said by a villager |
 | `scenes/StitchedScroll.js` | base of `OrderScroll` (jobs) and `BuildScroll` (buildings) |
 
 ## Rules the code relies on
@@ -87,7 +90,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 
 ## Decisions to keep
 
-- Children who are killed simply disappear: no blood, no body, no undead.
+- Children who are killed simply disappear: no blood, no body, no undead. The village's own throws and arrows nearly always miss them (`CHILD_RISK`): such accidents are possible, but rare.
 - Vikings fight at range with thrown axes. The archer is the village's own.
 - Soldiers, pikemen and archers are villagers who took the job: men only, for life, and they still eat. Two of the first villagers start as soldiers; no other fighters come free. The bard is a job on the same terms, and none exists until the king appoints one.
 - Undead burst into pieces when killed. Only dead villagers rise, and all share one look.
@@ -105,6 +108,7 @@ Originals go in `art/<NAME>/`, cut frames in `staging/<NAME>/<STATE>/`, and pack
 - Hunting the stag is about a coin flip with two soldiers. He escapes at the edge of the map once he has been chased for a while.
 - The prophet wins over grown women only. Converts who follow him off the map are gone for good; anyone held until he is out of sight comes round. He is never named after, or said to be, a real person.
 - Wind shifts loose things, never people, and what it blows off the map is gone for good. It never hurts children.
+- The king is never told who killed a villager, or who has no conscience, until someone confesses or reports it. Judgment scrolls give the accuser's version, which may be wrong, and the game never says so outright. Witnesses weigh the circumstances; they do not follow a rule. Those without a conscience never target children or keep anything of theirs.
 - Nothing in the game says that killing the white stag causes the bad luck. Only the village's killings count, and each makes it worse.
 
 ## Git

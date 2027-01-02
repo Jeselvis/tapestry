@@ -107,6 +107,32 @@ Each has one bad habit that runs into something already in the game. Ticked ones
 - [ ] One absurdly large turnip appears. People stop work to worship it, until a satyr eats it.
 - [ ] The priest has views. He denounces it as a false idol and arrests the worshippers ("It is a VEGETABLE."). If enough people gather, he changes his mind, declares it holy and claims he saw it first. When the satyr eats it, he preaches its funeral.
 
+## Miracles
+
+One of the happenings that come along during ordinary play, like the weather, the Lizard Prophet and the white stag. Now and then something holy happens, or something the priest says is holy. It draws a crowd and stops work, runs its course in a few days, and the village goes back to normal.
+
+Possible shape: one kind of happening with several versions, picked at random each time, so the player knows a miracle is coming but not which. It plays out on the map, with a scroll only where the king has a choice to make, such as the monks' fee.
+
+- [ ] **Surprise spring:** water bursts out of the ground, sometimes under a building or a sleeping drunkard. Drinking or bathing heals wounds and cures the pox. It dries up after a few days, sooner if the pig gets in.
+- [ ] **Blessed objects:** an ordinary thing starts to glow and does one small, real, silly miracle. A bucket that is never empty, but only of turnip soup. A hat that always blows back to its owner. A loaf nobody can finish. A holy chamber pot that puts out fires. The goat can eat any of them, and is then blessed himself.
+- [ ] **The saint's bone:** monks pass through with the "penis bone" of a saint on a velvet cushion, and people queue to kiss it. It lifts morale and may heal, for a fee. Men have no such bone, and it is plainly a walrus's. Nobody mentions this except the bard.
+    - The dog wants it more than he has ever wanted anything, and takes it to the king's tower with the other limbs.
+    - The king can pay the fee, drive the monks off, or steal it and draw pilgrims of his own.
+    - A second party of monks arrives with the same saint's other one.
+- [ ] **The priest:** he claims every miracle as his own work, charges for the spring, and arrests anyone who was healed without permission.
+
+**Open questions:** how often they come, whether one can overlap with another happening (a spring during a drought, monks arriving mid-sermon), whether they are pure chance or answer something (high morale, a good sermon, a desperate village), whether fakes do anything if people believe in them, and how healing works for people who are wounded but not sick.
+
+## More conscience
+
+Guilt, witnesses, gossip, judgment, blackmail, grudges and blaming the goose are in. Not built:
+
+- [ ] **Atonement:** the guilty step in front of something meant for someone else.
+- [ ] **Telling the priest:** he takes confession, and is not good at keeping it to himself.
+- [ ] The dog digs up the keepsakes and brings them to the king.
+- [ ] The goose hears what is being said about him.
+- [ ] Someone called a witch too often takes it up professionally.
+
 ## Shields anyone can pick up
 
 A shield is an object that drops when its owner dies, and anyone with a free hand can take it.

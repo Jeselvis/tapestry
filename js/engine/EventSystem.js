@@ -38,7 +38,10 @@ export class EventSystem {
     if (!choice) return;
     if (!this.kingdom.spend(choice.cost)) {
       choice = def.choices[def.unpaid];
-      if (!choice || !this.kingdom.spend(choice.cost)) return;
+      if (!choice || !this.kingdom.spend(choice.cost)) {   // nothing comes of it, but it is over
+        this.pendingEvents = this.pendingEvents.filter(e => e.id !== eventId);
+        return;
+      }
     }
     this.outcomes[choice.outcome]?.(this.kingdom);
     this._emitSpawns(choice.spawn);
@@ -61,10 +64,11 @@ export class EventSystem {
     return () => { this._choiceListeners = this._choiceListeners.filter(l => l !== cb); };
   }
 
-  // Show an event now, because something has happened rather than by chance
-  announce(eventId) {
+  // Show an event now, because something has happened rather than by chance. `details`
+  // replace parts of it, such as its `description`.
+  announce(eventId, details = {}) {
     const def = this.eventDefs.find(e => e.id === eventId);
-    if (def) this._fire(def);
+    if (def) this._fire({ ...def, ...details });
   }
 
   // A list, or a function of the kingdom that returns one

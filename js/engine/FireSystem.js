@@ -161,14 +161,14 @@ export class FireSystem {
 
   // Told to be indoors now? Not while there is a fire to fight.
   isKeptIn(ent) {
-    return this.curfew && this.isNight && !ent.isChild && !ent.calling && !ent.sentence && !ent.leaving && !ent.devout && !ent.holding
+    return ((this.curfew && this.isNight) || this.village.sheltering > 0) && !ent.isChild && !ent.calling && !ent.sentence && !ent.leaving && !ent.devout && !ent.holding
       && !ent.post?.building.family && !this.blazes.length;
   }
 
   describe(ent) {
     if (ent.burning > 0) return 'On fire!';
     if (ent.focus?.name === 'DOUSE') return ent.bucket ? 'Bringing water!' : ent.focus.target.building.water ? 'Fetching water!' : 'Fighting the fire!';
-    if (ent.indoors && ent.abed) return 'Home for the curfew';
+    if (ent.indoors && ent.abed) return this.village.sheltering > 0 ? 'Hiding at home' : 'Home for the curfew';
     return null;
   }
 

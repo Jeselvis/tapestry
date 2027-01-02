@@ -2,6 +2,7 @@ import { SCREEN, STITCH, LAYERS, PALETTE, ALE, DIRECTIONS, ENTITY_STATES, PRIORI
 import { TOUCH, VIEW, sharpenText } from '../device.js';
 import { Plunder } from '../Plunder.js';
 import { TouchControls } from './TouchControls.js';
+import { DoorRibbon } from './DoorRibbon.js';
 import { Entity, SmartObj } from '../Entity.js';
 import { AISystem } from '../AISystem.js';
 import { Kingdom } from '../Kingdom.js';
@@ -35,6 +36,7 @@ export class LayerScene extends Phaser.Scene {
     this.tickDebt    = 0;   // ms of game time not yet simulated
     this.projectiles = [];
     this.ambientTimers = [];
+    this.murmurs = new Map();   // villager -> ribbon
     this.nextWanderer  = null;   // ticks until monsters next wander in
   }
 
@@ -160,6 +162,7 @@ export class LayerScene extends Phaser.Scene {
         this.village.stocks.pelted(entity);
         continue;
       }
+      entity.hitBy = projectile.defName;
       entity.takeDamage(projectile.damage, projectile.owner);
       if (projectile.poxy) this.pox?.expose(entity);
       if (projectile.ale) this._soak(entity);
@@ -396,6 +399,7 @@ export class LayerScene extends Phaser.Scene {
 
   // Burned down: nothing is left but a black patch
   clearBuilding(building, scorch = true) {
+    building.ribbon?.destroy();
     for (const plot of building.plots) for (const { sprite } of plot.plants) sprite.destroy();
     const parts = [building.sprite, building.front, building.gate, building.sails, building.stakeSprite, building.sign].filter(Boolean);
     if (scorch) {
@@ -565,6 +569,38 @@ export class LayerScene extends Phaser.Scene {
     else sprite.clearTint();
   }
 
+  // What people are heard to say, and a little cloud over those with something on their mind
+  _renderMurmurs(g) {
+    const { villagers, conscience } = this.village;
+    if (!conscience) return;
+    const heard = ent => ent.murmur && !ent.indoors && ent.sprite && villagers.includes(ent);
+    for (const ent of villagers) {
+      if (heard(ent) && !this.murmurs.has(ent)) this.murmurs.set(ent, DoorRibbon.ofPerson(this, ent));
+      if (!ent.indoors && !ent.locked && ent.sprite && conscience.isTroubled(ent)) this._drawGloom(g, ent);
+    }
+    for (const [ent, ribbon] of this.murmurs) {
+      if (heard(ent)) ribbon.render();
+      else {
+        ribbon.destroy();
+        this.murmurs.delete(ent);
+      }
+    }
+  }
+
+  _drawGloom(g, ent) {
+    const { scale } = this.layers[ent.layerIndex];
+    const x = ent.x + ent.drawnWidth / 2;
+    const y = ent.sprite.y - (ent.height + (this.village.starsOf(ent) ? 32 : 18)) * scale;
+    const puffs = [[-9, 1, 6], [9, 1, 6], [0, -3, 8]];
+    for (const [dx, dy, r] of puffs) g.fillStyle(STITCH.navy, 1).fillCircle(x + dx * scale, y + dy * scale, (r + 1.8) * scale);
+    for (const [dx, dy, r] of puffs) g.fillStyle(0x8b97a0, 1).fillCircle(x + dx * scale, y + dy * scale, r * scale);
+    g.lineStyle(1.5, 0x5b7c99, 1);
+    for (let i = -1; i <= 1; i++) {
+      const fall = (this.time.now / 90 + i * 3 + 6) % 7;
+      g.lineBetween(x + i * 7 * scale, y + (8 + fall) * scale, x + (i * 7 - 1) * scale, y + (12 + fall) * scale);
+    }
+  }
+
   _renderVillage() {
     this._renderCrops();
     this._renderGhost();
@@ -591,6 +627,8 @@ export class LayerScene extends Phaser.Scene {
         building.bustle = Math.max(0, building.bustle - 0.005);
       }
       if (building.family) this._shake(building);
+      if (building.outcry) building.ribbon ??= DoorRibbon.ofBuilding(this, building);
+      building.ribbon?.render();
       if (building.holds) this._renderStocks(building);
       if (building.settled > 0) {
         const { groundY, scale } = this.layers[building.layerIndex];
@@ -621,6 +659,7 @@ export class LayerScene extends Phaser.Scene {
         this.nameTag.setPosition(ent.x + w / 2, top - (this.village.starsOf(ent) ? 20 * scale : 10)).setText(ent.name);
       }
     }
+    this._renderMurmurs(g);
     this.nameTag.setVisible(!!this.village.selected);
   }
 
@@ -764,9 +803,10 @@ export class LayerScene extends Phaser.Scene {
     if (ent.trophy) this._wearTrophies(ent, y, scale, row);
   }
 
-  // Turning over in the wind, about its middle
+  // Turning over in the air, about its middle
   _tumble(ent, y, scale) {
     const { sprite } = ent;
+    if (!ent.blownOnce) ent.stoodAt = [sprite.originX, sprite.originY];
     ent.blownOnce = true;
     sprite.setOrigin(0.5, 0.5).setAngle(ent.tilt)
       .setPosition(ent.x + ent.drawnWidth / 2, y - ent.loft * scale - sprite.displayHeight / 2);
@@ -774,7 +814,7 @@ export class LayerScene extends Phaser.Scene {
 
   _untumble(ent) {
     ent.blownOnce = false;
-    ent.sprite.setOrigin(0, 1).setAngle(0);
+    ent.sprite.setOrigin(...ent.stoodAt).setAngle(0);
   }
 
   // Things taken, stacked on the taker's head until it falls

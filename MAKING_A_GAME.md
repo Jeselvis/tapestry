@@ -128,6 +128,7 @@ smartObjDefs: {
 | `WORK` | do the assigned job, or carry goods to a store (villagers; see §3g) |
 | `DEFEND` | answer an alarm: fight crop raiders or whoever attacks the tower (see §3g) |
 | `HUNT` | go after the sacred beast, if ordered to or too drunk to care (see §3g) |
+| `CONSCIENCE` | after an accident: visit the grave, confess, or as a witness comfort, confront or tell the king (see §3g) |
 | `CULT` | follow a travelling preacher, hold on to someone who is, or chase him off (see §3g) |
 | `HIDE` | small children run into the nearest home (see §3g) |
 | `DRINK` | go for a beer in the evening, or when poisoned (see §3g) |
@@ -235,10 +236,18 @@ Optional. Leave `village` out of the config and none of this runs.
 - `village.ale: { drunkards, morale, dry, evening }` turns on drinking, once a building yields beer. Villagers with a `DRINK` priority drink at `evening` (0 to 1 through the day): `morale` gained per pint, `dry` lost for each one still thirsty at dawn. `drunkards` is the share of newcomers who always choose beer; heavy drinkers join them, and two dry days cure it. The order scroll offers "To the mill!" to those whose loads could go to a brewhouse, which drunkards obey for one day.
 - Beer is measured in `ent.pints`. From 0.5, a creature stops fleeing, and a villager attacks enemies that come close; from 2.5 it reels, works at half speed and misses a third of its blows (`ALE` in constants.js). `ale: true` on an object soaks whoever it is thrown at. Optional animations: `STAGGERING` and `DRINKING`. Carriers of a `STEIN` sip it, then drop it.
 - `sails: { art, height }` on a building turns an image about a hub `height` px above the ground, faster just after a delivery (the mill).
+- `village.conscience: { cold, accidents, keeps, keepsakes, words }` makes people live with the harm they do each other. Everyone is born with a hidden conscience; `cold` is the share with none. Someone who kills a neighbour by accident feels guilt, which fades slowly: they work slower, stop throwing things, drink, visit the grave, and may confess to the king. Up to two witnesses think it over, weighing whether there was a monster to aim at, whether the culprit was drunk, has done it before or looks sorry, and whether the victim was their child. Then they comfort, confront, tell the king or keep the secret. The cold feel nothing and work faster. Every `accidents` (`[min, max]` days) they may throw what they carry at a lone neighbour, never a child. They take one of `keepsakes` from the dead with a chance of `keeps`, and someone who sees them admiring it may tell the king. `words` are what is said: `sorry`, `mourn`, `comfort`, `confront`, `shrug`, `admire`, `deny`, `hush`, `blackmail`, `pay`; `NAME` is filled in. Time in the stocks clears guilt. Numbers are `CONSCIENCE` in constants.js, and `CHILD_RISK` is how often a throw can hit the village's own child. Leave it out to do without.
+  - **Accidents at work:** `accident` on a job with `makes` is the chance, per load, that it comes down on someone close by.
+  - **Gossip:** `tales` are the stages a story grows through as it passes between people standing close, from the truth to the absurd (`NAME`, `WHO` and `TOOL` are filled in). It may also move to the wrong person. Anyone who believes the third stage or worse keeps their distance. Culprits may blame `scapegoat`, a name that cannot be punished; `scapegoatSays` is the answer to each verdict. Numbers are `GOSSIP`.
+  - **Judgment:** accusations and confessions come up as the scroll `event`, with the accuser's version as its description. Its choices carry `verdict: 'pardon'`, `'stocks'`, `'banish'` or `'family'`. Punishing the innocent, pardoning the remorseless and banishing the sorry cost morale and trust, and people who do not trust the king stop reporting. Numbers are `JUSTICE`. Banishing needs `village.spirits`, and a `LEAVE` priority on everyone.
+  - **Blackmail:** needs `village.ale`. A witness with a weak conscience takes a beer a day to keep quiet, and talks when the beer runs out.
+  - **Grudges:** family, and sometimes a workmate, will not work beside someone they blame. Adults get over it; children do not until they are grown.
 - `village.deathMorale` is the morale lost when a villager dies.
 - `village.startingBuildings`: `{ type, layer, x }`, free. Creatures and projectiles ignore buildings.
 - Anything a villager carries goes to the nearest store, where `onDeliver` decides its worth. Until then it counts for nothing: a carrier cannot strike, only throw; each blow has a 50% chance (`DROP_CHANCE`) of knocking the load loose; and dying drops it, for anyone to pick up. `sturdy: true` on an object means it survives being thrown. Without a store it goes to the screen edge.
 - `family: { couple, ticks, food }` on a building with two `slots` makes it a home: one villager from each name group in `couple` meets at the door (`doorAt`, 0 to 1 across), and after `ticks` inside with no enemy near, a child is born for `food`. `houses` on buildings adds up to the population that births can reach.
+- `family.walkIn: { after, chance, ticks, words }` has children walk in on the couple. Once `after` (0 to 1) of the time inside has gone by, there is a `chance` that the nearest child heads for the door. Any child who gets in, including one fleeing a monster, is thrown out unharmed, while one of `words` hangs over the building on a ribbon for `ticks` (60 a second). A frightened child runs on to another home, or stays if there is none free. The couple carry on. Leave it out and children come and go unnoticed.
+- `village.childhood.mischief: { every, ticks, cross }` makes children pests. One with nothing to do gets bored after `every` (`[min, max]` days) and wanders into a building that has `shoos`, a list of things to shout, and somebody at work in it. They are thrown out unharmed, one of the `shoos` hangs over the building for `ticks`, and the worker is too cross to work for `cross` ticks. At the king's tower, he says it himself. Children do not do this at night or near a monster.
 - `village.childhood`: `ticks` to grow up, a newborn's share of adult `size`, `hp`, `damage` and `speed`, and `morale` per birth. Children take no jobs. While small, those with a `HIDE` priority run into the nearest home when an enemy is near. A child that dies just disappears.
 - `kingdom.rates`, per day: `foodPerFolk`, `goldPerFolk`, `starvation` (deaths while food is 0).
 
@@ -506,9 +515,11 @@ events: {
 }
 ```
 
+A choice can also carry `hunt: 'TYPE'`, which sends the village's fighters after every creature of that type, and `shelter: ticks`, which keeps everyone without a weapon indoors for a while (it needs `village.fire`). If the king cannot pay for a choice, the one numbered `unpaid` happens instead.
+
 An event can have up to four choices. A choice may also have its own `spawn` list, spawned when the player picks it.
 
-An event with `weight: 0` and `trigger: () => false` never comes up by chance, only when code calls `scene.eventSystem.announce(id)`. `scene.eventSystem.onChoice(({ choice }) => ...)` runs a function on every choice made, so a choice can carry extra fields of its own, such as the white stag's `order`.
+An event with `weight: 0` and `trigger: () => false` never comes up by chance, only when code calls `scene.eventSystem.announce(id, details)`, where `details` can replace parts of it, such as the `description`. `scene.eventSystem.onChoice(({ choice }) => ...)` runs a function on every choice made, so a choice can carry extra fields of its own, such as the white stag's `order`.
 
 **Kingdom methods available in triggers and outcomes:**
 
@@ -793,6 +804,9 @@ js/engine/
   SkyFigure.js          sun, moon, hills, comet
   Kingdom.js            resource model + drain logic
   EventSystem.js        weighted random events
+  ConscienceSystem.js   accidents, guilt and witnesses
+  GossipSystem.js       rumours
+  JusticeSystem.js      judgments and grudges
   scenes/
     BootScene.js        loads what the start needs, reads config from registry
     LayerScene.js       world, main loop, spawning, drawing
@@ -805,4 +819,5 @@ js/engine/
     OrderScroll.js      gives a villager a job
     BuildScroll.js      buys buildings, mends the tower
     SpeechRibbon.js     the king's words
+    DoorRibbon.js       words shouted from a building or said by a villager
 ```

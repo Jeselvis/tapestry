@@ -157,10 +157,40 @@ export const DROP_CHANCE = 0.5;
 // a child who sees one that close bolts for shelter and stays SCARED for a while.
 export const FAMILY = { THREAT: 200, SCARED: 300 };
 
+// Accidents between villagers, and living with them. Guilt runs 0 to 1: it SHOWS above
+// a point, HURT and DEATH add to it, a SECRET adds a little to a witness, RELIEF is what
+// a visit to the grave takes off, and it FADEs by so much a day. WITNESSES within SIGHT
+// px PONDER for some ticks, then have PATIENCE ticks to act. THROW is how near someone
+// must be for a cold-blooded "accident", and SLIP for a clumsy one at work; CAUGHT, the chance a keepsake is noticed.
+export const CONSCIENCE = {
+  SHOWS: 0.25, HURT: 0.15, DEATH: 0.8, SECRET: 0.3, RELIEF: 0.12, FADE: 0.08,
+  WITNESSES: 2, SIGHT: 260, PONDER: 420, PATIENCE: 2700, TALK: 300, THROW: 170, CAUGHT: 0.35,
+  SLIP: 110, GREEDY: 0.55, BLABS: 0.5, CRACKS: 0.25,   // a conscience below GREEDY may blackmail; CRACKS a day under it
+};
+
+// Tales pass between people within NEAR px, with a PAUSE of some ticks after each telling.
+// Each time there is a chance that it GROWS, or a MIXUP over who it was. The worse it is,
+// the likelier it is taken to the king (REPORT, by stage). Culprits with a conscience above HONEST do not DENY it, and
+// those above UPRIGHT may refuse to listen.
+export const GOSSIP = {
+  EVERY: 30, NEAR: 60, PAUSE: [500, 1200], LASTS: 13500, GROWS: 0.65, MIXUP: 0.1, REPORT: [0, 0.06, 0.18, 0.35],
+  HONEST: 0.7, DENY: 0.5, UPRIGHT: 0.9,
+};
+
+// How far people TRUST the king to judge, what a good or bad ruling does to it, and how
+// many ticks a GRUDGE lasts
+export const JUSTICE = { TRUST: 0.85, GAIN: 0.1, LOSE: 0.25, LOW: 0.4, GRUDGE: 32400 };
+
+// How often something thrown or shot by the village can hit one of its own children
+export const CHILD_RISK = 0.05;
+
+// A child thrown out of doors: TICKS in the air, px FAR and HIGH at full scale
+export const BOOT = { TICKS: 40, FAR: 80, HIGH: 45 };
+
 // The king keeps up his alarm for this many ticks after the last blow to his tower
 export const SIEGE_ALARM = 120;
 
-export const RAID = { BITE: 0.2, ALARM: 600, APPETITE: 0.3 };
+export const RAID = { BITE: 0.2, ALARM: 600, APPETITE: 0.3, HUNT: 3600 };   // HUNT: when the king sends soldiers after something
 
 export const PRIORITIES = {
   SURVIVAL:   'SURVIVAL',
@@ -177,6 +207,7 @@ export const PRIORITIES = {
   PLUNDER:    'PLUNDER',
   HUNT:       'HUNT',
   CULT:       'CULT',
+  CONSCIENCE: 'CONSCIENCE',
   VOLLEY:     'VOLLEY',
   DRINK:      'DRINK',
   FOLLOW:     'FOLLOW',

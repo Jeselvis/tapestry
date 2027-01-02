@@ -17,18 +17,28 @@ const warBand = kingdom => {
   ].map(party => ({ ...party, side: -1 }));
 };
 
+// Three wolves, and more as the village grows. From the right, over two rows
+const wolfPack = kingdom => {
+  const size = Math.min(5, 3 + Math.floor(kingdom.get('population') / 15));
+  return [
+    { type: 'WOLF', layer: 5, count: Math.ceil(size / 2),  side: 1 },
+    { type: 'WOLF', layer: 4, count: Math.floor(size / 2), side: 1 },
+  ];
+};
+
 const EVENT_DEFS = [
   {
     id: 'wolf_pack',
     label: 'Wolves at the Farmstead',
-    description: 'Howling echoes from the eastern fields. A pack of wolves circles the livestock pens.',
+    description: 'Howling from the eastern fields. Something thin and grey has noticed your animals, and it has brought its friends.',
     weight: 10,
     trigger: (k) => k.get('day') > 2,
-    spawn: [{ type: 'WYVERN', layer: 4, count: 2 }],
+    spawn: wolfPack,
+    unpaid: 2,
     choices: [
-      { label: 'Send the soldiers', cost: { gold: 15 }, outcome: 'guards_dispatched' },
-      { label: 'Warn the Peasants',cost: {},           outcome: 'peasants_warned'   },
-      { label: 'Leave them to it', cost: {},           outcome: 'livestock_lost'    },
+      { label: 'Send the soldiers (15 gold)',     cost: { gold: 15 }, outcome: 'nothing', hunt: 'WOLF' },
+      { label: 'Everyone indoors!',               cost: {},           outcome: 'nothing', shelter: 1800 },
+      { label: 'Leave them to it',                cost: {},           outcome: 'nothing' },
     ],
   },
   {
@@ -181,13 +191,28 @@ EVENT_DEFS.push({
   ],
 });
 
+// Somebody is accused of killing a neighbour. The description is whatever the accuser
+// says: see `village.conscience`
+EVENT_DEFS.push({
+  id: 'judgment',
+  label: "The King's Judgment",
+  description: '',
+  weight: 0,
+  trigger: () => false,
+  spawn: [],
+  unpaid: 0,
+  choices: [
+    { label: 'Pardon them',             cost: {}, outcome: 'nothing', verdict: 'pardon' },
+    { label: 'To the stocks!',          cost: {}, outcome: 'nothing', verdict: 'stocks' },
+    { label: 'Banish them',             cost: {}, outcome: 'nothing', verdict: 'banish' },
+    { label: 'Let the family decide',   cost: {}, outcome: 'nothing', verdict: 'family' },
+  ],
+});
+
 const EVENT_OUTCOMES = {
   fields_cleansed:    (k) => { k.set('filth', 0); k.delta('morale', 5); },
   satyrs_dine:        (k) => { k.set('filth', 0); k.delta('morale', -6); },
   filth_spreads:      (k) => { k.set('filth', 0); k.delta('population', -2); k.delta('morale', -12); },
-  guards_dispatched:  (k) => k.delta('morale', 8),
-  peasants_warned:    (k) => k.delta('morale', -5),
-  livestock_lost:     (k) => { k.delta('food', -15); k.delta('morale', -10); },
   morale_feast:       (k) => k.delta('morale', 20),
   food_stored:        (k) => k.delta('food', 25),
   trade_food:         (k) => k.delta('food', 30),
@@ -256,8 +281,21 @@ function onCorpseDecay({ ent, scene }) {
   }
 }
 
+// How many of its own kind, itself included, a wolf can count on
+const packAt = (ent, scene) => scene.layers.slice(Math.max(0, ent.layerIndex - 2), ent.layerIndex + 3).flatMap(l => l.entities)
+  .filter(e => e.s_type === ent.s_type && e.isAlive && Math.abs(e.x - ent.x) < 300).length;
+
 // Places a creature knows its way to, by priority name
 const GOALS = {
+  // The wolf announces himself, once, when he has everyone's attention
+  HOWL: ({ ent }) => (ent.howled || ent.x < 20 || ent.x + ent.drawnWidth > SCREEN.WIDTH - 20 ? null : ent),
+  // Then it is straight to the animals: loose ones first, or else the gate of their pen
+  PROWL: ({ ent, scene }) => {
+    const all = scene?.layers.flatMap(l => l.entities).filter(o => o.livestock && o.isAlive && !o.departed && !o.QP.includes('IS_BEAST')) ?? [];
+    const far = o => Math.abs(o.x - ent.x) + Math.abs(o.layerIndex - ent.layerIndex) * 80;
+    const loose = all.filter(o => !o.penned).sort((a, b) => far(a) - far(b))[0];
+    return loose ?? all.find(o => o.penned)?.penned.door ?? null;
+  },
   // The dog: any loose piece of anybody, however far off, and then the king's door
   FETCH: ({ ent, scene }) => {
     if (ent.carrying) return scene?.village?.seat?.building.door ?? null;
@@ -502,6 +540,44 @@ const BEHAVIORS = {
     return true;
   },
 
+  HOWL: ({ ent }) => {
+    ent.howling = (ent.howling ?? 0) + 1;
+    ent.entState = 'HOWLING';
+    ent.holdX    = true;
+    if (ent.howling < 120) return true;
+    ent.howled   = true;
+    ent.entState = 'WALKING';
+    return true;
+  },
+
+  PROWL: ({ ent, target, touching, AISystem, scene }) => {
+    ent.hurry = true;
+    if (!target.building) return target.isAlive && !target.penned && AISystem.chaseAndStrike(ent, target, touching);
+    if (!scene.village.pens?.inside(target.building).length) return false;
+    if (!touching) return AISystem.approach(ent, target);
+    scene.village.pens.burst(target.building, 'The wolves have opened the gate. Nobody knows who taught them.');
+    return true;
+  },
+
+  // Brave in company, and only towards people on their own in the dark. Never children
+  POUNCE: ({ ent, target, touching, AISystem, scene }) => {
+    if (!target.isAlive || !target.villager || target.isChild || target.calling || target.torch || packAt(ent, scene) < 2) return false;
+    return AISystem.chaseAndStrike(ent, target, touching);
+  },
+
+  // Geese, fire, and, for a wolf with no friends left, anyone with a spear
+  WOLF_DREAD: ({ ent, target, ENTITY_STATES, scene }) => {
+    if (!target.isAlive || target.s_type === ent.s_type) return false;
+    const gap   = Math.abs(target.x - ent.x);
+    const armed = target.faction === 'village' && target.calling && target.QP.includes('IS_DANGEROUS');
+    const scary = (target.QP.includes('IS_BEAST') && gap < 140) || (target.torch && gap < 80) || (armed && gap < 170 && packAt(ent, scene) < 2);
+    if (!scary) return false;
+    ent.turnAway(target);
+    ent.entState = ENTITY_STATES.WALK;
+    ent.hurry    = true;
+    return true;
+  },
+
   // The goose is a terror to every man, woman and child. Monsters are not impressed.
   BEAST_DREAD: ({ ent, target, ENTITY_STATES }) => {
     if (!target.isAlive || !target.QP.includes('IS_BEAST')) return false;
@@ -543,7 +619,7 @@ export const GAME_CONFIG = {
     'POXYMAN', 'POXYWOMAN', 'BARD', 'PRIEST', 'PIKEMAN',      // the first day: illness and new jobs
     'SATYR', 'DOG', 'GOAT', 'BAREMAN', 'BAREWOMAN', 'PIG', 'GOOSE', 'UNDEAD',
     'MILLER', 'BAKER', 'ALEWIFE',                             // trades
-    'KILLER_RABBIT', 'STAG', 'GRIFFIN', 'PROPHET', 'ACOLYTE',
+    'KILLER_RABBIT', 'WOLF', 'STAG', 'GRIFFIN', 'PROPHET', 'ACOLYTE',
     'ARCHER', 'VIKING_THROWER', 'BERSERKER', 'SNAIL', 'WYVERN',
   ],
 
@@ -633,6 +709,30 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.FOOD,       score: 2 },
         { name: PRIORITIES.SIEGE,      score: 1.5 },
         { name: PRIORITIES.GREED,      score: 1 },
+      ],
+    },
+    // Half starved and not very clever. Comes in a pack, for the animals: see wolfPack
+    WOLF: {
+      e_type: 'Entity',
+      QP: [QP.IS_DANGEROUS],
+      color: 0x5c5f66,
+      faction: 'wolves', called: 'wolf',
+      initHP: 3, maxHP: 3,
+      height: 33, width: 62, spriteScale: 0.38,
+      attackCooldown: 40,       // long enough for the whole snap
+      dyingTicks: 130, animFps: { WALKING: 10, ATTACKING: 9, HOWLING: 4, DYING: 4 },   // milks it
+      sight: 7, speed: 1,
+      run: { distance: 320, rest: 420 },
+      rowSight: 2, rowSpeed: 0.022,
+      stays: 4500,
+      diet: [QP.IS_CORPSE],
+      priorities: [
+        { name: 'WOLF_DREAD',     score: 20 },
+        { name: 'HOWL',           score: 10 },
+        { name: PRIORITIES.GRUDGE, score: 6 },
+        { name: 'PROWL',          score: 5 },
+        { name: PRIORITIES.FOOD,  score: 4.5 },
+        { name: 'POUNCE',         score: 4 },
       ],
     },
     // A pest: darts in, nips, flits off, steals what it can. One nip is nothing;
@@ -929,6 +1029,7 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SERVE,      score: 4.7 },   // the condemned
         { name: PRIORITIES.LEAVE,      score: 4.6 },   // the fed up
         { name: PRIORITIES.CULT,       score: 4.55 },  // the converted, and whoever holds on to them
+        { name: PRIORITIES.CONSCIENCE, score: 4.3 },   // after an accident
         { name: PRIORITIES.DRINK,      score: 4.2 },
         { name: PRIORITIES.JEER,       score: 4.15 },
         { name: PRIORITIES.LISTEN,     score: 4.12 },
@@ -961,6 +1062,8 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
         { name: PRIORITIES.CULT,       score: 3.85 },
+        { name: PRIORITIES.CONSCIENCE, score: 3.83 },
+        { name: PRIORITIES.LEAVE,      score: 4.6 },   // the banished
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -995,6 +1098,8 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.AGGRESSION, score: 4 },
         { name: PRIORITIES.HUNT,       score: 3.9 },   // the white stag, if so ordered or so drunk
         { name: PRIORITIES.CULT,       score: 3.85 },
+        { name: PRIORITIES.CONSCIENCE, score: 3.83 },
+        { name: PRIORITIES.LEAVE,      score: 4.6 },   // the banished
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -1024,6 +1129,8 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.VOLLEY,     score: 5 },
         { name: PRIORITIES.ESCORT,     score: 4.5 },
         { name: PRIORITIES.CULT,       score: 3.85 },
+        { name: PRIORITIES.CONSCIENCE, score: 3.83 },
+        { name: PRIORITIES.LEAVE,      score: 4.6 },   // the banished
         { name: PRIORITIES.SERVE,      score: 3.8 },
         { name: PRIORITIES.DOUSE,      score: 3.7 },
         { name: PRIORITIES.DRINK,      score: 3.5 },
@@ -1088,6 +1195,8 @@ export const GAME_CONFIG = {
         { name: PRIORITIES.SURVIVAL, score: 5 },
         { name: PRIORITIES.SERVE,    score: 4.7 },
         { name: PRIORITIES.DUTY,     score: 4 },
+        { name: PRIORITIES.CONSCIENCE, score: 4.2 },
+        { name: PRIORITIES.LEAVE,      score: 4.6 },
         { name: PRIORITIES.DRINK,    score: 3 },
       ],
     },
@@ -1112,6 +1221,8 @@ export const GAME_CONFIG = {
         { name: 'BEAST_DREAD',         score: 25 },
         { name: 'PERFORM',           score: 20 },
         { name: PRIORITIES.SERVE,    score: 5 },
+        { name: PRIORITIES.CONSCIENCE, score: 4.2 },
+        { name: PRIORITIES.LEAVE,      score: 4.6 },
         { name: PRIORITIES.DRINK,    score: 4 },
         { name: PRIORITIES.SURVIVAL, score: 1 },
       ],
@@ -1128,8 +1239,8 @@ export const GAME_CONFIG = {
     SKULL:      { e_type: 'SmartObj', weight: 0.6, burns: 0, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE],                     spriteScale: 0.5, hp: 2, height: 22, width: 30 },
     PLANT:      { e_type: 'SmartObj', weight: 0.38, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE, QP.IS_PRETTY],       spriteScale: 0.5, hp: 2, height: 34, width: 26 },
     CARROT:     { e_type: 'SmartObj', weight: 0.45, QP: [QP.IS_EDIBLE, QP.IS_CARRYABLE], color: 0xd67028, spriteScale: 1, hp: 2, height: 18, width: 34 },
-    ORE:        { e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
-    PEOPLEROCKS:{ e_type: 'SmartObj', burns: 0, QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
+    ORE:        { e_type: 'SmartObj', burns: 0, called: 'lump of ore', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 26, width: 31 },
+    PEOPLEROCKS:{ e_type: 'SmartObj', burns: 0, called: 'boulder', QP: [QP.IS_VALUABLE, QP.IS_CARRYABLE],                   spriteScale: 0.5, hp: 2, height: 42, width: 54 },
     STEIN:      { e_type: 'SmartObj', weight: 0.55, QP: [QP.IS_CARRYABLE], color: 0x8a5a2c, spriteScale: 0.34, ale: true, hp: 2, height: 18, width: 16 },
     MUG:        { e_type: 'SmartObj', weight: 0.5, QP: [QP.IS_CARRYABLE], color: 0x6b4a2a, spriteScale: 0.34, hp: 2, height: 14, width: 15 },
     // A hat blown off. Not worth picking up, unless you have a bare head, or are the goose
@@ -1228,17 +1339,52 @@ export const GAME_CONFIG = {
       ],
     },
     // A newborn's share of adult stats. Three days to grow up.
-    childhood: { ticks: 16200, size: 0.5, hp: 0.5, damage: 0.25, speed: 0.75, morale: 3 },
+    // Idle ones get bored `every` so many days, and wander into a building with `shoos`.
+    // Whoever works there shouts one of them for `ticks`, and is too `cross` to work.
+    childhood: { ticks: 16200, size: 0.5, hp: 0.5, damage: 0.25, speed: 0.75, morale: 3,
+                 mischief: { every: [0.6, 1.4], ticks: 360, cross: 240 } },
     // Needs a building that yields beer. They drink at `evening`, 0 to 1 through the day.
     ale: { drunkards: 0.12, morale: 0.3, dry: 0.4, evening: 0.6 },
     // Working pace at morale 0 and 100. Below `low` people leave; above `high`, if there
     // are beds, they come. `leave` and `arrive` are how many a day.
     spirits: { slow: 0.6, quick: 1.3, low: 25, high: 75, leave: 1, arrive: 0.5 },
+    // What people do after one of them kills another by accident. `cold` is the share born
+    // without a conscience: every few days (`accidents`) they have an accident of their own.
+    conscience: {
+      cold: 0.05, accidents: [3, 6], keeps: 0.6,
+      event: 'judgment', scapegoat: 'Le Petit Empereur',
+      // How a story grows in the telling. NAME did it to WHO, with a TOOL
+      tales: [
+        "It was NAME's TOOL that hit WHO. An accident.",
+        'NAME hit WHO with a TOOL.',
+        'NAME never could stand WHO.',
+        'NAME is a WITCH.',
+      ],
+      scapegoatSays: {
+        pardon: 'Le Petit Empereur has been pardoned. He does not accept.',
+        stocks: 'Nobody is willing to go and fetch the goose.',
+        banish: 'The goose has been told to leave. He has told you to leave.',
+        family: 'The family would rather not upset the goose.',
+      },
+      keepsakes: ['left shoe', 'good spoon', 'comb', 'favourite turnip', 'belt', 'Sunday hat'],
+      words: {
+        sorry:    ['Sorry, NAME!', 'Mind thyself, NAME!', 'I did not see thee, NAME!'],
+        mourn:    ['I am sorry, NAME.', 'It should have been me, NAME.', 'I brought thee a turnip, NAME.'],
+        comfort:  ['There was a monster, NAME. Anyone would have thrown it.', 'It was not thy fault, NAME.', 'Thou wert trying to save us, NAME.'],
+        confront: ['I saw what happened to NAME.', 'NAME had a name, you know.', 'Look me in the eye. NAME.'],
+        shrug:    ['Who?', 'Accidents happen.', 'NAME was very much in the way.'],
+        deny:     ['It was the goose.', 'Did anyone see that goose?', 'Terrible, what geese can do.'],
+        hush:     ['I do not listen to gossip.', 'Hast thou no work to do?'],
+        blackmail: ['I saw what happened to NAME. I am also very thirsty.', 'Poor NAME. Shall we discuss it over thy beer?'],
+        pay:      ['Here. Now hush, NAME.', 'Drink it and be quiet, NAME.'],
+        admire:   ['Hello again.', 'So well made.', 'Mine now.'],
+      },
+    },
     dread: ['IS_SNAIL'],        // nobody defends the fields against these
     jobs: {
       FARMER: { label: 'Farmer', color: 0x7a8f3a, workplace: 'FIELD', makes: 'GRAIN', training: { ticks: 21600, pace: 1.6 } },   // four days to master
-      WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900, training: { ticks: 21600, pace: 1.6 } },
-      QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200, training: { ticks: 21600, pace: 1.6 } },
+      WOODCUTTER: { label: 'Woodcutter', color: 0x6b4a2a, workplace: 'WOODLOT', makes: 'LOG', workTicks: 900, accident: 0.025, training: { ticks: 21600, pace: 1.6 } },
+      QUARRIER:   { label: 'Quarrier', color: 0x6f7f86, workplace: 'QUARRY', makes: 'STONE', workTicks: 1200, accident: 0.025, training: { ticks: 21600, pace: 1.6 } },
       // Optional trades. Each works on what is delivered to their building, and some cheat
       MILLER: { label: 'Miller', color: 0xbfae84, workplace: 'MILL', needs: 'MILL', only: 'men', wears: 'MILLER',
                 training: { ticks: 21600, pace: 1.6 },
@@ -1329,6 +1475,7 @@ export const GAME_CONFIG = {
       TOWER: {
         burns: 0,
         label: "King's tower", color: 0xb9a888, width: 90, height: 173, spriteScale: 0.5,
+        shoos: ['There is a CHILD in my tower!', 'It has licked the CROWN. Get it OUT!'],
         seat: { hp: 80, repair: { cost: { stone: 5 }, hp: 20 } },
       },
       FIELD: {
@@ -1348,18 +1495,24 @@ export const GAME_CONFIG = {
       // Without one, people can only beat at a fire with whatever is to hand
       WELL:       { label: 'Well', color: 0x7f8a8c, burns: 0, width: 38, height: 56, spriteScale: 0.5, water: true, cost: { wood: 5, stone: 15 } },
       // Bought with gold, so a village that runs out of wood can still recover
-      WOODLOT:    { burns: 1.2, label: 'Woodlot', color: 0x5f7a4a, width: 112, height: 120, spriteScale: 0.5, slots: 2, cost: { gold: 30 } },
-      QUARRY:     { burns: 0.1, label: 'Quarry', color: 0x7f8a8c, width: 109, height: 105, spriteScale: 0.5, slots: 2, cost: { gold: 40 } },
+      WOODLOT:    { burns: 1.2, label: 'Woodlot', color: 0x5f7a4a, width: 112, height: 120, spriteScale: 0.5, slots: 2, cost: { gold: 30 },
+                    shoos: ['That axe is not a toy!', 'Out from under the tree!'] },
+      QUARRY:     { burns: 0.1, label: 'Quarry', color: 0x7f8a8c, width: 109, height: 105, spriteScale: 0.5, slots: 2, cost: { gold: 40 },
+                    shoos: ['Put down the rock!', 'We do not eat gravel!'] },
       STOREHOUSE: { label: 'Storehouse', color: 0x8a6a48, width: 115, height: 85, spriteScale: 0.5, stores: true,
                     cost: { wood: 30, stone: 10 } },
       MILL:       { label: 'Mill',       color: 0xa8603c, width: 88, height: 178, spriteScale: 0.5, stores: true, accepts: ['GRAIN'], slots: 1,
-                    sails: { art: 'mill_sails', height: 105 }, cost: { wood: 40, stone: 20 } },
+                    sails: { art: 'mill_sails', height: 105 }, cost: { wood: 40, stone: 20 },
+                    shoos: ['Get thee off the sails!', 'Who sneezed in the flour?'] },
       // Farmers choose between this and the mill
       BREWHOUSE:  { label: 'Brewhouse',  color: 0x9a5a3c, width: 112, height: 100, spriteScale: 0.5, stores: true, accepts: ['GRAIN'], slots: 1,
-                    yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 } },
+                    yields: { GRAIN: { beer: 6 } }, cost: { wood: 25, stone: 10 },
+                    shoos: ['That is not a bathtub!', 'Out of the barrel!'] },
       BAKEHOUSE:  { burns: 0.9, label: 'Bakehouse', color: 0xb8743a, width: 112, height: 110, spriteScale: 0.5, stores: true, accepts: ['FLOUR'], slots: 1,
-                    cost: { wood: 30, stone: 20 } },
-      CHURCH:     { burns: 0.3, label: 'Church', color: 0xcfc4a4, width: 137, height: 129, spriteScale: 0.5, doorAt: 0.58, cost: { wood: 30, stone: 25 } },
+                    cost: { wood: 30, stone: 20 },
+                    shoos: ['Who hath bitten every loaf?', 'Out, thou crumb thief!'] },
+      CHURCH:     { burns: 0.3, label: 'Church', color: 0xcfc4a4, width: 137, height: 129, spriteScale: 0.5, doorAt: 0.58, cost: { wood: 30, stone: 25 },
+                    shoos: ['That is the HOLY water!', 'Get down from the altar!'] },
       // Half a day of turnips. Sobers up drunkards and cures the besotted.
       STOCKS:     { burns: 0.5, label: 'Stocks', color: 0x7a5a3a, width: 52, height: 75, spriteScale: 0.5,
                     holds: { ticks: 2700, pelt: 0.25, most: 4, raise: true } },
@@ -1368,7 +1521,11 @@ export const GAME_CONFIG = {
         label: 'Hovel', color: 0xd8c49a, width: 95, height: 80, spriteScale: 0.5, slots: 2, doorAt: 0.42, houses: 4,
         cost: { wood: 20, stone: 5 },
         // A man and a woman, half a day undisturbed, and enough food make a child
-        family: { couple: ['men', 'women'], ticks: 2700, food: 10 },
+        family: {
+          couple: ['men', 'women'], ticks: 2700, food: 10,
+          // `after` a share of that time, there is a `chance` the nearest child comes home
+          walkIn: { after: 0.25, chance: 0.5, ticks: 420, words: ['We were just wrestleth!'] },
+        },
       },
     },
     startingBuildings: [

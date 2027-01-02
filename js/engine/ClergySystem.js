@@ -175,6 +175,7 @@ export class ClergySystem {
       const { target } = duty;
       target.departed = true;
       const obj = village.scene.spawnAt(rules.grave, target.layerIndex, target.x);
+      if (obj) obj.of = target.id;
       if (obj) this.graves.push({ obj, ticks: CLERGY.GRAVE });
       kingdom.delta('morale', rules.burial);
       if (target.name) village.notify(`${target.name} is laid to rest.`);

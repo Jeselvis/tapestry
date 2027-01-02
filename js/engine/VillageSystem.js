@@ -1,3 +1,4 @@
+import { ConscienceSystem } from './ConscienceSystem.js';
 import { AleSystem } from './AleSystem.js';
 import { ClergySystem } from './ClergySystem.js';
 import { FanSystem } from './FanSystem.js';
@@ -8,7 +9,7 @@ import { SacredSystem } from './SacredSystem.js';
 import { SpiritSystem } from './SpiritSystem.js';
 import { StocksSystem } from './StocksSystem.js';
 import { TradeSystem } from './TradeSystem.js';
-import { ENTITY_STATES, LAYERS, PRIORITIES, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
+import { ENTITY_STATES, LAYERS, PRIORITIES, BOOT, DIRECTIONS, FAMILY, QP, RAID, RANKS, SCREEN, SIEGE_ALARM, rowScale } from './constants.js';
 
 const DAY_TICKS  = 5400;
 const SPOT_WIDTH = 10;
@@ -109,6 +110,8 @@ export class Building {
     this.family     = def.family ?? null;
     this.spots      = this.workers.map((_, i) => (this.family ? this.door : this._spot((i + 0.5) / this.workers.length)));
     this.settled    = 0;      // ticks a couple has been inside undisturbed
+    this.shoos      = def.shoos ?? null;     // what is shouted at children who get in
+    this.outcry     = null;   // { words, ticks, left } shouted from inside
     this.houses     = def.houses ?? 0;
     this.holds      = def.holds ?? null;     // stocks: { ticks, pelt, most }
     this.pen        = def.pen ?? null;       // animals: { holds, lift }
@@ -166,10 +169,16 @@ export class VillageSystem {
     this.pondering = false;  // the king is looking over the Build scroll
     this.tallies   = new Map();   // key -> { items, tell, quiet, age }: see tally
     this.raids     = new Map();   // raider -> { building, ticks }
+    this.sheltering = 0;     // ticks everyone who can stays indoors, by order of the king
+    scene.eventSystem.onChoice(({ choice }) => {
+      if (choice.hunt) this.hunt(choice.hunt);
+      if (choice.shelter) this.sheltering = choice.shelter;
+    });
     this.ale       = cfg.ale ? new AleSystem(this, cfg.ale) : null;
     this.fans      = Object.values(this.jobs).some(j => j.fans) ? new FanSystem(this) : null;
     this.pens      = Object.values(cfg.buildings ?? {}).some(b => b.pen) ? new PenSystem(this) : null;
     this.stocks    = new StocksSystem(this);
+    this.conscience = cfg.conscience ? new ConscienceSystem(this, cfg.conscience) : null;
     this.trades    = Object.values(this.jobs).some(j => j.craft) ? new TradeSystem(this) : null;
     this.clergy    = Object.values(this.jobs).some(j => j.clergy) ? new ClergySystem(this) : null;
     this.fire      = cfg.fire ? new FireSystem(this, cfg.fire) : null;
@@ -354,6 +363,7 @@ export class VillageSystem {
     if (alarm)                                     return alarm;
     const quarry = !ent.indoors && !ent.panic && this.sacred?.describe(ent);
     if (quarry)                                    return quarry;
+    if (ent.booted)                                return 'Out on their ear';
     if (ent.indoors)                               return ent.isChild ? 'Hiding in the hovel' : 'Behind closed doors';
     if (ent.poisoned)                              return 'Poisoned! Needs a beer';
     if (ent.scared > 0 || ent.panic > 0)           return 'Fleeing!';
@@ -386,12 +396,17 @@ export class VillageSystem {
       const store = this.storeFor(ent.carrying, ent.x, ent);
       return `Carrying ${ent.carrying.s_type.toLowerCase()}${store ? ` to the ${store.label.toLowerCase()}` : ''}`;
     }
+    if (ent.visiting)                              return ent.visiting.family ? 'Off home to see what the noise is' : 'Up to no good';
     if (ent.isChild)                               return 'A child, too young for work';
     if (ent.post && !ent.post.building.isSound)    return `The ${ent.post.building.label.toLowerCase()} is burnt`;
+    const mind = this.conscience?.describe(ent);
+    if (mind)                                      return mind;
+    if (ent.cross > 0 && ent.focus?.name === 'WORK') return 'Too cross to work';
     if (ent.focus?.name === 'WORK')                return ent.post?.building.family ? 'At the hovel, waiting' : 'Walking to work';
     if (ent.act)                                   return ent.act.def.label ?? 'Performing';
     if (ent.calling && this.rankOf(ent) && !this.jobs[ent.job].idle) return `On watch, ${this.rankOf(ent)}`;
     if (this.jobs[ent.job]?.idle)                  return this.jobs[ent.job].idle;
+    if (this.conscience?.isTroubled(ent))          return 'Something is weighing on them';
     return ent.job ? 'Distracted' : 'Idle, picking up loot';
   }
 
@@ -416,7 +431,8 @@ export class VillageSystem {
   // What practice makes of one of the job's figures: its own value for a beginner,
   // `training[key]` times that for a master
   practised(ent, key) {
-    return 1 + ((this.jobs[ent.job]?.training?.[key] ?? 1) - 1) * this.skillOf(ent);
+    const mind = key === 'pace' && this.conscience ? this.conscience.pace(ent) : 1;
+    return mind * (1 + ((this.jobs[ent.job]?.training?.[key] ?? 1) - 1) * this.skillOf(ent));
   }
 
   // ------------------------------------------------------------------ work
@@ -458,7 +474,14 @@ export class VillageSystem {
   // One tick of labour at the villager's post. On a plot: sow bare soil, tend the
   // crop until it is ripe, then reap it.
   work(ent) {
+    if (this.conscience?.justice.refuses(ent)) return;
     const job  = this.jobs[ent.job];
+    if (ent.cross > 0) {
+      ent.cross--;
+      ent.entState = ENTITY_STATES.IDLE;
+      ent.holdX    = true;
+      return;
+    }
     if (job.craft) { this.trades.work(ent); return; }
     const plot = this._plotOf(ent);
     if (ent.post.building.family) {
@@ -490,6 +513,7 @@ export class VillageSystem {
     }
     const goods = this.scene.spawnAt(job.makes, ent.layerIndex, ent.x);
     if (goods) ent.pickUp(goods);
+    this.conscience?.slip(ent, job.makes);
   }
 
   // How far along the current task is, 0 to 1
@@ -502,15 +526,21 @@ export class VillageSystem {
 
   // ------------------------------------------------------------------ families
 
-  // The door a frightened child runs to
+  // The door a frightened child runs to, or a curious one wanders up to
   shelterFor(ent) {
     const keptIn = this.fire?.isKeptIn(ent);
-    if (!keptIn && (!ent.scared || !ent.isChild)) return null;
+    if (!keptIn && (!ent.scared || !ent.isChild)) return this._canPester(ent.visiting) ? ent.visiting.door : null;
     const distance = b => Math.abs(b.door.x - ent.x) + Math.abs(b.layerIndex - ent.layerIndex) * LAYERS.ROW_REACH;
-    return this.buildings.filter(b => b.houses && b.isSound).sort((a, b) => distance(a) - distance(b))[0]?.door ?? null;
+    const homes = this.buildings.filter(b => b.houses && b.isSound).sort((a, b) => distance(a) - distance(b));
+    return (homes.find(b => b !== ent.shooed || !this._isBusy(b)) ?? homes[0])?.door ?? null;
   }
 
   hide(ent, door) {
+    if (ent.isChild && this._walkIn(ent, door.building)) return;
+    if (ent.visiting === door.building) {
+      this._pester(ent, door.building);
+      return;
+    }
     ent.indoors = door.building;
     ent.abed    = !ent.isChild;
     ent.focus   = null;
@@ -521,6 +551,13 @@ export class VillageSystem {
   // Someone is at a building who should not be
   alarm(building, raider) {
     this._alarm(building, raider);
+  }
+
+  // The king wants every one of these dead: fighters go after them wherever they are
+  hunt(type) {
+    for (const { entities } of this.scene.layers) {
+      for (const ent of entities) if (ent.s_type === type && ent.isAlive) this.raids.set(ent, { building: null, ticks: RAID.HUNT });
+    }
   }
 
   cropsOn(row) {
@@ -585,9 +622,11 @@ export class VillageSystem {
     const { kingdom, layers } = this.scene;
     this._clock++;
     if (this.seat) this.seat.sinceHit++;
+    if (this.sheltering > 0) this.sheltering--;
     if (this.mood && --this.mood.ticks <= 0) this.mood = null;
     const ordered = Math.round(kingdom.get('population')) - this._counted;
 
+    this.conscience?.watch();
     for (const ent of this.villagers) if (!ent.isAlive) this._bury(ent);
     this.villagers = this.villagers.filter(e => e.isAlive);
 
@@ -602,7 +641,10 @@ export class VillageSystem {
     if (ordered < 0) this._sicken(-ordered);
     this._founded = true;
 
-    for (const building of this.buildings) if (building.family) this._keepHouse(building);
+    for (const building of this.buildings) {
+      if (building.family) this._keepHouse(building);
+      if (building.outcry && --building.outcry.left <= 0) building.outcry = null;
+    }
     for (const ent of this.villagers) if (ent.isChild) this._raise(ent);
 
     for (const ent of this.villagers) if (this.jobs[ent.job]?.training) this._train(ent);
@@ -623,6 +665,7 @@ export class VillageSystem {
     this.stocks.tick(this.scene.timeOfDay);
     this.clergy?.tick();
     this.trades?.tick();
+    this.conscience?.tick();
     this.ale?.tick(this.scene.timeOfDay);
     for (const ent of this.villagers) {
       if (ent.poisoned && !ent.poisonTold) this.notify(`${ent.name} is poisoned! Beer is the only cure.`);
@@ -683,6 +726,7 @@ export class VillageSystem {
   // Can this one take that slot? Hovels want one man, one woman, and spare beds.
   _admits(building, slot, ent) {
     if (building.workers[slot]) return false;
+    if (ent && this.conscience?.justice.isRivalAt(ent, building)) return false;
     if (!building.family) {
       const { only } = Object.values(this.jobs).find(j => j.craft && j.workplace === building.type) ?? {};
       return !only || !ent?.skin?.names || ent.skin.names === only;
@@ -700,6 +744,110 @@ export class VillageSystem {
     const reach = FAMILY.THREAT * rowScale(row);
     return this.scene.layers[row].entities.find(e => e.isAlive && !e.isBetweenRows && Math.abs(e.x - x) < reach
       && e.e_type === 'Entity' && !this.villagers[0]?.isAlly(e));
+  }
+
+  // Is a couple inside, hoping for some peace?
+  _isBusy(building) {
+    return !!building?.family && building.isSound && building.workers.every(w => w?.indoors === building);
+  }
+
+  // Now and then a child picks the worst moment to come home
+  _sendCaller(building) {
+    const { door, layerIndex } = building;
+    const distance = e => Math.abs(door.x - e.x) + Math.abs(layerIndex - e.layerIndex) * LAYERS.ROW_REACH;
+    const [child] = this.villagers
+      .filter(e => e.isChild && e.isAlive && !e.indoors && !e.booted && !e.visiting && !e.scared && !(e.panic > 0) && !e.carrying)
+      .sort((a, b) => distance(a) - distance(b));
+    if (!child) return;
+    child.visiting = building;
+    child.lookAgain();
+  }
+
+  // A child has walked in on a couple, and goes straight out again. Returns false if
+  // it may stay: nobody is thrown out to a monster with nowhere else to hide.
+  _walkIn(child, building) {
+    const { walkIn } = building.family ?? {};
+    if (!walkIn || !this._isBusy(building)) return false;
+    if (child.scared && !this.buildings.some(b => b !== building && b.houses && b.isSound && !this._isBusy(b))) return false;
+    this._shout(building, walkIn);
+    this.notify(`${child.name} has walked in on ${building.workers.map(w => w.name).join(' and ')}.`);
+    this._throwOut(child, building);
+    return true;
+  }
+
+  // Whoever is at this building and would mind a child in it: the king in his tower,
+  // or someone whose work is there. Null if nobody is about.
+  _ownerOf(building) {
+    if (!building?.shoos || !building.isSound) return null;
+    if (this.seat?.building === building) return this.seat.isAlive ? this.seat : null;
+    return this.villagers.find(e => e.isAlive && !e.indoors && !e.sentence && e.layerIndex === building.layerIndex
+      && (e.post?.building === building || this.jobs[e.job]?.needs === building.type)
+      && e.x < building.x + building.drawnWidth && e.x + e.drawnWidth > building.x) ?? null;
+  }
+
+  // Would a child get a rise out of someone here?
+  _canPester(building) {
+    return this._isBusy(building) || !!this._ownerOf(building);
+  }
+
+  // A child with nothing to do goes looking for someone to annoy, in daylight
+  _growBored(child) {
+    const { mischief } = this.cfg.childhood;
+    if (!mischief || child.focus || child.carrying || child.indoors || child.booted || child.visiting || child.scared || child.panic > 0) return;
+    child.bored ??= this._patience(mischief);
+    if (--child.bored > 0 || this.fire?.isNight) return;
+    child.bored = this._patience(mischief);
+    const open  = this.buildings.filter(b => this._ownerOf(b));
+    child.visiting = open[Math.floor(Math.random() * open.length)] ?? null;
+  }
+
+  _patience({ every: [min, max] }) {
+    return (min + Math.random() * (max - min)) * DAY_TICKS;
+  }
+
+  // A child has got in where it has no business. The owner downs tools to say so.
+  _pester(child, building) {
+    const { mischief } = this.cfg.childhood;
+    const owner = this._ownerOf(building);
+    if (!owner) { child.visiting = null; return; }   // they left just as the child got there
+    if (owner === this.seat) {
+      this.notify(building.shoos[Math.floor(Math.random() * building.shoos.length)]);
+      this.feel('fury', 240);
+    } else {
+      this._shout(building, { words: building.shoos, ticks: mischief.ticks });
+      owner.cross = mischief.cross;
+    }
+    this._throwOut(child, building);
+  }
+
+  _shout(building, { words, ticks }) {
+    building.outcry = { words: words[Math.floor(Math.random() * words.length)], ticks, left: ticks };
+  }
+
+  _throwOut(child, building) {
+    const far = BOOT.FAR * rowScale(child.layerIndex) * 2;
+    const dir = child.x < far ? 1 : child.x > SCREEN.WIDTH - far ? -1 : Math.random() < 0.5 ? -1 : 1;
+    child.visiting = null;
+    child.shooed   = building;
+    child.booted   = { ticks: 0, dir };
+  }
+
+  // One tick of flying out of the door, heels over head. It does no harm.
+  _fly(child) {
+    const { booted } = child;
+    const done = ++booted.ticks / BOOT.TICKS;
+    child.x   += booted.dir * BOOT.FAR * rowScale(child.layerIndex) / BOOT.TICKS;
+    child.loft = BOOT.HIGH * 4 * done * (1 - done);
+    child.tilt = booted.dir * 360 * done;
+    if (done >= 1) this._land(child);
+  }
+
+  _land(child) {
+    child.direction = child.booted.dir > 0 ? DIRECTIONS.WEST : DIRECTIONS.EAST;
+    child.booted    = null;
+    child.loft      = 0;
+    child.tilt      = 0;
+    child.lookAgain();
   }
 
   // A couple arrives together, settles in undisturbed, and comes out with a child
@@ -723,7 +871,9 @@ export class VillageSystem {
       building.settled = 0;
       return;
     }
-    if (++building.settled < family.ticks || this.scene.kingdom.get('food') < family.food) return;
+    building.settled++;
+    if (family.walkIn && building.settled === Math.round(family.ticks * family.walkIn.after) && Math.random() < family.walkIn.chance) this._sendCaller(building);
+    if (building.settled < family.ticks || this.scene.kingdom.get('food') < family.food) return;
     this.scene.kingdom.delta('food', -family.food);
     const parents = [...workers];
     for (const parent of parents) this._leavePost(parent);
@@ -735,6 +885,7 @@ export class VillageSystem {
     if (!child) return;
     child.poxy = false;
     child.age  = 0;
+    child.parents = parents;
     this._growUp(child);
     this._welcome(child, name => `${name} is born to ${parents[0].name} and ${parents[1].name}!`);
     this.feel('gloat');
@@ -749,18 +900,26 @@ export class VillageSystem {
   // Grow a little, and keep out of harm's way while small
   _raise(child) {
     child.age++;
+    if (child.booted) this._fly(child);
+    // Not worth it once they have gone, or with a monster about
+    if (child.visiting && (!this._canPester(child.visiting) || this._threatNear(child.x, child.layerIndex))) child.visiting = null;
+    this._growBored(child);
     if (child.age % 60 === 0 || child.age >= this.cfg.childhood.ticks) this._growUp(child);
     if (!child.isChild) {
-      child.scared  = 0;
-      child.indoors = null;
+      child.scared   = 0;
+      child.indoors  = null;
+      child.visiting = null;
+      if (child.booted) this._land(child);
       this.notify(`${child.name} has come of age.`);
+      this.conscience?.justice.comeOfAge(child);
       return;
     }
     const small = child.maturity < 0.5;
     const rows  = child.indoors ? [0] : [0, -1, 1];
     if (small && rows.some(d => this.scene.layers[child.layerIndex + d] && this._threatNear(child.x, child.layerIndex + d))) {
       if (!child.scared) child.lookAgain();
-      child.scared = FAMILY.SCARED;
+      child.scared   = FAMILY.SCARED;
+      child.visiting = null;
     } else if (child.scared > 0) child.scared--;
     if (!child.scared) child.indoors = null;
   }
@@ -804,6 +963,7 @@ export class VillageSystem {
     ent.job      = null;
     ent.indoors  = null;
     ent.workDone = 0;
+    ent.cross    = 0;
     ent.served   = 0;      // whatever they knew of the old job is lost
   }
 
@@ -811,6 +971,7 @@ export class VillageSystem {
     ent.name = this._names[ent.skin?.names ?? 'any']?.pop() ?? `Stranger ${this.villagers.length + 1}`;
     this.villagers.push(ent);
     this.ale?.arrive(ent);
+    this.conscience?.arrive(ent);
     if (this._founded) this.notify(news(ent.name));
   }
 

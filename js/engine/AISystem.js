@@ -64,6 +64,7 @@ export const AISystem = {
     if (name === PRIORITIES.PLUNDER) return [Plunder.goalFor(ent, scene)].filter(Boolean);
     if (name === PRIORITIES.HUNT)   return [scene?.village?.sacred?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.CULT)   return [scene?.village?.cult?.goalFor(ent)].filter(Boolean);
+    if (name === PRIORITIES.CONSCIENCE) return [scene?.village?.conscience?.goalFor(ent)].filter(Boolean);
     if (name === PRIORITIES.SIEGE)  return [scene?.village?.siegeFor(ent)].filter(Boolean);
     if (name === PRIORITIES.DEFEND) return [scene?.village?.raiderFor(ent)].filter(Boolean);
     return null;
@@ -125,6 +126,7 @@ export const AISystem = {
       }
 
       if (ent.indoors) continue;   // the village decides when they come out
+      if (ent.booted) continue;    // and where they land
 
       ent.tickTimers();
       if (ent.locked) {
@@ -330,9 +332,11 @@ export const AISystem = {
         return AISystem.chaseAndStrike(ent, target, touching);
 
       case PRIORITIES.SHUN: {
-        // Keep clear of the sick, unless sick or past catching it
-        if (!sameRow || !target.poxy || target.e_type === 'SmartObj') return false;
-        if (ent.poxy || ent.poxImmune || !ent.isAlly(target)) return false;
+        // Keep clear of the sick, unless sick or past catching it, and of anyone with
+        // a bad enough name
+        if (!sameRow || target.e_type === 'SmartObj' || !ent.isAlly(target)) return false;
+        const catching = target.poxy && !ent.poxy && !ent.poxImmune;
+        if (!catching && !(target.villager && ent.villager && scene?.village?.conscience?.gossip.shuns(ent, target))) return false;
         const gap = Math.max(target.x - (ent.x + ent.drawnWidth), ent.x - (target.x + target.drawnWidth));
         if (gap > SHUN_GAP * rowScale(ent.layerIndex)) return false;
         AISystem.sidestep(ent, target);
@@ -345,6 +349,7 @@ export const AISystem = {
 
       case PRIORITIES.THROW:
         if (touching || !target.isAlive || ent.isAlly(target)) return false;
+        if (ent.guilt > 0.4) return false;   // never again
         if (target.livestock && ent.faction === 'village') return false;
         if (!ent.carrying) {
           const fire = scene?.village?.fire;
@@ -459,6 +464,10 @@ export const AISystem = {
       case PRIORITIES.CULT:
         if (!target || scene?.village?.cult?.goalFor(ent) !== target) return false;
         return scene.village.cult.act(ent, target, () => AISystem.approach(ent, target));
+
+      case PRIORITIES.CONSCIENCE:
+        if (!target || scene?.village?.conscience?.goalFor(ent) !== target) return false;
+        return scene.village.conscience.act(ent, target, touching, () => AISystem.approach(ent, target));
 
       case PRIORITIES.SIEGE:
         if (scene?.village?.siegeFor(ent) !== target) return false;
