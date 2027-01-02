@@ -11,6 +11,9 @@ const GAP       = 198;     // px from the left of the strip to a treeless stretc
 const STARS     = 16;
 const TURN_MS   = 220;     // to change expression
 const COMET_MS  = 9000;
+const GREY_SKY  = 0x98a6ad;   // what rain does to the day
+const GREY_WOOL = 0xc3cbd0;   // and to the clouds
+const OVERCAST  = 22;         // extra clouds that roll in with the rain
 
 // Time of day, color of the sky
 const HUES = [
@@ -51,6 +54,14 @@ export class SkyFigure {
     this.clouds = [['sky_cloud_1', 200, 92, 5], ['sky_cloud_2', 820, 104, 3.2], ['sky_cloud_1', 1100, 82, 4]].map(([key, x, y, speed]) => (
       { x, speed, sprite: scene.add.image(x, y, key).setDepth(0.5).setScale(ART * 0.9) }
     ));
+    // More of the same, only seen when it rains
+    this.overcast = Array.from({ length: OVERCAST }, (_, i) => {
+      const x = ((i * 0.618) % 1) * (SCREEN.WIDTH + 240);
+      const y = LAYERS.HUD_OFFSET + 14 + ((i * 0.377) % 1) * 56;
+      const sprite = scene.add.image(x - 120, y, `sky_cloud_${i % 2 + 1}`)
+        .setDepth(0.5).setScale(ART * (0.6 + 0.45 * ((i * 0.53) % 1))).setFlipX(i % 3 === 0).setTint(GREY_WOOL).setVisible(false);
+      return { x, speed: 3 + (i % 4), sprite };
+    });
 
     // Copies side by side, every other one mirrored so the edges meet
     const width = scene.textures.get('sky_hills').getSourceImage().width * HILL_ART;
@@ -76,10 +87,12 @@ export class SkyFigure {
   }
 
   render(timeOfDay, delta) {
-    this.cloth.setFillStyle(this._hue(timeOfDay));
+    const night = Math.max(0, Math.min(1, (0.5 - Math.abs(timeOfDay - 0.75)) * 6 - 1.4));
+    // A drizzle greys the sky a little, anything harder than half covers it. Night is night.
+    const grey  = Math.min(1, (this.scene.rain?.strength ?? 0) * 2) * (1 - night);
+    this.cloth.setFillStyle(this._mix(this._hue(timeOfDay), GREY_SKY, grey));
     if (!this.hasArt) return;
     const now   = this.scene.time.now;
-    const night = Math.max(0, Math.min(1, (0.5 - Math.abs(timeOfDay - 0.75)) * 6 - 1.4));
 
     this._change(delta);
     this._ride(this.sun, 'sun', timeOfDay, now);
@@ -90,10 +103,14 @@ export class SkyFigure {
       star.setScale(ART * (0.14 + 0.07 * ((i * 0.44) % 1)));
     });
     for (const cloud of this.clouds) {
-      const { dir = 1, strength = 0 } = this.scene.wind ?? {};
-      const span = SCREEN.WIDTH + 240;
-      cloud.x = ((cloud.x + cloud.speed * (strength ? dir * (1 + 14 * strength) : 1) * delta / 1000) % span + span) % span;
-      cloud.sprite.setX(cloud.x - 120).setAlpha(0.9 - 0.45 * night);
+      this._drift(cloud, delta);
+      cloud.sprite.setAlpha(0.9 - 0.45 * night);
+    }
+    for (const cloud of this.overcast) {
+      cloud.sprite.setVisible(grey > 0);
+      if (!grey) continue;
+      this._drift(cloud, delta);
+      cloud.sprite.setAlpha(grey * 0.95);
     }
     this.cometAge += delta;
     const flown = this.cometAge / COMET_MS;
@@ -102,6 +119,14 @@ export class SkyFigure {
   }
 
   // ------------------------------------------------------------------ private
+
+  // Along with the wind, and round again
+  _drift(cloud, delta) {
+    const { dir = 1, strength = 0 } = this.scene.wind ?? {};
+    const span = SCREEN.WIDTH + 240;
+    cloud.x = ((cloud.x + cloud.speed * (strength ? dir * (1 + 14 * strength) : 1) * delta / 1000) % span + span) % span;
+    cloud.sprite.setX(cloud.x - 120);
+  }
 
   // Shrink the old face away, and swell into the new one
   _change(delta) {
@@ -137,7 +162,10 @@ export class SkyFigure {
     const i = Math.max(1, HUES.findIndex(([at]) => at >= time));
     const [t0, a] = HUES[i - 1];
     const [t1, b] = HUES[i];
-    const t = (time - t0) / (t1 - t0);
+    return this._mix(a, b, (time - t0) / (t1 - t0));
+  }
+
+  _mix(a, b, t) {
     const mix = shift => Math.round(((a >> shift) & 255) * (1 - t) + ((b >> shift) & 255) * t) << shift;
     return mix(16) | mix(8) | mix(0);
   }

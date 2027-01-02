@@ -340,6 +340,8 @@ The faces are `sky_wind_asleep`, `_puffing`, `_straining` and `_furious`.
 - `snuffs`: strength that puts out torches and burning people, and stops torches being lit.
 - `welcome`: morale gained when rain sets in. `gloom`: morale lost per day of rain, times its strength, while it is stronger than `dreary`.
 
+By day the sky turns grey and extra clouds roll in.
+
 Wind slants the rain. To start it from code, call `scene.rain.pour(strength)`.
 
 ### 3l. The sky
